@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Juegos Mentales para Niños: Memorama, Sudoku y más | ChartKids</title>
-<meta name="description" content="10 juegos mentales gratis para niños de 3 a 12 años: memorama, ¿qué sigue?, sudoku, Simón dice, ¿qué falta?, cálculo rápido, palabra escondida, encuentra al intruso, une los colores y arma la figura. Cinco niveles, en español e inglés.">
+<meta name="description" content="11 juegos mentales gratis para niños de 3 a 12 años: memorama, ¿qué sigue?, sudoku, Simón dice, ¿qué falta?, cálculo rápido, palabra escondida, encuentra al intruso, une los colores, arma la figura y sopa de letras. Cinco niveles, en español e inglés.">
 <link rel="canonical" href="https://www.chartkids.com/juegos.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chartkids.com/juegos.html">
@@ -110,6 +110,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',sans-s
 .jg-reto-ok{display:flex;flex-direction:column;font-weight:900;color:#4ade80}
 .jg-reto-ok small{color:#94a3b8;font-weight:700}
 .jg-reto-win{margin:10px auto 0;padding:8px 14px;border-radius:14px;background:rgba(245,158,11,.2);color:#fbbf24;font-weight:900;display:inline-block}
+.jg-sopa{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;max-width:min(460px,100%);margin:0 auto;aspect-ratio:1;padding:6px;border-radius:14px;background:#fffaf3;border:3px solid #4c1d95;touch-action:none;user-select:none;-webkit-user-select:none}
+.jg-sl{display:flex;align-items:center;justify-content:center;border-radius:8px;color:#3b0764;font:900 clamp(.8rem,4.2vw,1.35rem) 'Nunito',sans-serif;cursor:pointer}
+.jg-sl.sel{background:#fde68a}
+.jg-sl.got{background:var(--c);color:#fff}
+.jg-sopa-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto 0;max-width:560px}
+.jg-sopa-words span{padding:6px 12px;border-radius:50px;background:#232340;border:2px solid var(--c);font-weight:900;letter-spacing:.04em}
+.jg-sopa-words span.got{background:var(--c);text-decoration:line-through;opacity:.85}
 .jg-link{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);max-width:min(440px,100%);margin:0 auto;aspect-ratio:1;border:3px solid #4c1d95;border-radius:12px;overflow:hidden;background:#fffaf3;touch-action:none;user-select:none}
 .jg-lc{border:1px solid #e2d9f3;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
 .jg-dot{width:62%;height:62%;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative;z-index:3}
@@ -138,7 +145,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',sans-s
 .ck-footer a{color:#a78bfa;text-decoration:none;margin:0 8px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.jg-mc,.jg-cell.shake{transition:none;animation:none}}
 </style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Juegos Mentales para Niños — ChartKids","url":"https://www.chartkids.com/juegos.html","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":12},"description":"10 juegos mentales gratis para niños de 3 a 12 años, con 5 niveles: memoria, lógica, cálculo, lenguaje y atención."},{"@context":"https://schema.org","@type":"ItemList","name":"Juegos mentales","itemListElement":[{"@type":"ListItem","position":1,"name":"Memorama"},{"@type":"ListItem","position":2,"name":"¿Qué sigue?"},{"@type":"ListItem","position":3,"name":"Sudoku infantil"},{"@type":"ListItem","position":4,"name":"Simón dice"},{"@type":"ListItem","position":5,"name":"¿Qué falta?"},{"@type":"ListItem","position":6,"name":"Cálculo rápido"},{"@type":"ListItem","position":7,"name":"Palabra escondida"},{"@type":"ListItem","position":8,"name":"Encuentra al intruso"},{"@type":"ListItem","position":9,"name":"Une los colores"},{"@type":"ListItem","position":10,"name":"Arma la figura"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ChartKids","item":"https://www.chartkids.com/"},{"@type":"ListItem","position":2,"name":"Juegos Mentales","item":"https://www.chartkids.com/juegos.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Juegos Mentales para Niños — ChartKids","url":"https://www.chartkids.com/juegos.html","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":12},"description":"11 juegos mentales gratis para niños de 3 a 12 años, con 5 niveles: memoria, lógica, cálculo, lenguaje y atención."},{"@context":"https://schema.org","@type":"ItemList","name":"Juegos mentales","itemListElement":[{"@type":"ListItem","position":1,"name":"Memorama"},{"@type":"ListItem","position":2,"name":"¿Qué sigue?"},{"@type":"ListItem","position":3,"name":"Sudoku infantil"},{"@type":"ListItem","position":4,"name":"Simón dice"},{"@type":"ListItem","position":5,"name":"¿Qué falta?"},{"@type":"ListItem","position":6,"name":"Cálculo rápido"},{"@type":"ListItem","position":7,"name":"Palabra escondida"},{"@type":"ListItem","position":8,"name":"Encuentra al intruso"},{"@type":"ListItem","position":9,"name":"Une los colores"},{"@type":"ListItem","position":10,"name":"Arma la figura"},{"@type":"ListItem","position":11,"name":"Sopa de letras"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ChartKids","item":"https://www.chartkids.com/"},{"@type":"ListItem","position":2,"name":"Juegos Mentales","item":"https://www.chartkids.com/juegos.html"}]}]</script>
 </head>
 <body>
 <div id="ck-nav"></div>
@@ -149,7 +156,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',sans-s
     <p data-es="Entrena la memoria, la lógica y la atención jugando. Gana estrellas y stickers para tu álbum." data-en="Train memory, logic and focus while playing. Earn stars and stickers for your album.">Entrena la memoria, la lógica y la atención jugando. Gana estrellas y stickers para tu álbum.</p>
   </div>
   <div class="jg-stats" id="jgStats"></div>
-  <p class="jg-print"><a href="/sudoku.html" data-es="🖨️ Sudoku para imprimir" data-en="🖨️ Printable sudoku">🖨️ Sudoku para imprimir</a> · <a href="/que-sigue.html" data-es="¿Qué sigue? para imprimir" data-en="Printable What comes next?">¿Qué sigue? para imprimir</a> · <a href="/encuentra-el-intruso.html" data-es="Encuentra el intruso para imprimir" data-en="Printable Odd one out">Encuentra el intruso para imprimir</a> · <a href="/une-los-colores.html" data-es="Une los colores para imprimir" data-en="Link the colors to print">Une los colores para imprimir</a> · <a href="/arma-la-figura.html" data-es="Arma la figura para imprimir" data-en="Build the shape to print">Arma la figura para imprimir</a></p>
+  <p class="jg-print"><a href="/sudoku.html" data-es="🖨️ Sudoku para imprimir" data-en="🖨️ Printable sudoku">🖨️ Sudoku para imprimir</a> · <a href="/que-sigue.html" data-es="¿Qué sigue? para imprimir" data-en="Printable What comes next?">¿Qué sigue? para imprimir</a> · <a href="/encuentra-el-intruso.html" data-es="Encuentra el intruso para imprimir" data-en="Printable Odd one out">Encuentra el intruso para imprimir</a> · <a href="/une-los-colores.html" data-es="Une los colores para imprimir" data-en="Link the colors to print">Une los colores para imprimir</a> · <a href="/arma-la-figura.html" data-es="Arma la figura para imprimir" data-en="Build the shape to print">Arma la figura para imprimir</a> · <a href="/busca-las-diferencias.html" data-es="Busca las diferencias para imprimir" data-en="Spot the differences to print">Busca las diferencias para imprimir</a></p>
   <div id="jgArea"></div>
 </div>
 

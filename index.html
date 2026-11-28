@@ -2429,7 +2429,7 @@ nav {
         <div class="sc-icon">🧠</div>
         <span class="sc-badge free ck-i18n" data-es="Gratis" data-en="Free">Gratis</span>
         <h3 class="ck-i18n" data-es="Juegos Mentales" data-en="Brain Games">Juegos Mentales</h3>
-        <p class="ck-i18n" data-es="10 juegos con 5 niveles: memorama, sudoku, Simón dice, une los colores, arma la figura, cálculo rápido, palabra escondida y más. Gana estrellas y stickers para tu álbum." data-en="10 games with 5 levels: memory, sudoku, Simon says, link the colors, build the shape, quick math, hidden word and more. Earn stars and stickers for your album.">10 juegos con 3 niveles: memorama, sudoku, Simón dice, une los colores, arma la figura, cálculo rápido, palabra escondida y más. Gana estrellas y stickers para tu álbum.</p>
+        <p class="ck-i18n" data-es="11 juegos con 5 niveles: memorama, sudoku, sopa de letras, Simón dice, une los colores, arma la figura, cálculo rápido, palabra escondida y más. Gana estrellas y stickers para tu álbum." data-en="11 games with 5 levels: memory, sudoku, word search, Simon says, link the colors, build the shape, quick math, hidden word and more. Earn stars and stickers for your album.">10 juegos con 3 niveles: memorama, sudoku, Simón dice, une los colores, arma la figura, cálculo rápido, palabra escondida y más. Gana estrellas y stickers para tu álbum.</p>
         <div class="sc-tags"><span class="sc-tag ck-i18n" data-es="🃏 Memoria" data-en="🃏 Memory">🃏 Memoria</span><span class="sc-tag ck-i18n" data-es="🧩 Lógica" data-en="🧩 Logic">🧩 Lógica</span></div>
         <a class="sc-link cta-green ck-i18n" href="juegos.html" data-es="Jugar ahora →" data-en="Play now →">Jugar ahora →</a>
       </div>
@@ -3407,7 +3407,14 @@ const T = {
       { icon: '✏️', name: '7-10 años Escuela', desc: 'Tareas y estudios', prompt: 'Crea un chart para un niño de 9 años enfocado en escuela: hacer tarea sin que le digan, estudiar para exámenes, leer 20 minutos, organizar útiles. Meta: un videojuego.' },
       { icon: '💪', name: 'Hábitos saludables', desc: 'Salud y bienestar', prompt: 'Crea un chart con hábitos saludables: cepillarse los dientes, bañarse solo, comer frutas y verduras, dormir temprano, hacer ejercicio. Meta: ir al parque.' },
       { icon: '😊', name: 'Comportamiento', desc: 'Actitud positiva', prompt: 'Crea un chart de comportamiento: no pelear con hermanos, decir por favor y gracias, compartir, obedecer a la primera, controlar enojos. Meta: una salida especial.' },
-      { icon: '📅', name: 'Chart Anual', desc: 'Metas mensuales x12', prompt: 'Crea un chart ANUAL de 12 meses con metas mensuales: ahorrar $10 cada mes, leer un libro al mes, sacar buenas notas, ayudar en casa, hacer ejercicio. Premio del año: un viaje especial. Usa days:12 para 12 meses.' }
+      { icon: '📅', name: 'Chart Anual', desc: 'Metas mensuales x12', prompt: 'Crea un chart ANUAL de 12 meses con metas mensuales: ahorrar $10 cada mes, leer un libro al mes, sacar buenas notas, ayudar en casa, hacer ejercicio. Premio del año: un viaje especial. Usa days:12 para 12 meses.' },
+      // Ready-made charts: built right away, without the AI (see useTemplate).
+      { icon: '🌙', name: 'Rutina de noche ⚡', desc: 'Lista al instante', msg: '🌙 ¡Listo! Esta es una rutina de noche para dormir tranquilos. Puedes cambiar las tareas con ✏️ Editar.',
+        chart: { title: '🌙 Mi Rutina de Noche', goal: 'Un cuento extra antes de dormir', goalType: 'toy', goalAmount: 0, days: 7, theme: 'space',
+          tasks: [{ icon: '🧸', name: 'Guardar mis juguetes' }, { icon: '🛁', name: 'Bañarme' }, { icon: '👕', name: 'Ponerme la pijama' }, { icon: '🦷', name: 'Lavarme los dientes' }, { icon: '🎒', name: 'Preparar la mochila' }, { icon: '📖', name: 'Leer un cuento' }, { icon: '😴', name: 'A la cama a tiempo' }] } },
+      { icon: '🌅', name: 'Rutina de mañana ⚡', desc: 'Lista al instante', msg: '🌅 ¡Listo! Esta es una rutina de mañana para salir sin prisas. Puedes cambiar las tareas con ✏️ Editar.',
+        chart: { title: '🌅 Mi Rutina de Mañana', goal: 'Elegir el desayuno del sábado', goalType: 'toy', goalAmount: 0, days: 7, theme: 'nature',
+          tasks: [{ icon: '⏰', name: 'Levantarme a la primera' }, { icon: '🛏️', name: 'Tender mi cama' }, { icon: '🚿', name: 'Lavarme la cara' }, { icon: '👕', name: 'Vestirme solito' }, { icon: '🥣', name: 'Desayunar' }, { icon: '🦷', name: 'Lavarme los dientes' }, { icon: '🎒', name: 'Llevar mi mochila' }] } }
     ],
     monthNames: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
     premiumBtn: 'Premium',
@@ -3716,7 +3723,14 @@ const T = {
       { icon: '✏️', name: '7-10 yrs School', desc: 'Homework and study', prompt: 'Create a chart for a 9 year old focused on school: do homework without being told, study for tests, read 20 minutes, organize supplies. Goal: a video game.' },
       { icon: '💪', name: 'Healthy habits', desc: 'Health and wellness', prompt: 'Create a chart with healthy habits: brush teeth, shower alone, eat fruits and veggies, sleep early, exercise. Goal: go to the park.' },
       { icon: '😊', name: 'Behavior', desc: 'Positive attitude', prompt: 'Create a behavior chart: no fighting with siblings, say please and thank you, share, obey first time, control anger. Goal: a special outing.' },
-      { icon: '📅', name: 'Yearly Chart', desc: 'Monthly goals x12', prompt: 'Create a YEARLY chart with 12 months of monthly goals: save $10 each month, read one book per month, get good grades, help at home, exercise regularly. Year goal: a special trip. Use days:12 for 12 months.' }
+      { icon: '📅', name: 'Yearly Chart', desc: 'Monthly goals x12', prompt: 'Create a YEARLY chart with 12 months of monthly goals: save $10 each month, read one book per month, get good grades, help at home, exercise regularly. Year goal: a special trip. Use days:12 for 12 months.' },
+      // Ready-made charts: built right away, without the AI (see useTemplate).
+      { icon: '🌙', name: 'Bedtime routine ⚡', desc: 'Ready instantly', msg: '🌙 Done! Here is a bedtime routine for calm nights. You can change the tasks with ✏️ Edit.',
+        chart: { title: '🌙 My Bedtime Routine', goal: 'An extra bedtime story', goalType: 'toy', goalAmount: 0, days: 7, theme: 'space',
+          tasks: [{ icon: '🧸', name: 'Put my toys away' }, { icon: '🛁', name: 'Take a bath' }, { icon: '👕', name: 'Put on pajamas' }, { icon: '🦷', name: 'Brush my teeth' }, { icon: '🎒', name: 'Pack my backpack' }, { icon: '📖', name: 'Read a story' }, { icon: '😴', name: 'In bed on time' }] } },
+      { icon: '🌅', name: 'Morning routine ⚡', desc: 'Ready instantly', msg: '🌅 Done! Here is a morning routine to leave without rushing. You can change the tasks with ✏️ Edit.',
+        chart: { title: '🌅 My Morning Routine', goal: 'Pick Saturday breakfast', goalType: 'toy', goalAmount: 0, days: 7, theme: 'nature',
+          tasks: [{ icon: '⏰', name: 'Get up the first time' }, { icon: '🛏️', name: 'Make my bed' }, { icon: '🚿', name: 'Wash my face' }, { icon: '👕', name: 'Get dressed' }, { icon: '🥣', name: 'Eat breakfast' }, { icon: '🦷', name: 'Brush my teeth' }, { icon: '🎒', name: 'Take my backpack' }] } }
     ],
     monthNames: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
     premiumBtn: 'Premium',
@@ -4225,6 +4239,16 @@ function useTemplate(index) {
   // Ocultar templates y enviar el prompt
   document.getElementById('templatesSection').style.display = 'none';
   document.getElementById('templatesToggle').style.display = 'none';
+
+  // Ready-made chart (rutina de noche / mañana): no AI, works even when the AI rests.
+  if (tpl.chart) {
+    const data = JSON.parse(JSON.stringify(tpl.chart));
+    data.childName = '';
+    data.tasks = data.tasks.map(x => ({ icon: x.icon, name: x.name, category: 'general' }));
+    addMessage('ai', tpl.msg);
+    buildChart(data);
+    return;
+  }
 
   // Enviar el prompt como mensaje del usuario
   const input = document.getElementById('chatInput');

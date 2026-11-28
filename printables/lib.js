@@ -45,6 +45,7 @@ const CATS = {
   intruso:      { dir: 'intruso',   page: 'encuentra-el-intruso.html', color: '#16a34a', emoji: '🔍', es: 'Encuentra el Intruso', en: 'Odd One Out' },
   colores:      { dir: 'une-los-colores', page: 'une-los-colores.html', color: '#db2777', emoji: '🎨', es: 'Une los Colores', en: 'Link the Colors' },
   figuras:      { dir: 'arma-la-figura', page: 'arma-la-figura.html', color: '#2563eb', emoji: '🔷', es: 'Arma la Figura', en: 'Build the Shape' },
+  diferencias:  { dir: 'busca-las-diferencias', page: 'busca-las-diferencias.html', color: '#e11d48', emoji: '🔎', es: 'Busca las Diferencias', en: 'Spot the Differences' },
   // Older collections (own generators, own URLs) shown inside other hubs; hub:false →
   // build-hubs.js does not write a hub page or sitemap section for them.
   trazado:      { dir: 'tracing',    page: 'escritura.html',   color: '#6366f1', emoji: '✏️', es: 'Trazado de palabras', en: 'Word Tracing', hub: false },

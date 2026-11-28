@@ -54,6 +54,9 @@ const TEXT = {
   figuras:      { h1_es: 'Arma la Figura', h1_en: 'Build the Shape',
     d_es: 'rompecabezas para recortar: piezas de colores que se acomodan para llenar una figura. Entrena el razonamiento espacial y trae solución.',
     d_en: 'cut-out puzzles: colored pieces that fit together to fill a shape. Trains spatial reasoning, with answer key.' },
+  diferencias:  { h1_es: 'Busca las Diferencias', h1_en: 'Spot the Differences',
+    d_es: 'fichas de atención: compara dos dibujos de figuras de colores y encierra lo que cambió. De 3 a 7 diferencias, con solución.',
+    d_en: 'attention worksheets: compare two pictures of colored shapes and circle what changed. 3 to 7 differences, with answer key.' },
 };
 
 function hubPage(cat, m) {

@@ -33,7 +33,11 @@
         falta: ['👀', '¿Qué falta?', 'Memoriza y descubre cuál desapareció'], calculo: ['⚡', 'Cálculo rápido', 'Resuelve todo lo que puedas en 60 segundos'],
         palabra: ['🎈', 'Palabra escondida', 'Adivina la palabra letra por letra'], intruso: ['🔍', 'Encuentra al intruso', '¿Cuál no pertenece al grupo?'],
         colores: ['🎨', 'Une los colores', 'Une cada par sin cruzar líneas y llena todo'], formas: ['🔷', 'Arma la figura', 'Acomoda las piezas para llenar la figura'],
+        sopa: ['🔤', 'Sopa de letras', 'Encuentra las palabras escondidas'],
       },
+      sopaHelp: 'Toca la primera letra y luego la última de cada palabra (o arrastra el dedo).', sopaTheme: th => `Tema: ${th}`,
+      sopaDone: s => `¡Encontraste todas en ${s} segundos!`,
+      themes: { animales: 'Animales', frutas: 'Frutas', colores: 'Colores', transporte: 'Transporte', escuela: 'Escuela' },
       linkHelp: 'Arrastra desde un punto hasta el otro del mismo color. Las líneas no se cruzan y hay que llenar todo el tablero.',
       fillAll: '¡Casi! Ahora llena las casillas vacías.', linkDone: s => `¡Tablero completo en ${s} segundos!`,
       shapeHelp: 'Toca una pieza, gírala con ⟳ y toca la figura para colocarla. Toca una pieza puesta para quitarla.',
@@ -66,7 +70,11 @@
         falta: ['👀', "What's missing?", 'Memorize and find what disappeared'], calculo: ['⚡', 'Quick math', 'Solve as many as you can in 60 seconds'],
         palabra: ['🎈', 'Hidden word', 'Guess the word letter by letter'], intruso: ['🔍', 'Odd one out', "Which one doesn't belong?"],
         colores: ['🎨', 'Link the colors', 'Join each pair without crossing and fill it all'], formas: ['🔷', 'Build the shape', 'Fit the pieces to fill the shape'],
+        sopa: ['🔤', 'Word search', 'Find the hidden words'],
       },
+      sopaHelp: 'Tap the first letter and then the last letter of each word (or drag your finger).', sopaTheme: th => `Theme: ${th}`,
+      sopaDone: s => `You found them all in ${s} seconds!`,
+      themes: { animales: 'Animals', frutas: 'Fruits', colores: 'Colors', transporte: 'Transport', escuela: 'School' },
       linkHelp: 'Drag from a dot to the other dot of the same color. Lines can’t cross and the whole board must be filled.',
       fillAll: 'Almost! Now fill the empty squares.', linkDone: s => `Board complete in ${s} seconds!`,
       shapeHelp: 'Tap a piece, turn it with ⟳ and tap the shape to place it. Tap a placed piece to take it back.',
@@ -851,7 +859,104 @@
     draw();
   }
 
-  const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas };
+  // ── 11. Sopa de letras (word search by theme) ──
+  const SOPA_WORDS = {
+    es: {
+      animales: ['GATO', 'PERRO', 'LEON', 'TIGRE', 'OSO', 'PATO', 'RANA', 'VACA', 'CEBRA', 'JIRAFA', 'MONO', 'LOBO', 'ZORRO', 'BUHO', 'CABALLO', 'CONEJO', 'TORTUGA', 'ELEFANTE'],
+      frutas: ['UVA', 'PERA', 'MANGO', 'FRESA', 'KIWI', 'MELON', 'SANDIA', 'COCO', 'LIMON', 'CEREZA', 'PLATANO', 'MANZANA', 'DURAZNO', 'NARANJA'],
+      colores: ['ROJO', 'AZUL', 'VERDE', 'ROSA', 'NEGRO', 'BLANCO', 'GRIS', 'CAFE', 'MORADO', 'NARANJA', 'AMARILLO', 'DORADO'],
+      transporte: ['AUTO', 'TREN', 'BARCO', 'AVION', 'MOTO', 'BICI', 'CAMION', 'COHETE', 'METRO', 'TAXI', 'GLOBO', 'SUBMARINO'],
+      escuela: ['LAPIZ', 'LIBRO', 'MESA', 'REGLA', 'GOMA', 'MOCHILA', 'CUADERNO', 'MAESTRA', 'CLASE', 'TIJERAS', 'COLORES', 'RECREO'],
+    },
+    en: {
+      animales: ['CAT', 'DOG', 'LION', 'TIGER', 'BEAR', 'DUCK', 'FROG', 'COW', 'ZEBRA', 'GIRAFFE', 'MONKEY', 'WOLF', 'FOX', 'OWL', 'HORSE', 'RABBIT', 'TURTLE', 'ELEPHANT'],
+      frutas: ['GRAPE', 'PEAR', 'MANGO', 'KIWI', 'MELON', 'LEMON', 'CHERRY', 'BANANA', 'APPLE', 'PEACH', 'PLUM', 'COCONUT', 'ORANGE', 'LIME'],
+      colores: ['RED', 'BLUE', 'GREEN', 'PINK', 'BLACK', 'WHITE', 'GRAY', 'BROWN', 'PURPLE', 'ORANGE', 'YELLOW', 'GOLD'],
+      transporte: ['CAR', 'TRAIN', 'BOAT', 'PLANE', 'BIKE', 'TRUCK', 'ROCKET', 'BUS', 'TAXI', 'SHIP', 'SUBWAY', 'SCOOTER'],
+      escuela: ['PENCIL', 'BOOK', 'DESK', 'RULER', 'ERASER', 'BACKPACK', 'NOTEBOOK', 'TEACHER', 'CLASS', 'PAPER', 'CRAYON', 'RECESS'],
+    },
+  };
+  // Directions: right, down, down-right, up-right; Experto/Maestro also backwards ones.
+  const DIRS = { facil: [[1, 0]], medio: [[1, 0], [0, 1]], dificil: [[1, 0], [0, 1], [1, 1]],
+    experto: [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]], maestro: [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]] };
+  function sopaPuzzle(level, lng) {
+    const cfg = { facil: { n: 6, k: 4 }, medio: { n: 8, k: 5 }, dificil: { n: 9, k: 6 }, experto: { n: 10, k: 7 }, maestro: { n: 12, k: 9 } }[level];
+    const theme = pickFresh('sopa-theme', Object.keys(SOPA_WORDS[lng]), 1)[0];
+    const pool = SOPA_WORDS[lng][theme].filter(w => w.length <= cfg.n);
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', dirs = DIRS[level];
+    for (let tries = 0; tries < 60; tries++) {
+      const words = pickN(pool, cfg.k).sort((a, b) => b.length - a.length);
+      const grid = Array(cfg.n * cfg.n).fill(''), placed = [];
+      const ok = words.every(w => {
+        for (let a = 0; a < 300; a++) {
+          const [dx, dy] = dirs[rnd(dirs.length)], x0 = rnd(cfg.n), y0 = rnd(cfg.n);
+          const xe = x0 + dx * (w.length - 1), ye = y0 + dy * (w.length - 1);
+          if (xe < 0 || ye < 0 || xe >= cfg.n || ye >= cfg.n) continue;
+          const cells = [...w].map((_, i) => (y0 + dy * i) * cfg.n + x0 + dx * i);
+          if (cells.some((c, i) => grid[c] && grid[c] !== w[i])) continue;
+          cells.forEach((c, i) => { grid[c] = w[i]; });
+          placed.push({ w, cells });
+          return true;
+        }
+        return false;
+      });
+      if (!ok) continue;
+      for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = abc[rnd(26)];
+      return { n: cfg.n, grid, words: placed, theme };
+    }
+    return null;
+  }
+  function sopa(level) {
+    const pz = sopaPuzzle(level, lang), { n } = pz;
+    const found = new Set(), t0 = Date.now();
+    let start = -1;
+    $('jgArea').innerHTML = head('sopa', `${t().sopaTheme(t().themes[pz.theme])} · ${t().sopaHelp}`) +
+      `<div class="jg-sopa" id="jgSopa" style="--n:${n}">${pz.grid.map((ch, i) => `<div class="jg-sl" data-i="${i}">${ch}</div>`).join('')}</div>
+       <div class="jg-sopa-words" id="jgSopaW"></div>`;
+    const board = $('jgSopa'), cells = [...board.querySelectorAll('.jg-sl')];
+    const drawWords = () => { $('jgSopaW').innerHTML = pz.words.map((p, k) => `<span class="${found.has(k) ? 'got' : ''}" style="--c:${COLORS[k % COLORS.length]}">${p.w}</span>`).join(''); };
+    const cellAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest && el.closest('.jg-sl'); return c && board.contains(c) ? +c.dataset.i : -1; };
+    // Cells on the straight line from a to b (8 directions), or null.
+    const line = (a, b) => {
+      const ax = a % n, ay = Math.floor(a / n), bx = b % n, by = Math.floor(b / n);
+      const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), len = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+      if (!(ax === bx || ay === by || Math.abs(bx - ax) === Math.abs(by - ay))) return null;
+      return Array.from({ length: len + 1 }, (_, i) => (ay + dy * i) * n + ax + dx * i);
+    };
+    const tryPick = (a, b) => {
+      const ln = line(a, b); if (!ln || ln.length < 2) return false;
+      const key = ln.join(','), rev = ln.slice().reverse().join(',');
+      const k = pz.words.findIndex((p, i) => !found.has(i) && (p.cells.join(',') === key || p.cells.join(',') === rev));
+      if (k < 0) { bad(); return true; }
+      found.add(k); good();
+      pz.words[k].cells.forEach(c => { cells[c].classList.add('got'); cells[c].style.setProperty('--c', COLORS[k % COLORS.length]); });
+      drawWords();
+      if (found.size === pz.words.length) {
+        const secs = Math.round((Date.now() - t0) / 1000), lim = { facil: [45, 120], medio: [70, 160], dificil: [100, 220], experto: [140, 300], maestro: [200, 420] }[level];
+        finish('sopa', timeStars(secs, lim), t().sopaDone(secs));
+      }
+      return true;
+    };
+    const clearSel = () => cells.forEach(c => c.classList.remove('sel'));
+    board.addEventListener('pointerdown', e => {
+      const i = cellAt(e); if (i < 0) return;
+      e.preventDefault();
+      if (start >= 0 && start !== i) { clearSel(); tryPick(start, i); start = -1; return; }   // second tap
+      start = i; clearSel(); cells[i].classList.add('sel'); beep(500, 0.04);
+    });
+    board.addEventListener('pointermove', e => {
+      if (start < 0 || !(e.buttons & 1) && e.pointerType === 'mouse') return;
+      const i = cellAt(e); if (i < 0) return;
+      const ln = line(start, i); clearSel(); (ln || [start]).forEach(c => cells[c].classList.add('sel'));
+    });
+    board.addEventListener('pointerup', e => {
+      const i = cellAt(e);
+      if (start >= 0 && i >= 0 && i !== start) { clearSel(); tryPick(start, i); start = -1; }   // drag finished
+    });
+    drawWords();
+  }
+
+  const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas, sopa };
 
   document.addEventListener('click', e => {
     if (e.target.closest('[data-reto]')) { const h = retoHoy(); start(h.game, h.level); return; }
@@ -874,6 +979,6 @@
   // ck-nav.js calls setLang() when ES/EN is pressed in the shared bar.
   window.setLang = l => { lang = l === 'en' ? 'en' : 'es'; applyLang(); };
 
-  window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
+  window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, sopaPuzzle, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
   applyLang();
 })();
