@@ -43,3 +43,21 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .pi-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:800;color:var(--text)}
 .pi-name input{flex:1;min-width:180px;font:700 1.05rem 'Nunito',sans-serif;padding:9px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text)}
 .pi-name input:focus{outline:none;border-color:var(--cat)}
+
+/* "✏️ Resolver aquí" (js/printable-item.js): drawing layer + sticky toolbar */
+.pi-solve{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff}
+.pi-artwrap{position:relative}
+.pi-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:auto}
+.pi-canvas.pi-on{pointer-events:auto;touch-action:none;cursor:crosshair}
+.pi-canvas.pi-on.pi-move{pointer-events:none}
+.pi-draw-bar{position:sticky;top:64px;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;margin-bottom:12px;border-radius:16px;background:rgba(26,26,46,.96);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.pi-dc{width:30px;height:30px;border-radius:50%;border:3px solid #fff;cursor:pointer;opacity:.75}
+.pi-dc.on{opacity:1;box-shadow:0 0 0 3px #fbbf24}
+.pi-dt{padding:7px 11px;border-radius:50px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:800 .8rem 'Nunito',sans-serif;cursor:pointer}
+.pi-dt.on{background:#fbbf24;color:#1f2937;border-color:#fbbf24}
+.pi-done{background:linear-gradient(135deg,#22c55e,#06b6d4);border:none;color:#fff}
+.pi-dsep{width:1px;height:24px;background:var(--border);margin:0 2px}
+.pi-dmsg{flex-basis:100%;font-weight:800;color:#4ade80;min-height:0}
+.pi-dmsg:empty{display:none}
+@media(max-width:600px){.pi-draw-bar{top:56px;gap:5px;padding:8px}.pi-dc{width:26px;height:26px}.pi-dt{padding:6px 9px;font-size:.74rem}}
+@media print{.pi-draw-bar{display:none!important}}
