@@ -105,14 +105,36 @@ const cat   = params.get('cat')   || '';
 const emoji = params.get('emoji') || '🏆';
 const name  = params.get('name')  || 'Categoría';
 
+// Optional (used by the brain games' diploma, js/juegos.js): title, sub, why, lang, back.
+// Everything is written with textContent, so these values are never read as HTML.
+const en = params.get('lang') === 'en';
+const L = en
+  ? { title: 'Certificate of Achievement', sub: 'Creative Activities', presented: 'This certificate is awarded to', ph: "Child's name", sig: "Parent's signature",
+      upd: 'Update', print: '🖨️ Print', back: '← Back', why: n => `for successfully completing every activity in ${n} and showing curiosity, creativity and effort.` }
+  : { title: 'Certificado de Logro', sub: 'Actividades Creativas', presented: 'Este certificado se otorga a', ph: 'Nombre del niño/a', sig: 'Firma del tutor/a',
+      upd: 'Actualizar', print: '🖨️ Imprimir', back: '← Volver', why: n => `por completar con éxito todas las actividades de ${n} y demostrar curiosidad, creatividad y esfuerzo.` };
+const q = k => (params.get(k) || '').slice(0, 160);
+document.querySelector('.cert-title').textContent = q('title') || L.title;
+document.querySelector('.cert-subtitle').textContent = q('sub') || L.sub;
+document.querySelector('.cert-presented').textContent = L.presented;
+document.querySelector('.cert-name-placeholder').textContent = L.ph;
+document.querySelector('.cert-sig-name').textContent = L.sig;
+document.getElementById('name-input').placeholder = L.ph;
+document.querySelector('.apply-btn').textContent = L.upd;
+document.querySelector('.btn-print').textContent = L.print;
+const backLink = document.querySelector('.btn-back');
+backLink.textContent = L.back;
+const back = params.get('back') || '';
+if (/^\/[a-z0-9-]+(\/[a-z0-9-]+)*\.html$/i.test(back)) backLink.href = back;   // same-site pages only (no "//host")
+if (en) document.documentElement.lang = 'en';
+
 document.getElementById('cert-emoji').textContent = emoji;
 document.getElementById('cert-category').textContent = emoji + ' ' + name;
-document.getElementById('cert-achievement').textContent =
-  `por completar con éxito todas las actividades de ${name} y demostrar curiosidad, creatividad y esfuerzo.`;
+document.getElementById('cert-achievement').textContent = q('why') || L.why(name);
 
 const today = new Date();
 document.getElementById('cert-date').textContent =
-  today.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  today.toLocaleDateString(en ? 'en-US' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const saved = localStorage.getItem('cert_name_' + cat);
 if (saved) setName(saved);

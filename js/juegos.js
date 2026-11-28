@@ -25,6 +25,8 @@
       locked: lv => `🔒 Gana al menos una estrella en ${lv} para abrir este nivel.`,
       share: '📲 Compartir', shareText: (st, g, lv) => `¡Gané ${'⭐'.repeat(st)} en ${g} (nivel ${lv}) en ChartKids! ¿Me superas? 🧠`,
       multipleOf: m => `múltiplo de ${m}`,
+      diploma: '🏅 Mi diploma', dipTitle: lv => `Diploma de ${lv} Mental`, dipSub: 'Juegos Mentales',
+      dipWhy: (g, lv, st) => `por ganar ${'⭐'.repeat(st)} en ${g}, nivel ${lv}, con concentración, paciencia y mucho ingenio.`,
       games: {
         memo: ['🃏', 'Memorama', 'Encuentra las parejas'], sigue: ['🔁', '¿Qué sigue?', 'Descubre el patrón'],
         sudoku: ['🧩', 'Sudoku infantil', 'Sin repetir en fila, columna ni cuadro'], simon: ['🎵', 'Simón dice', 'Repite la secuencia'],
@@ -56,6 +58,8 @@
       locked: lv => `🔒 Win at least one star on ${lv} to unlock this level.`,
       share: '📲 Share', shareText: (st, g, lv) => `I won ${'⭐'.repeat(st)} in ${g} (${lv} level) on ChartKids! Can you beat me? 🧠`,
       multipleOf: m => `a multiple of ${m}`,
+      diploma: '🏅 My diploma', dipTitle: lv => `${lv} Mind Diploma`, dipSub: 'Brain Games',
+      dipWhy: (g, lv, st) => `for winning ${'⭐'.repeat(st)} in ${g} on ${lv} level, with focus, patience and lots of brain power.`,
       games: {
         memo: ['🃏', 'Memory', 'Find the pairs'], sigue: ['🔁', 'What comes next?', 'Spot the pattern'],
         sudoku: ['🧩', 'Kids Sudoku', 'No repeats in a row, column or box'], simon: ['🎵', 'Simon says', 'Repeat the sequence'],
@@ -212,12 +216,21 @@
       ${retoStreak ? `<div class="jg-reto-win">${t().retoWin(retoStreak)}</div>` : ''}
       ${sticker ? `<div class="jg-sticker"><span>${sticker[1]}</span><div><b>${t().newSticker}</b><small>${esc(lang === 'es' ? sticker[2] : sticker[3])}</small></div>
         ${window.ckAlbum ? `<button type="button" class="jg-btn jg-sec" data-act="album">${t().album}</button>` : ''}</div>` : ''}
-      <div class="jg-btns"><button type="button" class="jg-btn" data-act="again">${t().again}</button>${stars ? `<button type="button" class="jg-btn jg-share" data-share="${stars}">${t().share}</button>` : ''}<button type="button" class="jg-btn jg-sec" data-act="menu">${t().other}</button></div>`;
+      <div class="jg-btns"><button type="button" class="jg-btn" data-act="again">${t().again}</button>${stars ? `<button type="button" class="jg-btn jg-share" data-share="${stars}">${t().share}</button>` : ''}${stars && (state.level === 'experto' || state.level === 'maestro') ? `<a class="jg-btn jg-diploma" href="${diplomaUrl(game, stars)}" target="_blank" rel="noopener">${t().diploma}</a>` : ''}<button type="button" class="jg-btn jg-sec" data-act="menu">${t().other}</button></div>`;
     area.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if ((stars === 3 || retoStreak) && window.ckFx) ckFx.rain(retoStreak ? 120 : 80);
     if (stars) { beep(523, 0.15); setTimeout(() => beep(659, 0.15), 140); setTimeout(() => beep(784, 0.3), 280); }
     stats();
+  }
+
+  // Printable diploma for a win on Experto/Maestro: the shared certificate page
+  // (certificado.html) filled in through its URL; the family types the name there.
+  function diplomaUrl(game, stars) {
+    const g = t().games[game], lv = t().levels[state.level];
+    const p = new URLSearchParams({ cat: `juego-${game}`, emoji: g[0], name: `${g[1]} · ${lv}`, title: t().dipTitle(lv),
+      sub: t().dipSub, why: t().dipWhy(g[1], lv, stars), lang, back: '/juegos.html' });
+    return '/certificado.html?' + p.toString();
   }
 
   // Share a win (WhatsApp or the phone's share sheet). Only the game, level and stars.

@@ -51,6 +51,9 @@ const TEXT = {
   colores:      { h1_es: 'Une los Colores', h1_en: 'Link the Colors',
     d_es: 'fichas de lógica: une cada par de puntos del mismo color y número sin cruzar líneas y llena todo el tablero. Cada una tiene una sola solución.',
     d_en: 'logic worksheets: join each pair of dots with the same color and number without crossing lines and fill the whole board. Each has exactly one solution.' },
+  figuras:      { h1_es: 'Arma la Figura', h1_en: 'Build the Shape',
+    d_es: 'rompecabezas para recortar: piezas de colores que se acomodan para llenar una figura. Entrena el razonamiento espacial y trae solución.',
+    d_en: 'cut-out puzzles: colored pieces that fit together to fill a shape. Trains spatial reasoning, with answer key.' },
 };
 
 function hubPage(cat, m) {
