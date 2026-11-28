@@ -48,6 +48,9 @@ const TEXT = {
   intruso:      { h1_es: 'Encuentra el Intruso', h1_en: 'Odd One Out',
     d_es: 'fichas para tachar el que no pertenece al grupo: frutas, animales, vehículos y más. La solución explica por qué.',
     d_en: 'worksheets to cross out the one that doesn’t belong: fruit, animals, vehicles and more. The answer key explains why.' },
+  colores:      { h1_es: 'Une los Colores', h1_en: 'Link the Colors',
+    d_es: 'fichas de lógica: une cada par de puntos del mismo color y número sin cruzar líneas y llena todo el tablero. Cada una tiene una sola solución.',
+    d_en: 'logic worksheets: join each pair of dots with the same color and number without crossing lines and fill the whole board. Each has exactly one solution.' },
 };
 
 function hubPage(cat, m) {
