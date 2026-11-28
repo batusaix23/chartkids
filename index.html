@@ -2201,6 +2201,7 @@ nav {
 <script src="/js/chat-rapido.js"></script>
 <script src="/js/equipo.js"></script>
 <script src="/js/premio-dibujo.js"></script>
+<script src="/js/recordatorio.js" defer></script>
 </head>
 <body>
 <div class="bg-orbs">
@@ -2319,6 +2320,7 @@ nav {
         <button class="btn btn-secondary" id="btnShare" onclick="shareChart()">📤 Compartir</button>
         <button class="btn btn-success" id="btnResumen" onclick="ckResumen.open()">📲 <span id="btnResumenText">Resumen</span></button>
         <button class="btn btn-success" id="btnCuento" onclick="ckCuento.open()">📖 <span id="btnCuentoText">Cuento</span></button>
+        <button class="btn btn-secondary" id="btnRecordatorio" onclick="ckRecordatorio.open()">🔔 <span id="btnRecordatorioText">Recordatorio</span></button>
         <button class="btn btn-secondary" id="btnCofre" onclick="ckCofre.open()" style="display:none">🎁 Cofre</button>
         <button class="btn btn-secondary" id="btnPremioDibujo" onclick="ckPremioDibujo.open()">🖍️ <span id="btnPremioDibujoText">Dibuja mi premio</span> 👑</button>
         <button class="btn btn-secondary" id="btnPrint" onclick="window.print()">🖨️ Imprimir</button>
@@ -3975,6 +3977,7 @@ function applyTranslations() {
   document.getElementById('btnEditText').textContent = t('btnEdit').replace('✏️ ', '');
   document.getElementById('btnResumenText').textContent = lang === 'es' ? 'Resumen' : 'Summary';
   document.getElementById('btnCuentoText').textContent = lang === 'es' ? 'Cuento' : 'Story';
+  document.getElementById('btnRecordatorioText').textContent = lang === 'es' ? 'Recordatorio' : 'Reminder';
   if (window.ckCofre) ckCofre.render();
   if (window.ckAlbum) ckAlbum.refresh();
   document.getElementById('btnPremioDibujoText').textContent = lang === 'es' ? 'Dibuja mi premio' : 'Draw my reward';
