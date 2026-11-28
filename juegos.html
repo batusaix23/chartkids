@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Juegos Mentales para Niños: Memorama, Sudoku y más | ChartKids</title>
-<meta name="description" content="11 juegos mentales gratis para niños de 3 a 12 años: memorama, ¿qué sigue?, sudoku, Simón dice, ¿qué falta?, cálculo rápido, palabra escondida, encuentra al intruso, une los colores, arma la figura y sopa de letras. Cinco niveles, en español e inglés.">
+<meta name="description" content="15 juegos mentales gratis para niños de 3 a 12 años: memorama, sudoku, laberinto, une los puntos, busca las diferencias, sopa de letras, Simón dice, cálculo, palabra escondida, intruso, une los colores, arma la figura y más. Cinco niveles, en español e inglés.">
 <link rel="canonical" href="https://www.chartkids.com/juegos.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chartkids.com/juegos.html">
@@ -117,6 +117,28 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',sans-s
 .jg-sopa-words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto 0;max-width:560px}
 .jg-sopa-words span{padding:6px 12px;border-radius:50px;background:#232340;border:2px solid var(--c);font-weight:900;letter-spacing:.04em}
 .jg-sopa-words span.got{background:var(--c);text-decoration:line-through;opacity:.85}
+.jg-maze{max-width:min(460px,100%);margin:0 auto;border-radius:14px;overflow:hidden;border:3px solid #4c1d95;touch-action:none;user-select:none}
+.jg-maze svg{display:block;width:100%;height:auto}
+.jg-pad4{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.jg-pad4 div{display:flex;gap:6px}
+.jg-pad4 button{width:56px;height:48px;border-radius:14px;border:2px solid #2e2e50;background:#232340;color:#f1f5f9;font-size:1.3rem;cursor:pointer}
+.jg-dots{max-width:min(520px,100%);margin:0 auto;background:#fff;border-radius:16px;padding:6px;touch-action:manipulation}
+.jg-dots svg{display:block;width:100%;height:auto}
+.jg-dif{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.jg-difp{display:block;width:100%;height:auto}
+#jgDifB{cursor:pointer;touch-action:manipulation}
+.jg-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:640px;margin:0 auto}
+.jg-prob{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:2px solid #2e2e50;background:#1a1a2e;color:#f1f5f9;cursor:pointer;font:900 1.25rem 'Nunito',sans-serif}
+.jg-prob small{font-size:.75rem;color:#94a3b8}
+.jg-cnt{font-size:1.15rem;line-height:1.3;word-break:break-all;max-width:140px}
+.jg-ans{min-width:64px;padding:4px 10px;border-radius:10px;background:#fffaf3;color:#3b0764;font-size:1.3rem}
+.jg-prob.sel{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.35)}
+.jg-prob.ok{border-color:#22c55e;background:rgba(34,197,94,.15)}
+.jg-prob.ok .jg-ans{background:#22c55e;color:#fff}
+.jg-prob.no{border-color:#ef4444;background:rgba(239,68,68,.12)}
+.jg-num{max-width:360px;margin:14px auto 0;display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
+.jg-num .jg-key{width:auto;height:50px;font-size:1.3rem}
+.jg-check{grid-column:span 2;background:linear-gradient(135deg,#22c55e,#06b6d4)!important;color:#fff!important}
 .jg-link{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);max-width:min(440px,100%);margin:0 auto;aspect-ratio:1;border:3px solid #4c1d95;border-radius:12px;overflow:hidden;background:#fffaf3;touch-action:none;user-select:none}
 .jg-lc{border:1px solid #e2d9f3;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
 .jg-dot{width:62%;height:62%;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative;z-index:3}
@@ -145,7 +167,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',sans-s
 .ck-footer a{color:#a78bfa;text-decoration:none;margin:0 8px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.jg-mc,.jg-cell.shake{transition:none;animation:none}}
 </style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Juegos Mentales para Niños — ChartKids","url":"https://www.chartkids.com/juegos.html","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":12},"description":"11 juegos mentales gratis para niños de 3 a 12 años, con 5 niveles: memoria, lógica, cálculo, lenguaje y atención."},{"@context":"https://schema.org","@type":"ItemList","name":"Juegos mentales","itemListElement":[{"@type":"ListItem","position":1,"name":"Memorama"},{"@type":"ListItem","position":2,"name":"¿Qué sigue?"},{"@type":"ListItem","position":3,"name":"Sudoku infantil"},{"@type":"ListItem","position":4,"name":"Simón dice"},{"@type":"ListItem","position":5,"name":"¿Qué falta?"},{"@type":"ListItem","position":6,"name":"Cálculo rápido"},{"@type":"ListItem","position":7,"name":"Palabra escondida"},{"@type":"ListItem","position":8,"name":"Encuentra al intruso"},{"@type":"ListItem","position":9,"name":"Une los colores"},{"@type":"ListItem","position":10,"name":"Arma la figura"},{"@type":"ListItem","position":11,"name":"Sopa de letras"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ChartKids","item":"https://www.chartkids.com/"},{"@type":"ListItem","position":2,"name":"Juegos Mentales","item":"https://www.chartkids.com/juegos.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Juegos Mentales para Niños — ChartKids","url":"https://www.chartkids.com/juegos.html","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":12},"description":"15 juegos mentales gratis para niños de 3 a 12 años, con 5 niveles: memoria, lógica, cálculo, lenguaje y atención."},{"@context":"https://schema.org","@type":"ItemList","name":"Juegos mentales","itemListElement":[{"@type":"ListItem","position":1,"name":"Memorama"},{"@type":"ListItem","position":2,"name":"¿Qué sigue?"},{"@type":"ListItem","position":3,"name":"Sudoku infantil"},{"@type":"ListItem","position":4,"name":"Simón dice"},{"@type":"ListItem","position":5,"name":"¿Qué falta?"},{"@type":"ListItem","position":6,"name":"Cálculo rápido"},{"@type":"ListItem","position":7,"name":"Palabra escondida"},{"@type":"ListItem","position":8,"name":"Encuentra al intruso"},{"@type":"ListItem","position":9,"name":"Une los colores"},{"@type":"ListItem","position":10,"name":"Arma la figura"},{"@type":"ListItem","position":11,"name":"Sopa de letras"},{"@type":"ListItem","position":12,"name":"Laberinto"},{"@type":"ListItem","position":13,"name":"Une los puntos"},{"@type":"ListItem","position":14,"name":"Busca las diferencias"},{"@type":"ListItem","position":15,"name":"Resuelve la hoja"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ChartKids","item":"https://www.chartkids.com/"},{"@type":"ListItem","position":2,"name":"Juegos Mentales","item":"https://www.chartkids.com/juegos.html"}]}]</script>
 </head>
 <body>
 <div id="ck-nav"></div>

@@ -34,7 +34,17 @@
         palabra: ['🎈', 'Palabra escondida', 'Adivina la palabra letra por letra'], intruso: ['🔍', 'Encuentra al intruso', '¿Cuál no pertenece al grupo?'],
         colores: ['🎨', 'Une los colores', 'Une cada par sin cruzar líneas y llena todo'], formas: ['🔷', 'Arma la figura', 'Acomoda las piezas para llenar la figura'],
         sopa: ['🔤', 'Sopa de letras', 'Encuentra las palabras escondidas'],
+        laberinto: ['🌀', 'Laberinto', 'Lleva al conejo hasta la zanahoria'], puntos: ['🔵', 'Une los puntos', 'Toca los números en orden y descubre el dibujo'],
+        diferencias: ['🔎', 'Busca las diferencias', 'Toca lo que cambió en el dibujo de abajo'], cuenta: ['🔢', 'Resuelve la hoja', 'Escribe las respuestas y revisa'],
       },
+      mazeHelp: 'Arrastra el dedo por el camino (o usa las flechas) hasta la 🥕.', mazeDone: s => `¡Llegaste en ${s} segundos!`,
+      dotsHelp: n => `Toca los puntos del 1 al ${n} en orden.`, dotsNext: n => `Sigue el ${n}`, dotsDone: (t, e) => `¡Es ${t}! ${e ? `${e} ${e === 1 ? 'toque equivocado' : 'toques equivocados'}.` : 'Sin errores.'}`,
+      dotsOffline: 'No se pudo cargar el dibujo. Revisa tu conexión e inténtalo de nuevo.', loading: 'Cargando…',
+      difHelp: n => `Hay ${n} diferencias. Tócalas en el dibujo de abajo.`, difFound: (a, b) => `Encontradas: ${a} de ${b}`,
+      difDone: m => m ? `¡Las encontraste todas! (${m} ${m === 1 ? 'toque de más' : 'toques de más'})` : '¡Las encontraste todas a la primera!',
+      sheetHelp: 'Toca una casilla, escribe la respuesta con los números y presiona ✅ Revisar.', check: '✅ Revisar',
+      sheetFix: n => `${n} por corregir. ¡Tú puedes!`, sheetDone: n => n === 1 ? '¡Todo bien a la primera!' : `¡Todo bien! Lo lograste en ${n} intentos.`,
+      howMany: '¿Cuántos hay?',
       sopaHelp: 'Toca la primera letra y luego la última de cada palabra (o arrastra el dedo).', sopaTheme: th => `Tema: ${th}`,
       sopaDone: s => `¡Encontraste todas en ${s} segundos!`,
       themes: { animales: 'Animales', frutas: 'Frutas', colores: 'Colores', transporte: 'Transporte', escuela: 'Escuela' },
@@ -71,7 +81,17 @@
         palabra: ['🎈', 'Hidden word', 'Guess the word letter by letter'], intruso: ['🔍', 'Odd one out', "Which one doesn't belong?"],
         colores: ['🎨', 'Link the colors', 'Join each pair without crossing and fill it all'], formas: ['🔷', 'Build the shape', 'Fit the pieces to fill the shape'],
         sopa: ['🔤', 'Word search', 'Find the hidden words'],
+        laberinto: ['🌀', 'Maze', 'Take the bunny to the carrot'], puntos: ['🔵', 'Connect the dots', 'Tap the numbers in order and find the picture'],
+        diferencias: ['🔎', 'Spot the differences', 'Tap what changed in the bottom picture'], cuenta: ['🔢', 'Solve the sheet', 'Write the answers and check'],
       },
+      mazeHelp: 'Drag your finger along the path (or use the arrows) to the 🥕.', mazeDone: s => `You made it in ${s} seconds!`,
+      dotsHelp: n => `Tap the dots from 1 to ${n} in order.`, dotsNext: n => `Next: ${n}`, dotsDone: (t, e) => `It's ${t}! ${e ? `${e} wrong ${e === 1 ? 'tap' : 'taps'}.` : 'No mistakes.'}`,
+      dotsOffline: "The picture couldn't load. Check your connection and try again.", loading: 'Loading…',
+      difHelp: n => `There are ${n} differences. Tap them in the bottom picture.`, difFound: (a, b) => `Found: ${a} of ${b}`,
+      difDone: m => m ? `You found them all! (${m} extra ${m === 1 ? 'tap' : 'taps'})` : 'You found them all on the first try!',
+      sheetHelp: 'Tap a box, type the answer with the numbers and press ✅ Check.', check: '✅ Check',
+      sheetFix: n => `${n} to fix. You can do it!`, sheetDone: n => n === 1 ? 'All correct on the first try!' : `All correct! You did it in ${n} tries.`,
+      howMany: 'How many?',
       sopaHelp: 'Tap the first letter and then the last letter of each word (or drag your finger).', sopaTheme: th => `Theme: ${th}`,
       sopaDone: s => `You found them all in ${s} seconds!`,
       themes: { animales: 'Animals', frutas: 'Fruits', colores: 'Colors', transporte: 'Transport', escuela: 'School' },
@@ -956,7 +976,244 @@
     drawWords();
   }
 
-  const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas, sopa };
+  // ── 12. Laberinto (a new maze every time; walls block the way) ──
+  function makeMaze(w, h) {
+    // walls[cell] = [top, right, bottom, left]; carved with an iterative backtracker.
+    const walls = Array.from({ length: w * h }, () => [1, 1, 1, 1]), seen = new Set([0]), stack = [0];
+    while (stack.length) {
+      const c = stack[stack.length - 1], x = c % w, y = Math.floor(c / w);
+      const opts = [[0, x, y - 1], [1, x + 1, y], [2, x, y + 1], [3, x - 1, y]].filter(([, nx, ny]) => nx >= 0 && ny >= 0 && nx < w && ny < h && !seen.has(ny * w + nx));
+      if (!opts.length) { stack.pop(); continue; }
+      const [d, nx, ny] = opts[rnd(opts.length)], n = ny * w + nx;
+      walls[c][d] = 0; walls[n][(d + 2) % 4] = 0; seen.add(n); stack.push(n);
+    }
+    return walls;
+  }
+  function laberinto(level) {
+    const n = { facil: 6, medio: 8, dificil: 10, experto: 13, maestro: 16 }[level];
+    const lim = { facil: [25, 60], medio: [40, 90], dificil: [60, 130], experto: [90, 180], maestro: [130, 260] }[level];
+    const walls = makeMaze(n, n), goal = n * n - 1, t0 = Date.now();
+    let pos = 0, path = [0], won = false;
+    const S = 40;   // SVG units per cell
+    const wallSvg = walls.map((wl, c) => {
+      const x = (c % n) * S, y = Math.floor(c / n) * S, seg = [];
+      if (wl[0]) seg.push(`M${x},${y}h${S}`); if (wl[3]) seg.push(`M${x},${y}v${S}`);
+      if (wl[1] && c % n === n - 1) seg.push(`M${x + S},${y}v${S}`); if (wl[2] && Math.floor(c / n) === n - 1) seg.push(`M${x},${y + S}h${S}`);
+      return seg.join('');
+    }).join('');
+    $('jgArea').innerHTML = head('laberinto', t().mazeHelp) +
+      `<div class="jg-maze" id="jgMaze"><svg viewBox="-4 -4 ${n * S + 8} ${n * S + 8}">
+        <rect x="-4" y="-4" width="${n * S + 8}" height="${n * S + 8}" fill="#fffaf3"/>
+        <polyline id="jgTrail" fill="none" stroke="#a78bfa" stroke-width="${S * 0.28}" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        <path d="${wallSvg}" stroke="#4c1d95" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text id="jgGoal" x="${(n - 0.5) * S}" y="${(n - 0.5) * S + S * 0.3}" text-anchor="middle" font-size="${S * 0.75}">🥕</text>
+        <text id="jgMe" text-anchor="middle" font-size="${S * 0.75}">🐰</text></svg></div>
+      <div class="jg-pad4"><button type="button" data-mv="0">▲</button><div><button type="button" data-mv="3">◀</button><button type="button" data-mv="2">▼</button><button type="button" data-mv="1">▶</button></div></div>`;
+    const svg = $('jgMaze').querySelector('svg'), me = $('jgMe'), trail = $('jgTrail');
+    const ctr = c => [(c % n + 0.5) * S, (Math.floor(c / n) + 0.5) * S];
+    const draw = () => {
+      const [x, y] = ctr(pos); me.setAttribute('x', x); me.setAttribute('y', y + S * 0.3);
+      trail.setAttribute('points', path.map(c => ctr(c).join(',')).join(' '));
+    };
+    const step = d => {
+      if (won || walls[pos][d]) { if (!won) beep(180, 0.06, 'square'); return; }
+      const x = pos % n, y = Math.floor(pos / n);
+      const next = [(y - 1) * n + x, y * n + x + 1, (y + 1) * n + x, y * n + x - 1][d];
+      if (path.length > 1 && path[path.length - 2] === next) path.pop(); else path.push(next);   // going back erases the trail
+      pos = next; beep(520, 0.03); draw();
+      if (pos === goal) { won = true; const secs = Math.round((Date.now() - t0) / 1000); finish('laberinto', timeStars(secs, lim), t().mazeDone(secs)); }
+    };
+    // Drag: move toward the cell under the finger, one open step at a time.
+    const cellAt = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); const x = Math.floor(q.x / S), y = Math.floor(q.y / S); return x < 0 || y < 0 || x >= n || y >= n ? -1 : y * n + x; };
+    let dragging = false;
+    const follow = e => {
+      const c = cellAt(e); if (c < 0 || c === pos) return;
+      const dx = c % n - pos % n, dy = Math.floor(c / n) - Math.floor(pos / n);
+      if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+      step(dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3);
+    };
+    svg.addEventListener('pointerdown', e => { e.preventDefault(); dragging = true; follow(e); });
+    svg.addEventListener('pointermove', e => { if (dragging) follow(e); });
+    const up = () => { dragging = false; };
+    addEventListener('pointerup', up);
+    $('jgArea').querySelector('.jg-pad4').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (b) step(+b.dataset.mv); });
+    const key = e => { const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (d != null && $('jgMaze')) { e.preventDefault(); step(d); } };
+    addEventListener('keydown', key);
+    stopCurrent = () => { removeEventListener('keydown', key); removeEventListener('pointerup', up); };
+    draw();
+  }
+
+  // ── 13. Une los puntos (the site's own dot-to-dot sheets, tapped in order) ──
+  // Loads /data/printables/puntos.json and one sheet.svg; every number in the sheet is
+  // paired with its nearest dot, so the game checks the order on the real sheet.
+  function puntos(level) {
+    const want = { facil: 'facil', medio: 'medio' }[level] || 'dificil';
+    $('jgArea').innerHTML = head('puntos', t().loading) + '<div class="jg-dots" id="jgDots"></div>';
+    const box = $('jgDots');
+    let alive = true; stopCurrent = () => { alive = false; };
+    fetch('/data/printables/puntos.json').then(r => r.json()).then(data => {
+      const items = data.items.filter(i => i.diff === want && !i.href);
+      const it = pickFresh('puntos-' + want, items, 1, i => i.slug)[0];
+      return fetch(`/dots/${it.slug}/sheet.svg`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(svgText => ({ it, svgText }));
+    }).then(({ it, svgText }) => {
+      if (!alive || !$('jgDots')) return;
+      box.innerHTML = svgText;
+      const svg = box.querySelector('svg');
+      const C = [...svg.querySelectorAll('circle')].map(c => ({ el: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy') }));
+      const nums = [...svg.querySelectorAll('text')].filter(x => /^\d+$/.test(x.textContent.trim()))
+        .map(x => ({ n: +x.textContent.trim(), x: +x.getAttribute('x'), y: +x.getAttribute('y') }));
+      const N = Math.max(...nums.map(x => x.n));
+      const dot = {};
+      // The generator writes dot k as the k-th circle (true for all 100 sheets); fall back to
+      // the nearest circle only if the counts don't match.
+      if (C.length === nums.length && nums.every((m, i) => m.n === i + 1)) nums.forEach((m, i) => { dot[m.n] = C[i]; });
+      else nums.forEach(m => { let best = null, bd = 1e9; C.forEach(c => { const d = Math.hypot(c.x - m.x, c.y - m.y); if (d < bd) { bd = d; best = c; } }); dot[m.n] = best; });
+      if (!N || !dot[1]) throw new Error('no dots');
+      // Show only the drawing area (not the page header).
+      const xs = C.map(c => c.x), ys = C.map(c => c.y), m = 50;
+      const minX = Math.min(...xs) - m, minY = Math.min(...ys) - m;
+      svg.setAttribute('viewBox', `${minX} ${minY} ${Math.max(...xs) + m - minX} ${Math.max(...ys) + m - minY}`);
+      svg.removeAttribute('width'); svg.removeAttribute('height');
+      const NS = 'http://www.w3.org/2000/svg', lines = document.createElementNS(NS, 'g');
+      svg.appendChild(lines);
+      let next = 1, mistakes = 0;
+      const info = () => { $('jgInfo').textContent = `${t().dotsHelp(N)} · ${t().dotsNext(next)}`; };
+      const mark = k => { dot[k].el.setAttribute('fill', '#7c3aed'); dot[k].el.setAttribute('r', '10'); };
+      mark(1); next = 2; info();
+      svg.addEventListener('pointerdown', e => {
+        if (next > N) return;
+        const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        const q = p.matrixTransform(svg.getScreenCTM().inverse());
+        let hit = null, hd = 30;
+        for (let k = 1; k <= N; k++) { const d = dot[k] && Math.hypot(dot[k].x - q.x, dot[k].y - q.y); if (d != null && d < hd) { hd = d; hit = k; } }
+        if (hit == null || hit < next) return;
+        if (hit !== next) { mistakes++; bad(); return; }
+        const a = dot[next - 1], b = dot[next], ln = document.createElementNS(NS, 'line');
+        ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y); ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y);
+        ln.setAttribute('stroke', '#7c3aed'); ln.setAttribute('stroke-width', '5'); ln.setAttribute('stroke-linecap', 'round');
+        lines.appendChild(ln); mark(next); beep(400 + next * 8, 0.05);
+        next++;
+        if (next > N) {
+          const name = lang === 'es' ? it.title_es : it.title_en;
+          finish('puntos', mistakes === 0 ? 3 : mistakes <= 3 ? 2 : 1, t().dotsDone(name.toLowerCase(), mistakes));
+        } else info();
+      });
+    }).catch(() => { if (alive && $('jgDots')) { box.innerHTML = `<p class="jg-ask">${t().dotsOffline}</p>`; $('jgInfo').textContent = ''; } });
+  }
+
+  // ── 14. Busca las diferencias (same idea as the printable sheets) ──
+  const DIF_SHAPES = ['circle', 'square', 'triangle', 'star', 'heart'];
+  function shapeSvg({ x, y, s, c }, r) {
+    const st = `fill="${c}" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"`;
+    if (s === 'circle') return `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+    if (s === 'square') return `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" rx="6" ${st}/>`;
+    if (s === 'triangle') return `<polygon points="${x},${y - r} ${x + r * 0.95},${y + r * 0.75} ${x - r * 0.95},${y + r * 0.75}" ${st}/>`;
+    if (s === 'star') { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push(`${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`); } return `<polygon points="${p.join(' ')}" ${st}/>`; }
+    const k = r / 30;
+    return `<path d="M ${x} ${y + 24 * k} C ${x - 40 * k} ${y - 4 * k} ${x - 26 * k} ${y - 34 * k} ${x} ${y - 14 * k} C ${x + 26 * k} ${y - 34 * k} ${x + 40 * k} ${y - 4 * k} ${x} ${y + 24 * k} Z" ${st}/>`;
+  }
+  function difScene(level) {
+    const cfg = { facil: { items: 8, diffs: 3, r: 34 }, medio: { items: 12, diffs: 5, r: 29 }, dificil: { items: 16, diffs: 7, r: 25 }, experto: { items: 18, diffs: 8, r: 23 }, maestro: { items: 22, diffs: 10, r: 21 } }[level];
+    const PW = 600, PH = 340, R = cfg.r;
+    for (;;) {
+      const items = [];
+      for (let tries = 0; items.length < cfg.items && tries < 4000; tries++) {
+        const x = R + 14 + rnd(PW - 2 * R - 28), y = R + 14 + rnd(PH - 2 * R - 28);
+        if (items.some(o => Math.hypot(o.x - x, o.y - y) < R * 2.5)) continue;
+        items.push({ x, y, s: DIF_SHAPES[rnd(DIF_SHAPES.length)], c: COLORS[rnd(8)] });
+      }
+      if (items.length < cfg.items) continue;
+      const picks = pickN([...items.keys()], cfg.diffs), changed = items.map(o => ({ ...o }));
+      picks.forEach((i, k) => {
+        const kind = k === 0 ? 1 : rnd(3);
+        if (kind === 0) { let c; do c = COLORS[rnd(8)]; while (c === items[i].c); changed[i].c = c; }
+        else if (kind === 1) changed[i].gone = true;
+        else { let s; do s = DIF_SHAPES[rnd(5)]; while (s === items[i].s); changed[i].s = s; }
+      });
+      return { cfg, items, changed, picks, PW, PH };
+    }
+  }
+  function diferencias(level) {
+    const sc = difScene(level), { cfg, PW, PH } = sc, found = new Set(), t0 = Date.now();
+    let misses = 0;
+    const panel = (list, id) => `<svg id="${id}" class="jg-difp" viewBox="0 0 ${PW} ${PH}"><rect width="${PW}" height="${PH}" rx="18" fill="#fffaf3" stroke="#4c1d95" stroke-width="4"/>${list.filter(o => !o.gone).map(o => shapeSvg(o, cfg.r)).join('')}<g class="marks"></g></svg>`;
+    $('jgArea').innerHTML = head('diferencias', t().difHelp(cfg.diffs)) +
+      `<div class="jg-dif">${panel(sc.items, 'jgDifA')}<div class="jg-ask" id="jgDifN">${t().difFound(0, cfg.diffs)}</div>${panel(sc.changed, 'jgDifB')}</div>`;
+    const B = $('jgDifB');
+    const ring = (svg, x, y, col) => svg.querySelector('.marks').insertAdjacentHTML('beforeend', `<circle cx="${x}" cy="${y}" r="${cfg.r * 1.5}" fill="none" stroke="${col}" stroke-width="5"/>`);
+    B.addEventListener('pointerdown', e => {
+      if (found.size === cfg.diffs) return;
+      const p = B.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      const q = p.matrixTransform(B.getScreenCTM().inverse());
+      const k = sc.picks.find(i => !found.has(i) && Math.hypot(sc.items[i].x - q.x, sc.items[i].y - q.y) < cfg.r * 1.6);
+      if (k == null) {
+        misses++; bad();
+        const x = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        x.setAttribute('x', q.x); x.setAttribute('y', q.y + 10); x.setAttribute('text-anchor', 'middle'); x.setAttribute('font-size', '30'); x.textContent = '✖';
+        x.setAttribute('fill', '#ef4444'); B.querySelector('.marks').appendChild(x); setTimeout(() => x.remove(), 600);
+        return;
+      }
+      found.add(k); good();
+      ring(B, sc.items[k].x, sc.items[k].y, '#16a34a'); ring($('jgDifA'), sc.items[k].x, sc.items[k].y, '#16a34a');
+      $('jgDifN').textContent = t().difFound(found.size, cfg.diffs);
+      if (found.size === cfg.diffs) finish('diferencias', misses <= 1 ? 3 : misses <= 4 ? 2 : 1, t().difDone(misses));
+    });
+  }
+
+  // ── 15. Resuelve la hoja (counting and operations to type in and check) ──
+  const COUNT_EMO = ['🍎', '⭐', '🐟', '🎈', '🚗', '🌸', '🐞', '⚽', '🍓', '🐥'];
+  function sheetProblem(level) {
+    if (level === 'facil') { const k = 1 + rnd(10), e = COUNT_EMO[rnd(COUNT_EMO.length)]; return { q: `<span class="jg-cnt">${e.repeat(k)}</span><small>${t().howMany}</small>`, a: k }; }
+    if (level === 'medio') {
+      if (rnd(2)) { const a = 1 + rnd(10), b = 1 + rnd(10); return { q: `${a} + ${b} =`, a: a + b }; }
+      const a = 5 + rnd(15), b = rnd(a + 1); return { q: `${a} − ${b} =`, a: a - b };
+    }
+    if (level === 'dificil') {
+      if (rnd(2)) { const a = 10 + rnd(80), b = 5 + rnd(50); return { q: `${a} + ${b} =`, a: a + b }; }
+      const a = 30 + rnd(70), b = 5 + rnd(a - 10); return { q: `${a} − ${b} =`, a: a - b };
+    }
+    if (level === 'experto') {
+      const k = rnd(3);
+      if (k === 0) { const a = 2 + rnd(9), b = 2 + rnd(9); return { q: `${a} × ${b} =`, a: a * b }; }
+      if (k === 1) { const a = 10 + rnd(40), c = a + 5 + rnd(40); return { q: `${a} + ? = ${c}`, a: c - a }; }
+      const b = 2 + rnd(9), ans = 2 + rnd(9); return { q: `${b * ans} ÷ ${b} =`, a: ans };
+    }
+    const k = rnd(3);
+    if (k === 0) { const a = 12 + rnd(40), b = 2 + rnd(8); return { q: `${a} × ${b} =`, a: a * b }; }
+    if (k === 1) { const a = 3 + rnd(9), ans = 3 + rnd(9); return { q: `${a} × ? = ${a * ans}`, a: ans }; }
+    const x = 2 + rnd(8), y = 2 + rnd(8), z = 1 + rnd(20); return { q: `${x} × ${y} + ${z} =`, a: x * y + z };
+  }
+  function cuenta(level) {
+    const N = 6, probs = Array.from({ length: N }, () => sheetProblem(level)), vals = Array(N).fill(''), ok = Array(N).fill(false);
+    let sel = 0, tries = 0;
+    $('jgArea').innerHTML = head('cuenta', t().sheetHelp) +
+      `<div class="jg-sheet" id="jgSheet">${probs.map((p, i) => `<button type="button" class="jg-prob" data-i="${i}"><span class="jg-pq">${p.q}</span><b class="jg-ans" id="jgAns${i}"></b></button>`).join('')}</div>
+       <div class="jg-keys jg-num">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0].map(k => `<button type="button" class="jg-key" data-k="${k}">${k}</button>`).join('')}<button type="button" class="jg-key jg-check" data-k="ok">${t().check}</button></div>
+       <div class="jg-ask" id="jgSheetMsg"></div>`;
+    const paint = () => probs.forEach((_, i) => {
+      const b = $('jgSheet').children[i];
+      b.classList.toggle('sel', i === sel && !ok[i]); $('jgAns' + i).textContent = vals[i] || '?';
+    });
+    $('jgSheet').addEventListener('click', e => { const b = e.target.closest('.jg-prob'); if (!b || ok[+b.dataset.i]) return; sel = +b.dataset.i; b.classList.remove('no'); paint(); });
+    $('jgArea').querySelector('.jg-num').addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      const k = b.dataset.k;
+      if (k === 'ok') {
+        tries++;
+        let wrong = 0;
+        probs.forEach((p, i) => { const el = $('jgSheet').children[i]; if (ok[i]) return; if (+vals[i] === p.a && vals[i] !== '') { ok[i] = true; el.classList.add('ok'); el.classList.remove('no', 'sel'); } else { wrong++; el.classList.add('no'); } });
+        if (!wrong) { good(); finish('cuenta', tries === 1 ? 3 : tries === 2 ? 2 : 1, t().sheetDone(tries)); return; }
+        bad(); $('jgSheetMsg').textContent = t().sheetFix(wrong);
+        sel = ok.indexOf(false); paint(); return;
+      }
+      if (ok[sel]) return;
+      if (k === '⌫') vals[sel] = vals[sel].slice(0, -1); else if (vals[sel].length < 4) vals[sel] += k;
+      $('jgSheet').children[sel].classList.remove('no'); beep(600, 0.03); paint();
+    });
+    paint();
+  }
+
+  const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas, sopa, laberinto, puntos, diferencias, cuenta };
 
   document.addEventListener('click', e => {
     if (e.target.closest('[data-reto]')) { const h = retoHoy(); start(h.game, h.level); return; }
@@ -979,6 +1236,6 @@
   // ck-nav.js calls setLang() when ES/EN is pressed in the shared bar.
   window.setLang = l => { lang = l === 'en' ? 'en' : 'es'; applyLang(); };
 
-  window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, sopaPuzzle, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
+  window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, sopaPuzzle, makeMaze, difScene, sheetProblem, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
   applyLang();
 })();
