@@ -1,5 +1,5 @@
 // blog-articles.js — ChartKids blog content
-// 15 articles | Bilingual: content (EN) + content_es (ES)
+// 17 articles | Bilingual: content (EN) + content_es (ES)
 const BLOG_ARTICLES = [
 
   // ── CHARTS & PARENTING ──
@@ -879,7 +879,7 @@ const BLOG_ARTICLES = [
       </ul>
 
       <h2>¿Qué nivel elegir?</h2>
-      <p>Una buena regla: el nivel correcto es el que tu peque termina con algo de esfuerzo, pero sin frustrarse. Si gana 3 estrellas fácilmente, sube de nivel; si no logra terminar, baja uno. En ChartKids cada juego tiene <strong>Fácil, Medio y Difícil</strong>, y las estrellas ayudan a ver el progreso.</p>
+      <p>Una buena regla: el nivel correcto es el que tu peque termina con algo de esfuerzo, pero sin frustrarse. Si gana 3 estrellas fácilmente, sube de nivel; si no logra terminar, baja uno. En ChartKids cada juego tiene <strong>5 niveles: Fácil, Medio, Difícil, Experto y Maestro</strong> (los dos últimos se abren al ganar estrellas), y las estrellas ayudan a ver el progreso.</p>
 
       <h2>Consejos para que funcione</h2>
       <ul>
@@ -909,7 +909,7 @@ const BLOG_ARTICLES = [
       </ul>
 
       <h2>Which level?</h2>
-      <p>A good rule: the right level is the one your kid finishes with some effort but without frustration. Three easy stars? Move up. Can't finish? Go down one. Every ChartKids game has <strong>Easy, Medium and Hard</strong>, and the stars show progress.</p>
+      <p>A good rule: the right level is the one your kid finishes with some effort but without frustration. Three easy stars? Move up. Can't finish? Go down one. Every ChartKids game has <strong>5 levels: Easy, Medium, Hard, Expert and Master</strong> (the last two unlock with stars), and the stars show progress.</p>
 
       <h2>Tips that work</h2>
       <ul>
@@ -989,6 +989,232 @@ const BLOG_ARTICLES = [
       </ul>
 
       <p>👉 <a href="/historias.html">Create a story starring your kid</a>.</p>
+    `
+  },
+
+  {
+    id: 'tareas-del-hogar-por-edad',
+    category: 'Reward Charts', category_es: 'Charts de Recompensas',
+    emoji: '🧹',
+    title: 'Chores by Age: What Kids Can Do from 3 to 12',
+    title_es: 'Tareas del Hogar por Edad: Qué Pueden Hacer los Niños de 3 a 12 Años',
+    summary: 'A simple list of age-appropriate chores, how to teach them step by step and how to turn them into a weekly chart.',
+    summary_es: 'Una lista sencilla de tareas adecuadas para cada edad, cómo enseñarlas paso a paso y cómo convertirlas en un chart semanal.',
+    date: 'Noviembre 2026',
+    readTime: '6 min',
+    featured: false,
+    content_es: `
+      <p>Ayudar en casa enseña responsabilidad, organización y la sensación de "yo puedo". La clave es elegir tareas que tu peque <strong>sí pueda lograr</strong> a su edad, para que termine con orgullo y no con frustración.</p>
+
+      <h2>De 3 a 5 años</h2>
+      <ul>
+        <li>Guardar sus juguetes en una caja</li>
+        <li>Poner la ropa sucia en el cesto</li>
+        <li>Llevar su plato a la cocina</li>
+        <li>Ayudar a poner las servilletas en la mesa</li>
+        <li>Dar de comer a la mascota (con ayuda)</li>
+        <li>Lavarse los dientes y las manos solito</li>
+      </ul>
+
+      <h2>De 6 a 8 años</h2>
+      <ul>
+        <li>Tender su cama</li>
+        <li>Preparar su mochila para el día siguiente</li>
+        <li>Poner y quitar la mesa</li>
+        <li>Regar las plantas</li>
+        <li>Separar la ropa limpia por colores o por persona</li>
+        <li>Hacer la tarea a la misma hora cada día</li>
+      </ul>
+
+      <h2>De 9 a 12 años</h2>
+      <ul>
+        <li>Barrer o aspirar su cuarto</li>
+        <li>Doblar y guardar su ropa</li>
+        <li>Ayudar a preparar una comida sencilla</li>
+        <li>Sacar la basura y el reciclaje</li>
+        <li>Lavar los platos o cargar el lavavajillas</li>
+        <li>Organizar su tiempo de estudio con una lista</li>
+      </ul>
+
+      <h2>Cómo enseñarlas sin pelear</h2>
+      <ol>
+        <li><strong>Hazla juntos la primera vez.</strong> Mostrar es mejor que explicar.</li>
+        <li><strong>Divide en pasos pequeños:</strong> "tender la cama" = estirar la sábana, acomodar la almohada, poner el peluche.</li>
+        <li><strong>No la rehagas.</strong> Si queda "suficientemente bien", celebra el esfuerzo.</li>
+        <li><strong>Pocas tareas a la vez:</strong> 3 a 5 por semana es ideal para empezar.</li>
+      </ol>
+
+      <h2>Conviértelas en un chart</h2>
+      <p>Un chart semanal hace visible el progreso: cada tarea cumplida es una estrella. En ChartKids puedes crear uno en segundos, con una mascota que crece con cada estrella y un premio al final de la semana.</p>
+
+      <p>👉 <a href="/index.html">Crea un chart de tareas gratis</a> o mira <a href="/actividades.html">actividades para hacer en casa</a>.</p>
+    `,
+    content: `
+      <p>Helping at home teaches responsibility, organization and a sense of "I can do it". The key is to choose chores your kid <strong>can actually do</strong> at their age, so they finish proud instead of frustrated.</p>
+
+      <h2>Ages 3 to 5</h2>
+      <ul>
+        <li>Put toys away in a box</li>
+        <li>Put dirty clothes in the hamper</li>
+        <li>Carry their plate to the kitchen</li>
+        <li>Help put napkins on the table</li>
+        <li>Feed the pet (with help)</li>
+        <li>Brush teeth and wash hands on their own</li>
+      </ul>
+
+      <h2>Ages 6 to 8</h2>
+      <ul>
+        <li>Make their bed</li>
+        <li>Pack their backpack for the next day</li>
+        <li>Set and clear the table</li>
+        <li>Water the plants</li>
+        <li>Sort clean laundry by color or by person</li>
+        <li>Do homework at the same time every day</li>
+      </ul>
+
+      <h2>Ages 9 to 12</h2>
+      <ul>
+        <li>Sweep or vacuum their room</li>
+        <li>Fold and put away their clothes</li>
+        <li>Help cook a simple meal</li>
+        <li>Take out the trash and recycling</li>
+        <li>Wash dishes or load the dishwasher</li>
+        <li>Plan their study time with a list</li>
+      </ul>
+
+      <h2>How to teach them without fights</h2>
+      <ol>
+        <li><strong>Do it together the first time.</strong> Showing beats explaining.</li>
+        <li><strong>Break it into small steps:</strong> "make the bed" = smooth the sheet, fluff the pillow, place the stuffed animal.</li>
+        <li><strong>Don't redo it.</strong> If it's "good enough", praise the effort.</li>
+        <li><strong>A few chores at a time:</strong> 3 to 5 per week is ideal to start.</li>
+      </ol>
+
+      <h2>Turn them into a chart</h2>
+      <p>A weekly chart makes progress visible: every chore done is a star. On ChartKids you can make one in seconds, with a pet that grows with every star and a reward at the end of the week.</p>
+
+      <p>👉 <a href="/index.html">Make a free chore chart</a> or see <a href="/actividades.html">activities to do at home</a>.</p>
+    `
+  },
+
+  {
+    id: 'premios-sin-dinero',
+    category: 'Reward Charts', category_es: 'Charts de Recompensas',
+    emoji: '🎁',
+    title: '30 Rewards for Kids That Cost No Money',
+    title_es: '30 Premios para Niños que No Cuestan Dinero',
+    summary: 'Time together, small privileges and fun experiences: rewards that motivate more than toys and teach what really matters.',
+    summary_es: 'Tiempo juntos, pequeños privilegios y experiencias divertidas: premios que motivan más que los juguetes y enseñan lo que de verdad importa.',
+    date: 'Noviembre 2026',
+    readTime: '5 min',
+    featured: false,
+    content_es: `
+      <p>Un buen premio no tiene que costar. De hecho, los premios de <strong>tiempo y experiencias</strong> suelen motivar más que los juguetes, porque lo que los niños más quieren es atención y sentirse importantes.</p>
+
+      <h2>Tiempo juntos</h2>
+      <ul>
+        <li>Elegir el juego de mesa de la noche</li>
+        <li>Una tarde de picnic en la sala</li>
+        <li>Cocinar juntos su receta favorita</li>
+        <li>Paseo en bici o al parque solo con mamá o papá</li>
+        <li>Construir un fuerte con cobijas</li>
+        <li>Noche de cine en casa con palomitas</li>
+        <li>Leer un cuento extra antes de dormir</li>
+        <li>Hacer una manualidad juntos</li>
+        <li>Bailar su canción favorita a todo volumen</li>
+        <li>Una "cita" de 30 minutos a solas con un papá</li>
+      </ul>
+
+      <h2>Pequeños privilegios</h2>
+      <ul>
+        <li>Elegir qué se cena un día</li>
+        <li>Dormirse 15 minutos más tarde el fin de semana</li>
+        <li>Sentarse en el asiento "especial" de la mesa</li>
+        <li>Elegir la música del coche</li>
+        <li>Ser "el jefe" del plan del sábado</li>
+        <li>Usar la taza o el plato especial</li>
+        <li>Una pijamada de peluches</li>
+        <li>Saltarse una tarea pequeña un día (pase libre)</li>
+        <li>Elegir la película familiar</li>
+        <li>Invitar a un amigo a jugar</li>
+      </ul>
+
+      <h2>Experiencias y reconocimiento</h2>
+      <ul>
+        <li>Un certificado impreso de "Campeón de la semana"</li>
+        <li>Su dibujo pegado en el refrigerador como en un museo</li>
+        <li>Llamar a los abuelos para contarles su logro</li>
+        <li>Una búsqueda del tesoro en casa</li>
+        <li>Acampar en el jardín o en la sala</li>
+        <li>Día de "sí" (dentro de reglas claras)</li>
+        <li>Plantar una semilla y cuidarla</li>
+        <li>Hacer un experimento de ciencia</li>
+        <li>Desayuno en pijama a la hora que quiera el fin de semana</li>
+        <li>Elegir el próximo paseo familiar</li>
+      </ul>
+
+      <h2>Consejos</h2>
+      <ul>
+        <li><strong>Que tu peque elija</strong> el premio al empezar la semana: así se esfuerza por algo que de verdad quiere.</li>
+        <li><strong>Cumple siempre</strong> lo prometido; si no, el chart pierde valor.</li>
+        <li><strong>Celebra el esfuerzo</strong> además del resultado.</li>
+      </ul>
+
+      <p>👉 <a href="/index.html">Crea un chart con su premio</a> o imprime un <a href="/certificados.html">certificado gratis</a>.</p>
+    `,
+    content: `
+      <p>A good reward doesn't have to cost anything. In fact, rewards of <strong>time and experiences</strong> often motivate more than toys, because what kids want most is attention and to feel important.</p>
+
+      <h2>Time together</h2>
+      <ul>
+        <li>Pick tonight's board game</li>
+        <li>A picnic in the living room</li>
+        <li>Cook their favorite recipe together</li>
+        <li>A bike ride or park trip with just mom or dad</li>
+        <li>Build a blanket fort</li>
+        <li>Movie night at home with popcorn</li>
+        <li>An extra bedtime story</li>
+        <li>Do a craft together</li>
+        <li>Dance to their favorite song at full volume</li>
+        <li>A 30-minute one-on-one "date" with a parent</li>
+      </ul>
+
+      <h2>Small privileges</h2>
+      <ul>
+        <li>Choose dinner one day</li>
+        <li>Stay up 15 minutes later on the weekend</li>
+        <li>Sit in the "special" seat at the table</li>
+        <li>Pick the music in the car</li>
+        <li>Be "the boss" of Saturday's plan</li>
+        <li>Use the special cup or plate</li>
+        <li>A stuffed-animal sleepover</li>
+        <li>Skip one small chore for a day (free pass)</li>
+        <li>Choose the family movie</li>
+        <li>Invite a friend over to play</li>
+      </ul>
+
+      <h2>Experiences and recognition</h2>
+      <ul>
+        <li>A printed "Champion of the week" certificate</li>
+        <li>Their drawing on the fridge like in a museum</li>
+        <li>Call the grandparents to share the achievement</li>
+        <li>A treasure hunt at home</li>
+        <li>Camp in the yard or the living room</li>
+        <li>A "yes day" (with clear rules)</li>
+        <li>Plant a seed and take care of it</li>
+        <li>Do a science experiment</li>
+        <li>Pajama breakfast at the time they choose on the weekend</li>
+        <li>Choose the next family outing</li>
+      </ul>
+
+      <h2>Tips</h2>
+      <ul>
+        <li><strong>Let your kid choose</strong> the reward at the start of the week, so they work for something they really want.</li>
+        <li><strong>Always keep</strong> your promise, or the chart loses its value.</li>
+        <li><strong>Praise the effort</strong> as well as the result.</li>
+      </ul>
+
+      <p>👉 <a href="/index.html">Make a chart with their reward</a> or print a <a href="/certificados.html">free certificate</a>.</p>
     `
   }
 

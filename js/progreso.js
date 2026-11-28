@@ -26,7 +26,9 @@
       A: [['🌟', 'Primera estrella', 'Marca tu primera tarea'], ['⭐', 'Súper semana', '25 estrellas en un chart'], ['🏅', 'Semana perfecta', 'Un chart al 100%'],
           ['🔥', 'Racha de fuego', '3 semanas seguidas al 75%'], ['🐣', 'Adoptaste una mascota', 'Elige tu mascota'], ['🐉', 'Mascota grande', 'Haz crecer a tu mascota'],
           ['🎁', 'Primer cofre', 'Abre un cofre sorpresa'], ['🏷️', 'Coleccionista', 'Junta 10 stickers'], ['🏆', 'Álbum completo', 'Los 24 stickers'],
-          ['🎮', 'Jugador', 'Gana 10 juegos'], ['🧩', 'Mente brillante', '3★ en nivel difícil'], ['📖', 'Cuentista', 'Guarda 3 historias']],
+          ['🎮', 'Jugador', 'Gana 10 juegos'], ['🧩', 'Mente brillante', '3★ en nivel difícil'], ['📖', 'Cuentista', 'Guarda 3 historias'],
+          ['🌟', 'Semana de retos', '7 días seguidos de Reto del día'], ['👑', 'Maestro mental', '3★ en nivel Maestro']],
+      reto: 'Racha de retos', days: n => `${n} ${n === 1 ? 'día' : 'días'}`,
     },
     en: {
       title: '🏆 My progress', sub: 'Everything you have earned on ChartKids, in one place.',
@@ -39,7 +41,9 @@
       A: [['🌟', 'First star', 'Mark your first task'], ['⭐', 'Super week', '25 stars on one chart'], ['🏅', 'Perfect week', 'A chart at 100%'],
           ['🔥', 'On fire', '3 weeks in a row at 75%'], ['🐣', 'Pet adopted', 'Pick your pet'], ['🐉', 'Big pet', 'Help your pet grow'],
           ['🎁', 'First chest', 'Open a surprise chest'], ['🏷️', 'Collector', 'Collect 10 stickers'], ['🏆', 'Album complete', 'All 24 stickers'],
-          ['🎮', 'Gamer', 'Win 10 games'], ['🧩', 'Bright mind', '3★ on hard level'], ['📖', 'Storyteller', 'Save 3 stories']],
+          ['🎮', 'Gamer', 'Win 10 games'], ['🧩', 'Bright mind', '3★ on hard level'], ['📖', 'Storyteller', 'Save 3 stories'],
+          ['🌟', 'Challenge week', '7 days in a row of the Daily challenge'], ['👑', 'Master mind', '3★ on Master level']],
+      reto: 'Challenge streak', days: n => `${n} ${n === 1 ? 'day' : 'days'}`,
     },
   };
 
@@ -64,10 +68,17 @@
     const chests = Object.values(get('ck_cofres', {})).reduce((n, weeks) => n + Object.keys(weeks || {}).length, 0);
     const games = get('ck_juegos', { played: 0, stars: 0, best: {} });
     const stories = get('ck_historias', []).length;
-    const hard3 = Object.entries(games.best || {}).some(([k, v]) => /-dificil$/.test(k) && v >= 3);
+    const hard3 = Object.entries(games.best || {}).some(([k, v]) => /-(dificil|experto|maestro)$/.test(k) && v >= 3);
+    const master3 = Object.entries(games.best || {}).some(([k, v]) => /-maestro$/.test(k) && v >= 3);
+    // Daily challenge (js/juegos.js, ck_reto): the current streak only counts if it is still alive.
+    const reto = get('ck_reto', { last: '', streak: 0, best: 0 });
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const retoNow = reto.last === ymd(new Date()) || reto.last === ymd(y) ? reto.streak || 0 : 0;
     const ach = [starsWeek > 0, maxChart >= 25, perfect, bestStreak >= 3, petList.length > 0, petList.some(p => p.stage >= 2),
-      chests > 0, stickerIds.size >= 10, normal.length > 0 && haveNormal >= normal.length, (games.played || 0) >= 10, hard3, stories >= 3];
-    return { charts, starsWeek, bestStreak, petList, haveNormal, ofNormal: normal.length || 24, chests, games, stories, ach };
+      chests > 0, stickerIds.size >= 10, normal.length > 0 && haveNormal >= normal.length, (games.played || 0) >= 10, hard3, stories >= 3,
+      (reto.best || 0) >= 7, master3];
+    return { charts, starsWeek, bestStreak, petList, haveNormal, ofNormal: normal.length || 24, chests, games, stories, ach, retoNow };
   }
 
   function render() {
@@ -86,7 +97,7 @@
       ${nothing ? `<p class="ckp-note">${t.empty}</p>` : ''}
       <div class="ckp-stats">
         ${stat('⭐', d.starsWeek, t.stars)}${stat('🔥', t.weeks(d.bestStreak), t.streak)}${stat('🏷️', `${d.haveNormal}/${d.ofNormal}`, t.stickers)}
-        ${stat('🎮', d.games.played || 0, t.games)}${stat('🎁', d.chests, t.chests)}${stat('📖', d.stories, t.stories)}
+        ${stat('🎮', d.games.played || 0, t.games)}${stat('🌟', t.days(d.retoNow), t.reto)}${stat('🎁', d.chests, t.chests)}${stat('📖', d.stories, t.stories)}
       </div>
       <h3>${t.pets}</h3><div class="ckp-pets">${pets}</div>
       <h3>${t.achievements} <small>${t.unlocked(done, d.ach.length)}</small></h3>

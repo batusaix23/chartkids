@@ -1,5 +1,6 @@
 // js/juegos.js — "Juegos Mentales" (juegos.html): Memorama, ¿Qué sigue?, Sudoku infantil
-// and Simón dice, each with 3 levels, Spanish/English. Finishing a game gives 1-3 stars;
+// and more (10 games), each with 5 levels (Experto and Maestro unlock with a star on the
+// level before), Spanish/English. Words and card sets rotate (ck_vistos) so they do not repeat soon. Finishing a game gives 1-3 stars;
 // every 10 games with stars give a new sticker for the album (js/cofre.js list,
 // js/album.js). No AI, no network.
 // Storage (localStorage): ck_juegos = { played, stars, sinceSticker, best: { "<game>-<level>": stars } }
@@ -20,7 +21,10 @@
 
   const T = {
     es: {
-      levels: { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil' },
+      levels: { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', experto: 'Experto', maestro: 'Maestro' },
+      locked: lv => `🔒 Gana al menos una estrella en ${lv} para abrir este nivel.`,
+      share: '📲 Compartir', shareText: (st, g, lv) => `¡Gané ${'⭐'.repeat(st)} en ${g} (nivel ${lv}) en ChartKids! ¿Me superas? 🧠`,
+      multipleOf: m => `múltiplo de ${m}`,
       games: {
         memo: ['🃏', 'Memorama', 'Encuentra las parejas'], sigue: ['🔁', '¿Qué sigue?', 'Descubre el patrón'],
         sudoku: ['🧩', 'Sudoku infantil', 'Sin repetir en fila, columna ni cuadro'], simon: ['🎵', 'Simón dice', 'Repite la secuencia'],
@@ -48,7 +52,10 @@
       retoWin: n => `🌟 ¡Reto del día cumplido! Racha: ${n} ${n === 1 ? 'día' : 'días'}`, retoBest: n => `Mejor racha: ${n}`,
     },
     en: {
-      levels: { facil: 'Easy', medio: 'Medium', dificil: 'Hard' },
+      levels: { facil: 'Easy', medio: 'Medium', dificil: 'Hard', experto: 'Expert', maestro: 'Master' },
+      locked: lv => `🔒 Win at least one star on ${lv} to unlock this level.`,
+      share: '📲 Share', shareText: (st, g, lv) => `I won ${'⭐'.repeat(st)} in ${g} (${lv} level) on ChartKids! Can you beat me? 🧠`,
+      multipleOf: m => `a multiple of ${m}`,
       games: {
         memo: ['🃏', 'Memory', 'Find the pairs'], sigue: ['🔁', 'What comes next?', 'Spot the pattern'],
         sudoku: ['🧩', 'Kids Sudoku', 'No repeats in a row, column or box'], simon: ['🎵', 'Simon says', 'Repeat the sequence'],
@@ -97,6 +104,22 @@
   const bad = () => beep(200, 0.25, 'sawtooth');
 
   const state = { game: null, level: 'facil' };
+  // Five levels. Experto and Maestro open after winning at least one star on the level before.
+  const LEVELS = ['facil', 'medio', 'dificil', 'experto', 'maestro'];
+  const bestOf = (game, lv) => ((get('ck_juegos', { best: {} }).best || {})[game + '-' + lv]) || 0;
+  const unlocked = (game, lv) => { const i = LEVELS.indexOf(lv); return i <= 2 || bestOf(game, LEVELS[i - 1]) >= 1; };
+  // Pick n items the player has not seen lately (ck_vistos keeps the last ~80% of each list),
+  // so words, card sets, etc. do not come back until most of the others were used.
+  function pickFresh(key, list, n, id = x => JSON.stringify(x)) {
+    const all = get('ck_vistos', {});
+    let seen = all[key] || [];
+    let fresh = list.filter(x => !seen.includes(id(x)));
+    if (fresh.length < n) { fresh = list.slice(); seen = []; }
+    const out = pickN(fresh, n);
+    all[key] = seen.concat(out.map(id)).slice(-Math.max(n, Math.floor(list.length * 0.8)));
+    set('ck_vistos', all);
+    return out;
+  }
   let stopCurrent = () => {};
 
   // ── menu ──
@@ -140,21 +163,22 @@
     state.game = null;
     const g = t().games, best = get('ck_juegos', { best: {} }).best || {};
     $('jgArea').innerHTML = retoCard() + `<div class="jg-cards">${Object.keys(g).map(k => {
-      const b = ['facil', 'medio', 'dificil'].map(l => best[`${k}-${l}`] || 0);
+      const b = LEVELS.map(l => best[`${k}-${l}`] || 0);
       return `<button type="button" class="jg-card" data-game="${k}"><span class="jg-ic">${g[k][0]}</span><b>${g[k][1]}</b><small>${g[k][2]}</small>
-        <span class="jg-best">${b.map((n, i) => `<i title="${t().levels[['facil', 'medio', 'dificil'][i]]}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</i>`).join('')}</span></button>`;
+        <span class="jg-best">${b.map((n, i) => unlocked(k, LEVELS[i]) ? `<i title="${t().levels[LEVELS[i]]}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</i>` : `<i class="lk" title="${t().levels[LEVELS[i]]}">🔒</i>`).join('')}</span></button>`;
     }).join('')}</div>`;
     stats();
   }
   function head(gameKey, extra) {
     const g = t().games[gameKey];
     return `<div class="jg-head"><button type="button" class="jg-back" data-act="menu" aria-label="←">←</button><b>${g[0]} ${g[1]}</b>
-      <div class="jg-levels">${['facil', 'medio', 'dificil'].map(l => `<button type="button" class="jg-lv${state.level === l ? ' on' : ''}" data-level="${l}">${t().levels[l]}</button>`).join('')}</div></div>
+      <div class="jg-levels">${LEVELS.map(l => { const open = unlocked(gameKey, l); return `<button type="button" class="jg-lv${state.level === l ? ' on' : ''}${open ? '' : ' locked'}" data-level="${l}"${open ? '' : ' data-locked="1"'}>${open ? '' : '🔒 '}${t().levels[l]}</button>`; }).join('')}</div></div>
       <div class="jg-info" id="jgInfo">${extra || ''}</div>`;
   }
   function start(game, level) {
     stopCurrent(); stopCurrent = () => {};
     state.game = game; if (level) state.level = level;
+    while (!unlocked(game, state.level)) state.level = LEVELS[LEVELS.indexOf(state.level) - 1];
     GAMES[game](state.level);
   }
 
@@ -188,7 +212,7 @@
       ${retoStreak ? `<div class="jg-reto-win">${t().retoWin(retoStreak)}</div>` : ''}
       ${sticker ? `<div class="jg-sticker"><span>${sticker[1]}</span><div><b>${t().newSticker}</b><small>${esc(lang === 'es' ? sticker[2] : sticker[3])}</small></div>
         ${window.ckAlbum ? `<button type="button" class="jg-btn jg-sec" data-act="album">${t().album}</button>` : ''}</div>` : ''}
-      <div class="jg-btns"><button type="button" class="jg-btn" data-act="again">${t().again}</button><button type="button" class="jg-btn jg-sec" data-act="menu">${t().other}</button></div>`;
+      <div class="jg-btns"><button type="button" class="jg-btn" data-act="again">${t().again}</button>${stars ? `<button type="button" class="jg-btn jg-share" data-share="${stars}">${t().share}</button>` : ''}<button type="button" class="jg-btn jg-sec" data-act="menu">${t().other}</button></div>`;
     area.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if ((stars === 3 || retoStreak) && window.ckFx) ckFx.rain(retoStreak ? 120 : 80);
@@ -196,17 +220,30 @@
     stats();
   }
 
-  // ── 1. Memorama ──
-  const SETS = [['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸'],
-    ['🍎', '🍌', '🍇', '🍓', '🍉', '🍍', '🥝', '🍒', '🍑', '🍋', '🥕', '🌽'],
-    ['🚗', '🚌', '🚒', '🚀', '✈️', '🚲', '🚂', '🚁', '⛵', '🛵', '🚜', '🚓']];
+  // Share a win (WhatsApp or the phone's share sheet). Only the game, level and stars.
+  function share(stars) {
+    const text = t().shareText(stars, t().games[state.game][1], t().levels[state.level]);
+    const url = 'https://www.chartkids.com/juegos.html';
+    if (navigator.share) { navigator.share({ text, url }).catch(() => {}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+  }
+
+  // ── 1. Memorama ── (6 card sets; the set rotates so the same one does not come back soon)
+  const SETS = [['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🦉', '🐢', '🦒'],
+    ['🍎', '🍌', '🍇', '🍓', '🍉', '🍍', '🥝', '🍒', '🍑', '🍋', '🥕', '🌽', '🥑', '🍐', '🥥', '🍊', '🥦', '🍆'],
+    ['🚗', '🚌', '🚒', '🚀', '✈️', '🚲', '🚂', '🚁', '⛵', '🛵', '🚜', '🚓', '🚑', '🚕', '🛴', '🚤', '🛸', '🚠'],
+    ['🌸', '🌻', '🌵', '🌲', '🍄', '🌈', '⭐', '🌙', '☀️', '❄️', '🔥', '💧', '🍀', '🌹', '🌴', '🌊', '⛄', '🌋'],
+    ['🍕', '🍔', '🌭', '🍟', '🍩', '🍪', '🎂', '🍦', '🍿', '🥨', '🧁', '🍫', '🍬', '🥞', '🧀', '🍭', '🥐', '🍯'],
+    ['⚽', '🏀', '🎸', '🎹', '🥁', '🎺', '🎨', '🧩', '🪁', '🎈', '🎁', '🎲', '🧸', '🪀', '🛹', '🏆', '🎯', '🎳']];
   function memo(level) {
-    const pairs = { facil: 3, medio: 6, dificil: 10 }[level], cols = { facil: 3, medio: 4, dificil: 5 }[level];
-    const deck = shuffle(pickN(SETS[rnd(SETS.length)], pairs).flatMap(e => [e, e]));
+    const pairs = { facil: 3, medio: 6, dificil: 10, experto: 12, maestro: 15 }[level];
+    const cols = { facil: 3, medio: 4, dificil: 5, experto: 6, maestro: 6 }[level];
+    const setIx = pickFresh('memo-set', SETS.map((_, i) => i), 1)[0];
+    const deck = shuffle(pickN(SETS[setIx], pairs).flatMap(e => [e, e]));
     let first = null, lock = false, moves = 0, found = 0;
     const t0 = Date.now();
     $('jgArea').innerHTML = head('memo', t().moves(0)) +
-      `<div class="jg-memo" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((e, i) => `<button type="button" class="jg-mc" data-i="${i}"><span>${e}</span></button>`).join('')}</div>`;
+      `<div class="jg-memo${cols > 5 ? ' jg-memo-sm' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${deck.map((e, i) => `<button type="button" class="jg-mc" data-i="${i}"><span>${e}</span></button>`).join('')}</div>`;
     const cards = [...$('jgArea').querySelectorAll('.jg-mc')];
     cards.forEach(c => c.addEventListener('click', () => {
       if (lock || c.classList.contains('open')) return;
@@ -247,6 +284,22 @@
       if (Math.random() < 0.5) return emojiPattern(['AABB', 'ABCD', 'ABAC']);
       const a = 1 + rnd(5), d = 1 + rnd(3), s = Array.from({ length: 5 }, (_, i) => a + d * i);
       return numbers(s.slice(0, 4), s[4]);
+    }
+    if (level === 'experto') {
+      const type = rnd(5);
+      if (type === 0) { const s = [1 + rnd(3), 1 + rnd(4)]; while (s.length < 7) s.push(s[s.length - 1] + s[s.length - 2]); return numbers(s.slice(0, 6), s[6]); }   // each = sum of the two before
+      if (type === 1) { const st = 1 + rnd(4), s = Array.from({ length: 6 }, (_, i) => (st + i) * (st + i)); return numbers(s.slice(0, 5), s[5]); }               // squares
+      if (type === 2) { const d1 = 1 + rnd(5), d2 = 2 + rnd(6), s = [1 + rnd(9)]; for (let i = 1; i < 7; i++) s.push(s[i - 1] + (i % 2 ? d1 : d2)); return numbers(s.slice(0, 6), s[6]); } // +a, +b, +a…
+      if (type === 3) { const d = 2 + rnd(8), top = d * 10 + rnd(10), s = Array.from({ length: 6 }, (_, i) => top - d * i); return numbers(s.slice(0, 5), s[5]); } // counting down
+      const a = 1 + rnd(2), s = Array.from({ length: 6 }, (_, i) => a * 3 ** i); return numbers(s.slice(0, 5), s[5]);                                              // ×3
+    }
+    if (level === 'maestro') {
+      const type = rnd(5);
+      if (type === 0) { const a = 1 + rnd(5), b = 20 + rnd(10), d1 = 2 + rnd(3), d2 = 1 + rnd(3), s = []; for (let i = 0; i < 4; i++) s.push(a + d1 * i, b - d2 * i); return numbers(s.slice(0, 7), s[7]); } // two sequences taking turns
+      if (type === 1) { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41], st = rnd(5), s = P.slice(st, st + 7); return numbers(s.slice(0, 6), s[6]); }  // prime numbers
+      if (type === 2) { const s = [1 + rnd(3)]; for (let i = 1; i < 6; i++) s.push(s[i - 1] * 2 + 1); return numbers(s.slice(0, 5), s[5]); }                     // ×2 +1
+      if (type === 3) { const k = 2 + rnd(2), s = [1 + rnd(5)]; for (let i = 1; i < 7; i++) s.push(s[i - 1] + k * i); return numbers(s.slice(0, 6), s[6]); }       // the jump grows
+      const s = [1 + rnd(4)]; for (let i = 1; i < 7; i++) s.push(i % 2 ? s[i - 1] * 2 : s[i - 1] + 3); return numbers(s.slice(0, 6), s[6]);                        // ×2, +3, ×2…
     }
     const type = rnd(4);
     if (type === 0) { const a = 1 + rnd(10), d = 3 + rnd(4), s = Array.from({ length: 6 }, (_, i) => a + d * i); return numbers(s.slice(0, 5), s[5]); }
@@ -290,6 +343,8 @@
     facil: { n: 4, br: 2, bc: 2, givens: 9, sym: ['🍎', '🍌', '🍇', '🍓'] },
     medio: { n: 6, br: 2, bc: 3, givens: 20, sym: ['1', '2', '3', '4', '5', '6'] },
     dificil: { n: 9, br: 3, bc: 3, givens: 40, sym: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] },
+    experto: { n: 9, br: 3, bc: 3, givens: 33, sym: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] },
+    maestro: { n: 9, br: 3, bc: 3, givens: 27, sym: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] },
   };
   // A valid full grid: the classic shifted pattern, then shuffles that keep it valid
   // (rows inside a band, bands, columns inside a stack, stacks, symbols).
@@ -343,7 +398,8 @@
   // ── 4. Simón dice ──
   const PADS = [['#ef4444', 262], ['#3b82f6', 330], ['#22c55e', 392], ['#eab308', 523], ['#a855f7', 587], ['#f97316', 659]];
   function simon(level) {
-    const cfg = { facil: { pads: 4, speed: 650, goals: [3, 6, 9] }, medio: { pads: 4, speed: 480, goals: [4, 7, 10] }, dificil: { pads: 6, speed: 380, goals: [5, 8, 12] } }[level];
+    const cfg = { facil: { pads: 4, speed: 650, goals: [3, 6, 9] }, medio: { pads: 4, speed: 480, goals: [4, 7, 10] }, dificil: { pads: 6, speed: 380, goals: [5, 8, 12] },
+      experto: { pads: 6, speed: 320, goals: [6, 10, 14] }, maestro: { pads: 6, speed: 260, goals: [8, 12, 16] } }[level];
     const seq = [], timers = [];
     let pos = 0, listening = false, alive = true;
     stopCurrent = () => { alive = false; timers.forEach(clearTimeout); };
@@ -371,7 +427,7 @@
       }
       if (++pos === seq.length) {
         listening = false;
-        if (seq.length >= 20) { finish('simon', 3, t().simonDone(seq.length)); return; }
+        if (seq.length >= 25) { finish('simon', 3, t().simonDone(seq.length)); return; }
         timers.push(setTimeout(() => alive && next(), 700));
       }
     }));
@@ -390,11 +446,13 @@
     vuelan:    { es: 'un animal que vuela', en: 'an animal that flies', items: ['🦅', '🐦', '🦋', '🐝', '🦉', '🦆', '🦜'] },
     mar:       { es: 'un animal del mar', en: 'a sea animal', items: ['🐟', '🐬', '🐳', '🐙', '🦀', '🦈', '🐠'] },
     granja:    { es: 'un animal de granja', en: 'a farm animal', items: ['🐮', '🐷', '🐔', '🐑', '🐴', '🐐'] },
+    insectos:  { es: 'un insecto', en: 'an insect', items: ['🐝', '🐞', '🦋', '🐛', '🐜', '🦗', '🦟'] },
+    postres:   { es: 'un postre', en: 'a dessert', items: ['🍰', '🍩', '🍪', '🍦', '🧁', '🍫', '🍭', '🎂'] },
   };
 
   // ── 5. ¿Qué falta? ──
   function falta(level) {
-    const cfg = { facil: { n: 3, ms: 3000 }, medio: { n: 5, ms: 3000 }, dificil: { n: 7, ms: 2500 } }[level];
+    const cfg = { facil: { n: 3, ms: 3000 }, medio: { n: 5, ms: 3000 }, dificil: { n: 7, ms: 2500 }, experto: { n: 9, ms: 3000 }, maestro: { n: 12, ms: 3000 } }[level];
     const pool = [...new Set(Object.values(GROUPS).flatMap(g => g.items))];
     const N = 5, timers = [];
     let i = 0, right = 0, alive = true;
@@ -443,17 +501,35 @@
     else if (level === 'medio') {
       if (Math.random() < 0.5) { a = rnd(11); b = rnd(21 - a); op = '+'; ans = a + b; }
       else { a = 5 + rnd(16); b = rnd(a + 1); op = '−'; ans = a - b; }
-    } else {
+    } else if (level === 'dificil') {
       const k = rnd(3);
       if (k === 0) { a = 2 + rnd(9); b = 2 + rnd(9); op = '×'; ans = a * b; }
       else if (k === 1) { a = 10 + rnd(60); b = 5 + rnd(30); op = '+'; ans = a + b; }
       else { a = 30 + rnd(70); b = 5 + rnd(a - 10); op = '−'; ans = a - b; }
+    } else if (level === 'experto') {
+      const k = rnd(4);
+      if (k === 0) { a = 3 + rnd(10); b = 3 + rnd(10); op = '×'; ans = a * b; }                        // tables up to 12
+      else if (k === 1) { b = 2 + rnd(9); ans = 2 + rnd(10); a = b * ans; op = '÷'; }                   // exact division
+      else if (k === 2) { a = 25 + rnd(75); b = 25 + rnd(75); op = '+'; ans = a + b; }
+      else { a = 100 + rnd(100); b = 20 + rnd(80); op = '−'; ans = a - b; }
+    } else {                                                                                            // maestro
+      const k = rnd(4);
+      if (k === 0) { const x = 2 + rnd(8), y = 2 + rnd(8), z = 1 + rnd(20); ans = x * y + z; a = x; b = y; op = '×';
+        return withOptions(`${x} × ${y} + ${z}`, ans, x); }
+      if (k === 1) { const x = 3 + rnd(7), y = 3 + rnd(7), z = 1 + rnd(x * y - 1); ans = x * y - z;
+        return withOptions(`${x} × ${y} − ${z}`, ans, x); }
+      if (k === 2) { b = 3 + rnd(10); ans = 3 + rnd(10); a = b * ans; op = '÷'; }
+      else { a = 100 + rnd(400); b = 50 + rnd(400); op = '+'; ans = a + b; }
     }
-    const near = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, op === '×' ? ans + a : ans + 3].filter(x => x >= 0 && x !== ans);
-    return { text: `${a} ${op} ${b}`, ans, options: shuffle([ans, ...shuffle([...new Set(near)]).slice(0, 3)]) };
+    return withOptions(`${a} ${op} ${b}`, ans, op === '×' ? a : 3);
+  }
+  // Answer + 3 close wrong answers (±1, ±2, ±10, ± one more of the factor).
+  function withOptions(text, ans, step) {
+    const near = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + step, ans - step].filter(x => x >= 0 && x !== ans);
+    return { text, ans, options: shuffle([ans, ...shuffle([...new Set(near)]).slice(0, 3)]) };
   }
   function calculo(level) {
-    const goals = { facil: [8, 12, 16], medio: [8, 12, 16], dificil: [6, 10, 14] }[level];
+    const goals = { facil: [8, 12, 16], medio: [8, 12, 16], dificil: [6, 10, 14], experto: [6, 9, 13], maestro: [5, 8, 11] }[level];
     let left = 60, right = 0, q = null, iv = null;
     stopCurrent = () => clearInterval(iv);
     $('jgArea').innerHTML = head('calculo', '') +
@@ -487,16 +563,28 @@
       facil: [['SOL', '☀️'], ['GATO', '🐱'], ['PATO', '🦆'], ['LUNA', '🌙'], ['OSO', '🐻'], ['CASA', '🏠'], ['PAN', '🍞'], ['PEZ', '🐟'], ['UVA', '🍇'], ['TREN', '🚂'], ['NUBE', '☁️'], ['FLOR', '🌸'], ['MANO', '✋'], ['VACA', '🐮']],
       medio: [['PERRO', '🐶'], ['FRESA', '🍓'], ['CONEJO', '🐰'], ['BARCO', '⛵'], ['CAMISA', '👕'], ['LIBRO', '📚'], ['PLAYA', '🏖️'], ['PELOTA', '⚽'], ['ZAPATO', '👟'], ['CEREZA', '🍒'], ['RATON', '🐭'], ['PASTEL', '🎂']],
       dificil: [['ESTRELLA', '⭐'], ['MARIPOSA', '🦋'], ['ELEFANTE', '🐘'], ['DINOSAURIO', '🦖'], ['CABALLO', '🐴'], ['TORTUGA', '🐢'], ['CHOCOLATE', '🍫'], ['MANZANA', '🍎'], ['ARCOIRIS', '🌈'], ['HELICOPTERO', '🚁'], ['GUITARRA', '🎸']],
+      experto: [['COCODRILO', '🐊'], ['BICICLETA', '🚲'], ['MURCIELAGO', '🦇'], ['CANGURO', '🦘'], ['PINGUINO', '🐧'], ['CALABAZA', '🎃'], ['PARAGUAS', '☂️'],
+        ['TELESCOPIO', '🔭'], ['HAMBURGUESA', '🍔'], ['DELFIN', '🐬'], ['ZANAHORIA', '🥕'], ['PALOMITAS', '🍿'], ['MONTAÑA', '⛰️'], ['TIBURON', '🦈'],
+        ['CARACOL', '🐌'], ['ARDILLA', '🐿️'], ['MANDARINA', '🍊'], ['CEBOLLA', '🧅'], ['VOLCAN', '🌋'], ['GUSANO', '🐛']],
+      maestro: [['RINOCERONTE', '🦏'], ['HIPOPOTAMO', '🦛'], ['MARIQUITA', '🐞'], ['DROMEDARIO', '🐪'], ['CALCULADORA', '🧮'], ['COMPUTADORA', '💻'],
+        ['MICROSCOPIO', '🔬'], ['ESCORPION', '🦂'], ['SALTAMONTES', '🦗'], ['AMBULANCIA', '🚑'], ['CARRUSEL', '🎠'], ['TELEVISION', '📺'],
+        ['DESPERTADOR', '⏰'], ['CAMPAMENTO', '🏕️'], ['ROMPECABEZAS', '🧩'], ['ESTETOSCOPIO', '🩺'], ['FLAMENCO', '🦩'], ['PARACAIDAS', '🪂']],
     },
     en: {
       facil: [['SUN', '☀️'], ['CAT', '🐱'], ['DOG', '🐶'], ['FISH', '🐟'], ['MOON', '🌙'], ['BEAR', '🐻'], ['CAKE', '🎂'], ['TREE', '🌳'], ['STAR', '⭐'], ['BOOK', '📚'], ['DUCK', '🦆'], ['BUS', '🚌']],
       medio: [['APPLE', '🍎'], ['HORSE', '🐴'], ['TRAIN', '🚂'], ['HOUSE', '🏠'], ['CLOUD', '☁️'], ['PIZZA', '🍕'], ['ROBOT', '🤖'], ['TIGER', '🐯'], ['BREAD', '🍞'], ['FLOWER', '🌸'], ['RABBIT', '🐰']],
       dificil: [['ELEPHANT', '🐘'], ['BUTTERFLY', '🦋'], ['DINOSAUR', '🦖'], ['RAINBOW', '🌈'], ['CHOCOLATE', '🍫'], ['PENGUIN', '🐧'], ['GIRAFFE', '🦒'], ['TURTLE', '🐢'], ['SNOWMAN', '⛄'], ['PINEAPPLE', '🍍'], ['GUITAR', '🎸']],
+      experto: [['CROCODILE', '🐊'], ['BICYCLE', '🚲'], ['KANGAROO', '🦘'], ['UMBRELLA', '☂️'], ['TELESCOPE', '🔭'], ['HAMBURGER', '🍔'], ['VOLCANO', '🌋'],
+        ['DOLPHIN', '🐬'], ['POPCORN', '🍿'], ['MOUNTAIN', '⛰️'], ['SQUIRREL', '🐿️'], ['WATERMELON', '🍉'], ['OCTOPUS', '🐙'], ['LADYBUG', '🐞'],
+        ['PUMPKIN', '🎃'], ['SANDWICH', '🥪'], ['MUSHROOM', '🍄'], ['ROCKET', '🚀']],
+      maestro: [['RHINOCEROS', '🦏'], ['HIPPOPOTAMUS', '🦛'], ['CALCULATOR', '🧮'], ['COMPUTER', '💻'], ['MICROSCOPE', '🔬'], ['SCORPION', '🦂'],
+        ['GRASSHOPPER', '🦗'], ['AMBULANCE', '🚑'], ['CAROUSEL', '🎠'], ['TELEVISION', '📺'], ['STETHOSCOPE', '🩺'], ['STRAWBERRY', '🍓'],
+        ['CATERPILLAR', '🐛'], ['FLAMINGO', '🦩'], ['PARACHUTE', '🪂'], ['SKATEBOARD', '🛹'], ['CAMPFIRE', '🔥'], ['DROMEDARY', '🐪']],
     },
   };
   function palabra(level) {
-    const N = 3, LIVES = 6, timers = [];
-    const words = pickN(WORDS[lang][level], N);
+    const N = 3, LIVES = { experto: 5, maestro: 4 }[level] || 6, timers = [];
+    const words = pickFresh(`palabra-${lang}-${level}`, WORDS[lang][level], N, w => w[0]);
     let i = 0, solved = 0;
     stopCurrent = () => timers.forEach(clearTimeout);
     $('jgArea').innerHTML = head('palabra', t().wordN(1, N)) + '<div id="jgPal"></div>';
@@ -543,19 +631,29 @@
     stopCurrent = () => timers.forEach(clearTimeout);
     // Easy: very different groups. Hard: close ones (fruit vs vegetable, sea vs farm…) and even/odd numbers.
     const EASY = ['frutas', 'animales', 'vehiculos', 'ropa', 'musica', 'deportes'];
-    const HARD_PAIRS = [['frutas', 'verduras'], ['verduras', 'frutas'], ['mar', 'granja'], ['granja', 'mar'], ['vuelan', 'mar'], ['vuelan', 'granja'], ['clima', 'frutas']];
+    const HARD_PAIRS = [['frutas', 'verduras'], ['verduras', 'frutas'], ['mar', 'granja'], ['granja', 'mar'], ['vuelan', 'mar'], ['vuelan', 'granja'], ['clima', 'frutas'],
+      ['insectos', 'vuelan'], ['postres', 'frutas'], ['frutas', 'postres'], ['insectos', 'mar']];
+    const high = level === 'experto' || level === 'maestro';
     $('jgArea').innerHTML = head('intruso', t().q(1, N)) + '<div id="jgInt"></div>';
     const round = () => {
       let items, odd, why;
-      if (level === 'dificil' && Math.random() < 0.3) {
+      if (high && Math.random() < 0.4) {
+        // Multiples: four or five numbers share a factor, one does not.
+        const m = level === 'maestro' ? [3, 4, 5, 6][rnd(4)] : [3, 5][rnd(2)];
+        const nums = [...Array(60).keys()].map(x => x + 1);
+        const base = pickN(nums.filter(x => x % m === 0), level === 'maestro' ? 5 : 4);
+        const out = pickN(nums.filter(x => x % m !== 0 && x > m), 1)[0];
+        items = shuffle([...base.map(String), String(out)]); odd = String(out);
+        why = t().isNot(odd, t().multipleOf(m));
+      } else if (level === 'dificil' && Math.random() < 0.3) {
         const even = Math.random() < 0.5;
         const base = shuffle([...Array(20).keys()].map(x => x + 1).filter(x => (x % 2 === 0) === even)).slice(0, 4);
         const out = shuffle([...Array(20).keys()].map(x => x + 1).filter(x => (x % 2 === 0) !== even))[0];
         items = shuffle([...base.map(String), String(out)]); odd = String(out);
         why = t().isNot(odd, lang === 'es' ? (even ? 'par' : 'impar') : (even ? 'even' : 'odd'));
       } else {
-        const [g, o] = level === 'dificil' ? HARD_PAIRS[rnd(HARD_PAIRS.length)] : (() => { const g = EASY[rnd(EASY.length)]; return [g, shuffle(EASY.filter(x => x !== g))[0]]; })();
-        const n = level === 'facil' ? 3 : 4;
+        const [g, o] = level === 'dificil' || high ? HARD_PAIRS[rnd(HARD_PAIRS.length)] : (() => { const g = EASY[rnd(EASY.length)]; return [g, shuffle(EASY.filter(x => x !== g))[0]]; })();
+        const n = level === 'facil' ? 3 : high ? 5 : 4;
         const cand = GROUPS[o].items.filter(x => !GROUPS[g].items.includes(x));
         odd = cand[rnd(cand.length)];
         items = shuffle([...pickN(GROUPS[g].items, n), odd]);
@@ -584,7 +682,7 @@
 
   // Stars by time for the two board puzzles below.
   const timeStars = (secs, [a, b]) => secs <= a ? 3 : secs <= b ? 2 : 1;
-  const COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#ec4899', '#06b6d4'];
+  const COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#ec4899', '#06b6d4', '#84cc16', '#92400e', '#475569', '#0f766e'];
 
   // ── 9. Une los colores (a number-link puzzle) ──
   // A random path that visits every cell once ("backbite" moves on a snake path), cut
@@ -610,7 +708,8 @@
     return null;
   }
   function colores(level) {
-    const cfg = { facil: { n: 5, k: 4, t: [60, 150] }, medio: { n: 6, k: 5, t: [90, 210] }, dificil: { n: 7, k: 7, t: [150, 300] } }[level];
+    const cfg = { facil: { n: 5, k: 4, t: [60, 150] }, medio: { n: 6, k: 5, t: [90, 210] }, dificil: { n: 7, k: 7, t: [150, 300] },
+      experto: { n: 8, k: 8, t: [200, 400] }, maestro: { n: 9, k: 10, t: [260, 520] } }[level];
     const { n, k } = cfg, segs = linkPuzzle(n, k);
     const dots = {}; segs.forEach((s, c) => { dots[s[0]] = c; dots[s[s.length - 1]] = c; });
     const owner = Array(n * n).fill(-1), paths = Array.from({ length: k }, () => []);
@@ -692,7 +791,8 @@
   const norm = cells => { const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1])); return cells.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
   const rot = cells => norm(cells.map(([x, y]) => [-y, x]));
   function formas(level) {
-    const cfg = { facil: { size: 5, cells: 12, pieces: 4, t: [60, 150] }, medio: { size: 6, cells: 18, pieces: 5, t: [100, 220] }, dificil: { size: 7, cells: 26, pieces: 7, t: [160, 320] } }[level];
+    const cfg = { facil: { size: 5, cells: 12, pieces: 4, t: [60, 150] }, medio: { size: 6, cells: 18, pieces: 5, t: [100, 220] }, dificil: { size: 7, cells: 26, pieces: 7, t: [160, 320] },
+      experto: { size: 8, cells: 34, pieces: 9, t: [220, 420] }, maestro: { size: 9, cells: 44, pieces: 11, t: [300, 560] } }[level];
     const pz = shapePuzzle(cfg.size, cfg.cells, cfg.pieces), S = cfg.size;
     const pieces = pz.groups.map((g, p) => { let c = norm(g); for (let r = rnd(4); r > 0; r--) c = rot(c); return { id: p, cells: c, at: null }; });
     const fill = Array(S * S).fill(-1);
@@ -743,7 +843,10 @@
   document.addEventListener('click', e => {
     if (e.target.closest('[data-reto]')) { const h = retoHoy(); start(h.game, h.level); return; }
     const c = e.target.closest('[data-game]'); if (c) { start(c.dataset.game); return; }
-    const l = e.target.closest('[data-level]'); if (l) { start(state.game, l.dataset.level); return; }
+    const l = e.target.closest('[data-level]');
+    if (l && l.dataset.locked) { $('jgInfo').textContent = t().locked(t().levels[LEVELS[LEVELS.indexOf(l.dataset.level) - 1]]); bad(); return; }
+    if (l) { start(state.game, l.dataset.level); return; }
+    const sh = e.target.closest('[data-share]'); if (sh) { share(+sh.dataset.share); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     if (a.dataset.act === 'menu') menu();
     if (a.dataset.act === 'again') start(state.game);
@@ -758,6 +861,6 @@
   // ck-nav.js calls setLang() when ES/EN is pressed in the shared bar.
   window.setLang = l => { lang = l === 'en' ? 'en' : 'es'; applyLang(); };
 
-  window.ckJuegos = { start, menu, _t: { retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
+  window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
   applyLang();
 })();
