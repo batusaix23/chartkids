@@ -1,32 +1,44 @@
 {
-  "name": "ChartKids - AI Activity Charts for Kids",
+  "name": "ChartKids — Charts y Juegos para Niños",
   "short_name": "ChartKids",
-  "description": "Create personalized activity and reward charts for your children with AI. Track chores, homework, and behavior. Free and works offline!",
+  "description": "Charts de recompensas con IA, juegos mentales, cuentos y fichas para imprimir para niños de 3 a 12 años. Gratis y funciona sin internet.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f0f1a",
   "theme_color": "#7c3aed",
-  "lang": "en",
-  "categories": ["education", "kids", "lifestyle", "productivity"],
+  "lang": "es",
+  "categories": [
+    "education",
+    "kids",
+    "lifestyle",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "img/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "img/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [
@@ -34,25 +46,46 @@
       "src": "img/og-image.png",
       "sizes": "1200x630",
       "type": "image/png",
-      "label": "ChartKids AI Assistant"
+      "label": "ChartKids AI Assistant",
+      "form_factor": "wide"
     }
   ],
   "shortcuts": [
     {
-      "name": "Create New Chart",
-      "short_name": "New Chart",
-      "description": "Start creating a new activity chart",
+      "name": "Crear un chart",
+      "short_name": "Nuevo chart",
       "url": "/?action=new",
-      "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "My Charts",
-      "short_name": "Charts",
-      "description": "View your saved charts",
-      "url": "/?action=charts",
-      "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }]
+      "name": "Juegos mentales",
+      "short_name": "Juegos",
+      "url": "/juegos.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Imprime y Juega",
+      "short_name": "Imprimir",
+      "url": "/imprime-y-juega.html",
+      "icons": [
+        {
+          "src": "img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ],
   "related_applications": [],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "id": "/"
 }

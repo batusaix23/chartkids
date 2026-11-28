@@ -268,6 +268,9 @@ button::-moz-focus-inner { border: 0; }
   flex-wrap: wrap;
 }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+/* iPhone: arrow pointing at Safari's Share button (bottom center) in the install help */
+.ios-share-arrow { position: fixed; left: 50%; bottom: 6px; margin-left: -22px; font-size: 2.6rem; z-index: 10001; animation: iosBounce 1s ease-in-out infinite; pointer-events: none; }
+@keyframes iosBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
 .install-banner-icon { font-size: 1.5rem; }
 .install-banner-text { font-weight: 700; font-size: 0.95rem; }
 .install-banner-text span { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
@@ -6306,7 +6309,11 @@ function detectBrowser() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
   if (isStandalone) return 'installed';
+  // Browsers inside WhatsApp, Facebook, Instagram, TikTok… cannot install apps.
+  if (/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i.test(ua)) return 'inapp';
   if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) return 'ios';
+  if (/SamsungBrowser/.test(ua)) return 'samsung';
+  if (/Android/.test(ua) && /Chrome/.test(ua) && !/Edg|OPR|Firefox/.test(ua)) return 'android';
   if (/Firefox/.test(ua)) return 'firefox';
   if (/Edg/.test(ua)) return 'edge';
   if (/Chrome/.test(ua)) return 'chrome';
@@ -6341,25 +6348,40 @@ window.addEventListener('beforeinstallprompt', (e) => {
   setTimeout(showInstallBanner, 2000);
 });
 
+function promptInstall() {
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then((choiceResult) => {
+    if (choiceResult.outcome === 'accepted') {
+      document.getElementById('installBtn').style.display = 'none';
+      localStorage.setItem('chartkids_installed', 'true');
+      showToast(lang === 'es' ? '✅ ¡App instalada! Búscala en tu pantalla de inicio.' : '✅ App installed! Find it on your home screen.');
+    }
+    deferredPrompt = null;
+  });
+}
+
 function installApp() {
   // Hide banner if visible
   document.getElementById('installBanner').style.display = 'none';
+  if (browserType === 'unknown') browserType = detectBrowser();
 
-  // Chrome/Edge with native prompt
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then((choiceResult) => {
-      if (choiceResult.outcome === 'accepted') {
-        document.getElementById('installBtn').style.display = 'none';
-        localStorage.setItem('chartkids_installed', 'true');
-        showToast(lang === 'es' ? '✅ App instalada!' : '✅ App installed!');
-      }
-      deferredPrompt = null;
-    });
+  // Chrome / Edge / Samsung: the phone's own "Install" window, nothing to do by hand
+  if (deferredPrompt) { promptInstall(); return; }
+
+  // Chrome on Android may announce it a moment after the page loads: wait a little
+  // instead of showing instructions right away.
+  if (browserType === 'android' || browserType === 'samsung' || browserType === 'chrome' || browserType === 'edge') {
+    showToast(lang === 'es' ? '⏳ Preparando la instalación…' : '⏳ Getting the install ready…');
+    let waited = 0;
+    const iv = setInterval(() => {
+      waited += 250;
+      if (deferredPrompt) { clearInterval(iv); promptInstall(); }
+      else if (waited >= 4000) { clearInterval(iv); showInstallInstructions(); }
+    }, 250);
     return;
   }
 
-  // Show manual install instructions for other browsers
+  // iPhone/iPad (Apple does not allow automatic install), Firefox, in-app browsers…
   showInstallInstructions();
 }
 
@@ -6367,11 +6389,34 @@ function showInstallInstructions() {
   const isES = lang === 'es';
   let title, steps;
 
-  if (browserType === 'ios') {
+  let extra = '';
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (browserType === 'inapp') {
+    // Inside WhatsApp/Facebook/Instagram: open the page in the real browser first.
+    title = isES ? 'Ábrelo en tu navegador' : 'Open it in your browser';
+    steps = isES
+      ? ['Estás viendo ChartKids dentro de otra app (WhatsApp, Facebook…), y desde ahí no se puede instalar.',
+         isAndroid ? '1. Toca <b>"Abrir en Chrome"</b> aquí abajo.' : '1. Toca el menú <b>⋯</b> y elige <b>"Abrir en Safari"</b> (o en el navegador).',
+         '2. Ya en el navegador, toca otra vez <b>📲 Instalar</b>.']
+      : ['You are viewing ChartKids inside another app (WhatsApp, Facebook…), which cannot install apps.',
+         isAndroid ? '1. Tap <b>"Open in Chrome"</b> below.' : '1. Tap the <b>⋯</b> menu and choose <b>"Open in Safari"</b> (or your browser).',
+         '2. In the browser, tap <b>📲 Install</b> again.'];
+    const intent = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+    extra = (isAndroid ? `<a class="btn btn-primary" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="${intent}">🌐 ${isES ? 'Abrir en Chrome' : 'Open in Chrome'}</a>` : '') +
+      `<button class="btn btn-secondary" style="display:block;width:100%;margin-top:10px" onclick="navigator.clipboard && navigator.clipboard.writeText('https://www.chartkids.com/').then(()=>showToast('${isES ? '🔗 Enlace copiado' : '🔗 Link copied'}'))">🔗 ${isES ? 'Copiar enlace' : 'Copy link'}</button>`;
+  } else if (browserType === 'ios') {
     title = isES ? 'Instalar en iPhone/iPad' : 'Install on iPhone/iPad';
     steps = isES
-      ? ['1. Toca el botón <b>Compartir</b> (📤) en Safari', '2. Desplázate y toca <b>"Añadir a pantalla de inicio"</b>', '3. Toca <b>"Añadir"</b> en la esquina superior derecha']
-      : ['1. Tap the <b>Share</b> button (📤) in Safari', '2. Scroll and tap <b>"Add to Home Screen"</b>', '3. Tap <b>"Add"</b> in the top right corner'];
+      ? ['Apple no permite que las páginas se instalen solas, pero son solo 3 toques:', '1. Toca el botón <b>Compartir</b> <span style="font-size:1.2em">⬆️</span> (abajo en el centro en iPhone, arriba en iPad)', '2. Desliza y toca <b>"Agregar a inicio"</b> ➕', '3. Toca <b>"Agregar"</b>. ¡Listo! Aparece el ícono ✨ ChartKids.']
+      : ['Apple does not let pages install themselves, but it is just 3 taps:', '1. Tap the <b>Share</b> button <span style="font-size:1.2em">⬆️</span> (bottom center on iPhone, top on iPad)', '2. Scroll and tap <b>"Add to Home Screen"</b> ➕', '3. Tap <b>"Add"</b>. Done! The ✨ ChartKids icon appears.'];
+    // A bouncing arrow pointing at Safari's Share button (bottom center on iPhone).
+    if (!/iPad/.test(navigator.userAgent)) extra = '<div class="ios-share-arrow">⬇️</div>';
+  } else if (browserType === 'android' || browserType === 'samsung' || browserType === 'chrome' || browserType === 'edge') {
+    // The browser did not offer the automatic install (e.g. it was closed before).
+    title = isES ? 'Instalar ChartKids' : 'Install ChartKids';
+    steps = isES
+      ? ['1. Toca el menú <b>⋮</b> (tres puntos, arriba a la derecha)', '2. Toca <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>', '3. Confirma con <b>"Instalar"</b>. ¡Listo!']
+      : ['1. Tap the <b>⋮</b> menu (three dots, top right)', '2. Tap <b>"Install app"</b> or <b>"Add to Home screen"</b>', '3. Confirm with <b>"Install"</b>. Done!'];
   } else if (browserType === 'firefox') {
     title = isES ? 'Instalar en Firefox' : 'Install on Firefox';
     steps = isES
@@ -6405,6 +6450,7 @@ function showInstallInstructions() {
         <div style="display:flex;flex-direction:column;gap:16px;padding:10px 0">
           ${steps.map(s => `<div style="font-size:0.95rem;line-height:1.5">${s}</div>`).join('')}
         </div>
+        ${extra}
         <p style="text-align:center;margin-top:20px;color:var(--muted);font-size:0.85rem">
           ${isES ? '¡La app funcionará sin conexión!' : 'The app will work offline!'}
         </p>
