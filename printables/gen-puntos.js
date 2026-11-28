@@ -20,7 +20,7 @@ const SUBJECTS = [
   ['connect-the-fish-bowl-dots', 'El Pez', 'Fish', 'a simple fat round fish, side view, with a big triangle tail fin, no other fins', 'facil'],
   ['connect-the-sun-dots', 'El Sol', 'Sun', 'a cartoon sun: a circle surrounded by eight big thick pointed triangle rays', 'facil'],
   ['connect-the-ice-cream-dots', 'El Helado', 'Ice Cream', 'an ice cream cone with one big round scoop on top', 'facil'],
-  ['puntos-platano', 'El Plátano', 'Banana', 'a cute cartoon yellow fruit with a happy face, shaped like a crescent moon with a small stem, it is a banana', 'facil'],
+  ['puntos-platano', 'El Plátano', 'Banana', 'a cheerful cartoon fruit for a kids coloring book: one yellow banana lying on its side with a little stem and a smiling face', 'facil'],
   ['connect-the-pumpkin-dots', 'La Calabaza', 'Pumpkin', 'a pumpkin with a short stem', 'facil'],
   ['connect-the-easter-egg-dots', 'El Huevo de Pascua', 'Easter Egg', 'an egg standing upright', 'facil'],
   ['connect-the-christmas-tree-dots', 'El Árbol de Navidad', 'Christmas Tree', 'a christmas tree with a star on top', 'facil'],
@@ -72,14 +72,14 @@ const SUBJECTS = [
   ['connect-the-unicorn-dots', 'El Unicornio', 'Unicorn', 'a unicorn head with mane and horn', 'medio'],
   ['puntos-rana', 'La Rana', 'Frog', 'a frog sitting, front view', 'medio'],
   ['puntos-gallina', 'La Gallina', 'Hen', 'a hen standing, side view', 'medio'],
-  ['puntos-zorro', 'El Zorro', 'Fox', 'a fox sitting with a big bushy tail, side view', 'medio'],
+  ['puntos-zorro', 'El Zorro', 'Fox', 'a cute cartoon baby fox for a kids coloring book, sitting, with pointy ears, a big fluffy tail and a friendly smile, side view', 'medio'],
   ['puntos-tortuga', 'La Tortuga', 'Turtle', 'a turtle walking, side view', 'medio'],
-  ['puntos-pato', 'El Pato', 'Duck', 'a duck, side view', 'medio'],
+  ['puntos-pato', 'El Pato', 'Duck', 'a cute cartoon yellow duckling for a kids coloring book, standing, with a round body, small wing and orange beak, side view', 'medio'],
   ['puntos-caracol', 'El Caracol', 'Snail', 'a snail, side view', 'medio'],
   ['puntos-pinguino', 'El Pingüino', 'Penguin', 'a penguin standing', 'medio'],
   ['puntos-buho', 'El Búho', 'Owl', 'an owl sitting, front view', 'medio'],
   ['puntos-ardilla', 'La Ardilla', 'Squirrel', 'a squirrel sitting with a big tail', 'medio'],
-  ['puntos-cerdito', 'El Cerdito', 'Piglet', 'a pig standing, side view', 'medio'],
+  ['puntos-cerdito', 'El Cerdito', 'Piglet', 'a cute cartoon farm piglet for a kids coloring book, standing on four short legs, round snout and curly tail, smiling, side view', 'medio'],
   ['puntos-oso', 'El Oso', 'Bear', 'a teddy bear sitting, front view, round ears, arms and legs', 'medio'],
   ['puntos-helicoptero', 'El Helicóptero', 'Helicopter', 'a helicopter, side view', 'medio'],
   ['puntos-tractor', 'El Tractor', 'Tractor', 'a simple toy tractor, side view: a square cabin, one big round back wheel and one small round front wheel', 'medio'],
@@ -88,10 +88,10 @@ const SUBJECTS = [
   ['connect-the-lion-dots', 'El León', 'Lion', 'a lion standing, side view', 'dificil'],
   ['connect-the-tiger-dots', 'El Tigre', 'Tiger', 'a tiger sitting, side view, full body', 'dificil'],
   ['connect-the-eagle-dots', 'El Águila', 'Eagle', 'an eagle flying with wide spread wings, front view', 'dificil'],
-  ['connect-the-t-rex-dots', 'El T-Rex', 'T-Rex', 'a tyrannosaurus rex, side view', 'dificil'],
-  ['connect-the-stegosaurus-dots', 'El Estegosaurio', 'Stegosaurus', 'a stegosaurus, side view', 'dificil'],
+  ['connect-the-t-rex-dots', 'El T-Rex', 'T-Rex', 'a friendly cartoon dinosaur for a kids coloring book: a smiling T-Rex standing on two legs with tiny arms and a long tail, side view', 'dificil'],
+  ['connect-the-stegosaurus-dots', 'El Estegosaurio', 'Stegosaurus', 'a friendly cartoon dinosaur for a kids coloring book: a smiling stegosaurus walking on four legs with a row of plates on its back, side view', 'dificil'],
   ['connect-the-triceratops-dots', 'El Triceratops', 'Triceratops', 'a triceratops, side view', 'dificil'],
-  ['connect-the-brachiosaurus-dots', 'El Braquiosaurio', 'Brachiosaurus', 'a brachiosaurus with a long neck, side view', 'dificil'],
+  ['connect-the-brachiosaurus-dots', 'El Braquiosaurio', 'Brachiosaurus', 'a friendly cartoon dinosaur for a kids coloring book: a smiling brachiosaurus with a very long neck and four sturdy legs, side view', 'dificil'],
   ['connect-the-pterodactyl-dots', 'El Pterodáctilo', 'Pterodactyl', 'a pterodactyl flying', 'dificil'],
   ['connect-the-dragon-dots', 'El Dragón', 'Dragon', 'a friendly dragon standing with wings', 'dificil'],
   ['connect-the-mermaid-dots', 'La Sirena', 'Mermaid', 'a mermaid sitting', 'dificil'],
@@ -448,6 +448,8 @@ const FLIP = process.env.PUNTOS_DETALLE === 'off' ? ['connect-the-rainbow-dots']
 // Line drawings judged poor on review start at a later variant (like REDO above).
 const REDO_LINE = {
   'connect-the-flower-dots': 2,
+  'connect-the-triceratops-dots': 2,   // signature in a corner
+  'connect-the-pterodactyl-dots': 2,   // loose specks around it
 };
 const keyOfLine = (slug, v) => v === 1 ? 'lin-' + slug : `lin-${slug}-v${v}`;
 const keyOf = (slug, v) => v === 1 ? 'sil-' + slug : `sil-${slug}-v${v}`;
