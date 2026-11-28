@@ -43,6 +43,9 @@
       memoDone: (m, s) => `Lo lograste en ${m} intentos y ${s} segundos.`, sigueDone: (c, n) => `Acertaste ${c} de ${n}.`,
       sudokuDone: e => e ? `Completado con ${e} ${e === 1 ? 'error' : 'errores'}.` : '¡Completado sin errores!', simonDone: n => `Recordaste una secuencia de ${n}.`,
       stats: (s, p, n) => `⭐ ${s} estrellas · 🎮 ${p} juegos · 🏷️ sticker nuevo en ${n}`, newSticker: '¡Sticker nuevo para tu álbum!', album: '🏷️ Ver mi álbum',
+      reto: '🌟 Reto del día', retoPlay: '¡Jugar!', retoDone: '✅ ¡Reto cumplido hoy!', retoBack: 'Vuelve mañana por otro reto',
+      retoStreak: n => n > 0 ? `🔥 ${n} ${n === 1 ? 'día seguido' : 'días seguidos'}` : '¡Empieza tu racha hoy!',
+      retoWin: n => `🌟 ¡Reto del día cumplido! Racha: ${n} ${n === 1 ? 'día' : 'días'}`, retoBest: n => `Mejor racha: ${n}`,
     },
     en: {
       levels: { facil: 'Easy', medio: 'Medium', dificil: 'Hard' },
@@ -68,6 +71,9 @@
       memoDone: (m, s) => `You did it in ${m} tries and ${s} seconds.`, sigueDone: (c, n) => `You got ${c} of ${n} right.`,
       sudokuDone: e => e ? `Finished with ${e} ${e === 1 ? 'mistake' : 'mistakes'}.` : 'Finished with no mistakes!', simonDone: n => `You remembered a sequence of ${n}.`,
       stats: (s, p, n) => `⭐ ${s} stars · 🎮 ${p} games · 🏷️ new sticker in ${n}`, newSticker: 'New sticker for your album!', album: '🏷️ See my album',
+      reto: '🌟 Daily challenge', retoPlay: 'Play!', retoDone: '✅ Challenge done today!', retoBack: 'Come back tomorrow for a new one',
+      retoStreak: n => n > 0 ? `🔥 ${n} ${n === 1 ? 'day' : 'days'} in a row` : 'Start your streak today!',
+      retoWin: n => `🌟 Daily challenge done! Streak: ${n} ${n === 1 ? 'day' : 'days'}`, retoBest: n => `Best streak: ${n}`,
     },
   };
   const t = () => T[lang];
@@ -98,11 +104,42 @@
     const s = get('ck_juegos', { played: 0, stars: 0, sinceSticker: 0, best: {} });
     $('jgStats').textContent = t().stats(s.stars || 0, s.played || 0, 10 - (s.sinceSticker || 0));
   }
+  // ── Reto del día: the same game + level for everyone on a given day (from the date),
+  // and a streak of days in a row. Stored in ck_reto {last, streak, best}.
+  const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function retoHoy() {
+    const keys = Object.keys(T.es.games), key = today();
+    let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const day = Math.floor(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10)) / 86400000);
+    return { game: keys[h % keys.length], level: ['facil', 'medio', 'dificil'][day % 3], key };   // levels take turns
+  }
+  function retoState() {
+    const r = get('ck_reto', { last: '', streak: 0, best: 0 });
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (r.last !== today() && r.last !== today(y)) r.streak = 0;     // a missed day resets it
+    return r;
+  }
+  function retoCheck(game, stars) {
+    const h = retoHoy(), r = retoState();
+    if (stars <= 0 || game !== h.game || state.level !== h.level || r.last === h.key) return 0;
+    r.streak = (r.streak || 0) + 1; r.best = Math.max(r.best || 0, r.streak); r.last = h.key;
+    set('ck_reto', r);
+    return r.streak;
+  }
+  function retoCard() {
+    const h = retoHoy(), r = retoState(), g = t().games[h.game], done = r.last === h.key;
+    return `<div class="jg-reto${done ? ' done' : ''}"><div class="jg-reto-ic">${g[0]}</div>
+      <div class="jg-reto-txt"><small>${t().reto}</small><b>${g[1]} · ${t().levels[h.level]}</b>
+      <span>${t().retoStreak(r.streak || 0)}${r.best ? ` · ${t().retoBest(r.best)}` : ''}</span></div>
+      ${done ? `<div class="jg-reto-ok">${t().retoDone}<small>${t().retoBack}</small></div>`
+        : `<button type="button" class="jg-btn" data-reto="1">${t().retoPlay}</button>`}</div>`;
+  }
+
   function menu() {
     stopCurrent(); stopCurrent = () => {};
     state.game = null;
     const g = t().games, best = get('ck_juegos', { best: {} }).best || {};
-    $('jgArea').innerHTML = `<div class="jg-cards">${Object.keys(g).map(k => {
+    $('jgArea').innerHTML = retoCard() + `<div class="jg-cards">${Object.keys(g).map(k => {
       const b = ['facil', 'medio', 'dificil'].map(l => best[`${k}-${l}`] || 0);
       return `<button type="button" class="jg-card" data-game="${k}"><span class="jg-ic">${g[k][0]}</span><b>${g[k][1]}</b><small>${g[k][2]}</small>
         <span class="jg-best">${b.map((n, i) => `<i title="${t().levels[['facil', 'medio', 'dificil'][i]]}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</i>`).join('')}</span></button>`;
@@ -141,18 +178,20 @@
       }
     }
     set('ck_juegos', s);
+    const retoStreak = retoCheck(game, stars);
     const area = $('jgArea');
     area.querySelector('.jg-result')?.remove();
     const div = document.createElement('div');
     div.className = 'jg-result';
     div.innerHTML = `<div class="jg-stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
       <b>${stars ? t().great[stars - 1] : t().tryAgain}</b><p>${esc(msg)}</p>
+      ${retoStreak ? `<div class="jg-reto-win">${t().retoWin(retoStreak)}</div>` : ''}
       ${sticker ? `<div class="jg-sticker"><span>${sticker[1]}</span><div><b>${t().newSticker}</b><small>${esc(lang === 'es' ? sticker[2] : sticker[3])}</small></div>
         ${window.ckAlbum ? `<button type="button" class="jg-btn jg-sec" data-act="album">${t().album}</button>` : ''}</div>` : ''}
       <div class="jg-btns"><button type="button" class="jg-btn" data-act="again">${t().again}</button><button type="button" class="jg-btn jg-sec" data-act="menu">${t().other}</button></div>`;
     area.appendChild(div);
     div.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (stars === 3 && window.ckFx) ckFx.rain(80);
+    if ((stars === 3 || retoStreak) && window.ckFx) ckFx.rain(retoStreak ? 120 : 80);
     if (stars) { beep(523, 0.15); setTimeout(() => beep(659, 0.15), 140); setTimeout(() => beep(784, 0.3), 280); }
     stats();
   }
@@ -702,6 +741,7 @@
   const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas };
 
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-reto]')) { const h = retoHoy(); start(h.game, h.level); return; }
     const c = e.target.closest('[data-game]'); if (c) { start(c.dataset.game); return; }
     const l = e.target.closest('[data-level]'); if (l) { start(state.game, l.dataset.level); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
@@ -718,6 +758,6 @@
   // ck-nav.js calls setLang() when ES/EN is pressed in the shared bar.
   window.setLang = l => { lang = l === 'en' ? 'en' : 'es'; applyLang(); };
 
-  window.ckJuegos = { start, menu, _t: { fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
+  window.ckJuegos = { start, menu, _t: { retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
   applyLang();
 })();
