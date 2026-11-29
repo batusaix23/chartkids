@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="google-adsense-account" content="ca-pub-3864436143903858">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="page-title">Blog — ChartKids</title>
 <meta name="description" id="page-desc" content="ChartKids blog article">
@@ -84,6 +85,8 @@ footer a{color:var(--accent);text-decoration:none;}
 const params = new URLSearchParams(location.search);
 const id = params.get('id');
 const article = BLOG_ARTICLES.find(a => a.id === id);
+// Each article now has its own static page (build-blog.js).
+if (article) location.replace('/blog/' + article.id + '/');
 const root = document.getElementById('article-root');
 const lang = localStorage.getItem('ck_lang') || 'es';
 
