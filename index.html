@@ -2195,6 +2195,11 @@ nav {
 }
 .celebration-wheel-btn:hover { transform: scale(1.05); }
 .activities-strip > button { flex-shrink: 0; white-space: nowrap; }
+/* Desktop: no hidden horizontal scroll (mice can't swipe) and no right-edge fade: the
+   buttons wrap to a second line instead. Phones keep the swipeable strip. */
+@media (min-width: 768px) and (hover: hover) {
+  .activities-strip { flex-wrap: wrap; overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+}
 </style>
 <script src="/ck-nav.js" defer></script>
 <script src="/js/mascota.js"></script>
