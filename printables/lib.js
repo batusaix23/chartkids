@@ -126,6 +126,8 @@ function itemPage(cat, item, i, items) {
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>/* Premium = sin anuncios */try{if(localStorage.getItem('chartkids_premium')==='true'){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;document.documentElement.classList.add('ck-premium');}}catch(e){}</script><style>.ck-premium ins.adsbygoogle,.ck-premium .google-auto-placed,.ck-premium .ad-wrap{display:none!important}</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3864436143903858" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(item.title_es)} — ${esc(c.es)} para imprimir gratis | ChartKids</title>
 <meta name="description" content="${esc(descEs)}">

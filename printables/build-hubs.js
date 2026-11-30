@@ -103,6 +103,7 @@ ${img ? `<meta property="og:image" content="${img}">
     { '@type': 'ListItem', position: 3, name: x.h1_es, item: `${L.SITE}/${c.page}` }] },
 ]).replace(/</g, '\\u003c')}</script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<script>/* Premium = sin anuncios */try{if(localStorage.getItem('chartkids_premium')==='true'){(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;document.documentElement.classList.add('ck-premium');}}catch(e){}</script><style>.ck-premium ins.adsbygoogle,.ck-premium .google-auto-placed,.ck-premium .ad-wrap{display:none!important}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3864436143903858" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/css/printables-category.css">
 <style>:root{--cat:${c.color}}</style>
