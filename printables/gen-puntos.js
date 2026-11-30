@@ -121,7 +121,9 @@ const SUBJECTS = [
 ];
 
 const LEVEL = {
-  facil:   { dots: 20, age: '3-5', font: 22, r: 7 },
+  // guide: the real outline is printed in light gray under the dots, so 3-5 year olds
+  // can see what they are drawing (20 dots alone were too rough to recognise).
+  facil:   { dots: 20, age: '3-5', font: 22, r: 7, guide: true },
   medio:   { dots: 30, age: '6-8', font: 18, r: 6 },
   dificil: { dots: 55, age: '9-12', font: 14, r: 5 },
 };
@@ -332,8 +334,10 @@ function dotsBody(placed, lv, answer) {
   }
   // Inner lines drawn in advance (eyes, windows…): an image in the same coordinates as the dots.
   if (placed.detail) {
-    const { href, k, minX, minY, ox, oy, size } = placed.detail;
-    s += `<image href="${href}" x="${(ox - minX * k).toFixed(1)}" y="${(oy - minY * k).toFixed(1)}" width="${(size * k).toFixed(1)}" height="${(size * k).toFixed(1)}"/>`;
+    const { href, guide, k, minX, minY, ox, oy, size } = placed.detail;
+    const box = `x="${(ox - minX * k).toFixed(1)}" y="${(oy - minY * k).toFixed(1)}" width="${(size * k).toFixed(1)}" height="${(size * k).toFixed(1)}"`;
+    if (guide && !answer) s += `<image href="${guide}" ${box}/>`;
+    s += `<image href="${href}" ${box}/>`;
   }
   for (const p of placed) {
     const first = p.n === 1;
@@ -388,16 +392,19 @@ async function attemptLine(file, lv) {
   const S = 1024;   // details at 2× for clean printing, anti-aliased
   const { data } = await sharp(file).resize(S, S, { fit: 'contain', background: '#fff' })
     .flatten({ background: '#fff' }).greyscale().raw().toBuffer({ resolveWithObject: true });
-  const rgba = Buffer.alloc(S * S * 4);
+  // Guide (easy level): the outer outline itself, ink on the figure's edge, in light gray.
+  const edge = lv.guide ? morph(blob, size, 3, false) : null;
+  const rgba = Buffer.alloc(S * S * 4), guide = lv.guide ? Buffer.alloc(S * S * 4) : null;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const i = y * S + x;
-    if (!inner[(y >> 1) * size + (x >> 1)]) continue;
+    const i = y * S + x, q = (y >> 1) * size + (x >> 1);
     const a = 255 - data[i];
     if (a < 50) continue;
-    rgba[i * 4] = 0x1e; rgba[i * 4 + 1] = 0x29; rgba[i * 4 + 2] = 0x3b; rgba[i * 4 + 3] = a;
+    if (inner[q]) { rgba[i * 4] = 0x1e; rgba[i * 4 + 1] = 0x29; rgba[i * 4 + 2] = 0x3b; rgba[i * 4 + 3] = a; }
+    else if (guide && edge[q]) { guide[i * 4] = 0x94; guide[i * 4 + 1] = 0xa3; guide[i * 4 + 2] = 0xb8; guide[i * 4 + 3] = Math.round(a * 0.6); }
   }
-  const png = await sharp(rgba, { raw: { width: S, height: S, channels: 4 } }).png({ compressionLevel: 9, palette: true }).toBuffer();
-  placed.detail = { href: 'data:image/png;base64,' + png.toString('base64'), ...placed.tf, size };
+  const toHref = async buf => 'data:image/png;base64,' + (await sharp(buf, { raw: { width: S, height: S, channels: 4 } })
+    .png({ compressionLevel: 9, palette: true }).toBuffer()).toString('base64');
+  placed.detail = { href: await toHref(rgba), guide: guide ? await toHref(guide) : null, ...placed.tf, size };
   return placed;
 }
 
