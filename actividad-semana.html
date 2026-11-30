@@ -240,6 +240,7 @@ footer a { color:var(--accent); text-decoration:none; }
 </div>
 
 <script src="/js/actividades-2027.js"></script>
+<script src="/js/actividades-2027-en.js"></script>
 <script>
 /* ── Language ── */
 let currentLang = new URLSearchParams(location.search).get('lang') || 'es';
@@ -331,8 +332,20 @@ const CAT_STYLE = {
   const week = Math.ceil(((d - new Date(d.getFullYear(), 0, 1)) / 864e5 + 1) / 7);
   ACTIVITIES.push({ week, start: a.start + 'T00:00:00', emoji: a.emoji, title: a.title, category: a.cat, catLabel: s[0], catColor: s[1], catText: s[2],
     heroBg: s[3], stepColor: s[2], age: a.age, time: a.time, diff: a.diff, desc: a.desc, dia: a.dia || '',
-    materials: a.mats.map(m => m[1]), matEmojis: a.mats.map(m => m[0]), steps: a.steps, benefits: a.ben });
+    materials: a.mats.map(m => m[1]), matEmojis: a.mats.map(m => m[0]), steps: a.steps, benefits: a.ben,
+    en: (window.ACTIVIDADES_2027_EN || {})[a.start] || null });
 });
+
+/* English view: swap in the translation (js/actividades-2027-en.js) */
+const EN_WORDS = [[' años', ''], ['Una tarde', 'An afternoon'], ['horas', 'hours'], ['+ espera', '+ waiting'], ['+ días', '+ days'], ['+ congelar', '+ freezing']];
+const DIFF_EN = { 'Fácil': 'Easy', 'Media': 'Medium', 'Difícil': 'Hard' };
+const CAT_EN = { manualidades: '✂️ Crafts', experimentos: '🔬 Experiments', dibujos: '🎨 Drawing', cocina: '🍳 Cooking', juegos: '🎲 Games' };
+function localize(act) {
+  if (!act || currentLang !== 'en' || !act.en) return act;
+  const e = act.en, tr = s => EN_WORDS.reduce((v, [from, to]) => v.split(from).join(to), s);
+  return Object.assign({}, act, { title: e.t, desc: e.d, dia: e.dia || '', materials: e.m, steps: e.s, benefits: e.b,
+    age: 'Ages ' + tr(act.age), time: tr(act.time), diff: DIFF_EN[act.diff] || act.diff, catLabel: CAT_EN[act.category] || act.catLabel });
+}
 
 /* ── Get current week's activity ── */
 function getCurrentIndex() {
@@ -349,13 +362,14 @@ function getCurrentIndex() {
 /* ── Render ── */
 function render() {
   const idx  = getCurrentIndex();
-  const act  = ACTIVITIES[idx];
-  const prev = idx > 0 ? ACTIVITIES[idx-1] : null;
-  const next = idx < ACTIVITIES.length-1 ? ACTIVITIES[idx+1] : null;
+  const act  = localize(ACTIVITIES[idx]);
+  const prev = idx > 0 ? localize(ACTIVITIES[idx-1]) : null;
+  const next = idx < ACTIVITIES.length-1 ? localize(ACTIVITIES[idx+1]) : null;
 
   /* meta */
-  const shareText = `${act.emoji} ${act.title} — Actividad de la Semana en ChartKids`;
-  document.getElementById('page-title').textContent  = `${act.title} — Actividad de la Semana | ChartKids`;
+  const weekLabel = currentLang === 'en' ? 'Activity of the Week' : 'Actividad de la Semana';
+  const shareText = `${act.emoji} ${act.title} — ${weekLabel} ${currentLang === 'en' ? 'on' : 'en'} ChartKids`;
+  document.getElementById('page-title').textContent  = `${act.title} — ${weekLabel} | ChartKids`;
   document.getElementById('meta-desc').content        = act.desc;
   document.getElementById('og-title').content         = shareText;
   document.getElementById('og-desc').content          = act.desc;

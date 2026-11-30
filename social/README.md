@@ -10,7 +10,7 @@ archivos sin tocar nada de la página web. Google no la indexa (`robots.txt`).
 |---|---|
 | `posts-2027.csv` | El calendario en formato hoja de cálculo (Excel, Google Sheets, Buffer, Make). |
 | `posts-2027.json` | El mismo calendario para automatizaciones por código o webhooks. |
-| `images/<id>.jpg` | Una imagen cuadrada 1080×1080 por post, lista para Instagram, Facebook y X. |
+| `images/<id>-es.jpg`, `images/<id>-en.jpg` | Una imagen cuadrada 1080×1080 por post **en cada idioma**. |
 | `build-social.js` | Genera todo lo anterior (no hace falta tocarlo). |
 | `template.html` | El diseño de las imágenes. |
 
@@ -31,13 +31,17 @@ archivos sin tocar nada de la página web. Google no la indexa (`robots.txt`).
 | `date`, `time`, `timezone` | Cuándo publicar. |
 | `type` | `actividad` o `app`. |
 | `platforms` | Redes sugeridas: instagram, facebook, x. |
-| `title` | Título corto del post. |
-| `caption_long` | Texto completo con hashtags (Instagram y Facebook). |
-| `caption_short` | Texto corto para X/Twitter (agrega el `link` al final; cabe en 280). |
-| `link` | Enlace con UTM (`utm_source=social`) para medir visitas. |
-| `hashtags` | Hashtags separados por espacio. |
-| `image` | Ruta de la imagen dentro de esta carpeta. |
-| `alt_text` | Texto alternativo de la imagen (accesibilidad). |
+| `title_es`, `title_en` | Título corto del post en español e inglés. |
+| `caption_long_es`, `caption_long_en` | Texto completo con hashtags (Instagram y Facebook), en cada idioma. |
+| `caption_long_bilingual` | Español y después inglés en un solo texto, para publicar una sola vez en cuentas bilingües. |
+| `caption_short_es`, `caption_short_en` | Texto corto para X/Twitter (agrega el link al final; cabe en 280). |
+| `link_es`, `link_en` | Enlace con UTM (`utm_source=social`); el de inglés abre la página en inglés. |
+| `hashtags_es`, `hashtags_en` | Hashtags separados por espacio. |
+| `image_es`, `image_en` | Ruta de la imagen en cada idioma. |
+| `alt_text_es`, `alt_text_en` | Texto alternativo de la imagen (accesibilidad). |
+
+**Todo va siempre en español e inglés.** Puedes publicar cada idioma por separado o usar
+`caption_long_bilingual` con la imagen en español.
 
 ## Cómo conectarlo (ejemplos)
 
@@ -45,8 +49,8 @@ archivos sin tocar nada de la página web. Google no la indexa (`robots.txt`).
   carpeta `images/`.
 - **Make o Zapier:** usa como disparador una fila de `posts-2027.csv` (Google Sheets) o la URL pública
   `https://www.chartkids.com/social/posts-2027.json`; las imágenes están en
-  `https://www.chartkids.com/social/images/<id>.jpg`.
-- **Meta Business Suite:** programa cada post copiando `caption_long` y subiendo la imagen.
+  `https://www.chartkids.com/social/images/<id>-es.jpg` y `<id>-en.jpg`.
+- **Meta Business Suite:** programa cada post copiando `caption_long_es` / `caption_long_en` (o `caption_long_bilingual`) y subiendo la imagen.
 
 ## Regenerar (si cambian las actividades o los textos)
 

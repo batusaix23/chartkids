@@ -35,6 +35,16 @@ var q = new URLSearchParams(location.search);
 ['k', 'e', 't', 's'].forEach(function (id) { document.getElementById(id).textContent = q.get(id) || ''; });
 var c = q.get('c') || '#7c3aed';
 if (/^#[0-9a-fA-F]{6}$/.test(c)) document.getElementById('card').style.setProperty('--c', c);
+// Emojis drawn as Twemoji images: Windows has no glyphs for newer emojis (🪅 🫧) or flags.
+(function () {
+  var box = document.getElementById('e'), code = Array.from(box.textContent).map(function (ch) { return ch.codePointAt(0); })
+    .filter(function (cp) { return cp !== 0xfe0f; }).map(function (cp) { return cp.toString(16); }).join('-');
+  if (!code) return;
+  var img = new Image();
+  img.alt = box.textContent; img.style.width = '230px'; img.style.height = '230px';
+  img.onload = function () { box.textContent = ''; box.appendChild(img); };
+  img.src = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/' + code + '.svg';
+})();
 var t = document.getElementById('t');
 if ((q.get('t') || '').length > 28) t.style.fontSize = '70px';
 if ((q.get('t') || '').length > 40) t.style.fontSize = '58px';
