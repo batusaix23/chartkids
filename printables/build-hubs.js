@@ -78,6 +78,7 @@ function hubPage(cat, m) {
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="google-adsense-account" content="ca-pub-3864436143903858">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${x.h1_es} Gratis — ChartKids | ${n} Fichas</title>
 <meta name="description" content="${n} ${L.esc(x.d_es)} Gratis y sin registro.">

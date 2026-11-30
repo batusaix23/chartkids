@@ -20,7 +20,7 @@ const SUBJECTS = [
   ['connect-the-fish-bowl-dots', 'El Pez', 'Fish', 'a simple fat round fish, side view, with a big triangle tail fin, no other fins', 'facil'],
   ['connect-the-sun-dots', 'El Sol', 'Sun', 'a cartoon sun: a circle surrounded by eight big thick pointed triangle rays', 'facil'],
   ['connect-the-ice-cream-dots', 'El Helado', 'Ice Cream', 'an ice cream cone with one big round scoop on top', 'facil'],
-  ['puntos-platano', 'El Plátano', 'Banana', 'a bunch of yellow bananas hanging from a banana plant with big leaves, cartoon fruit', 'facil'],
+  ['puntos-platano', 'El Plátano', 'Banana', 'a bunch of yellow bananas hanging from a small banana plant, simple cartoon, the whole plant inside the picture', 'facil'],
   ['connect-the-pumpkin-dots', 'La Calabaza', 'Pumpkin', 'a pumpkin with a short stem', 'facil'],
   ['connect-the-easter-egg-dots', 'El Huevo de Pascua', 'Easter Egg', 'an egg standing upright', 'facil'],
   ['connect-the-christmas-tree-dots', 'El Árbol de Navidad', 'Christmas Tree', 'a christmas tree with a star on top', 'facil'],
@@ -111,7 +111,7 @@ const SUBJECTS = [
   ['connect-the-hero-dots', 'El Caballero', 'Knight', 'a knight with a shield, no weapon', 'dificil'],
   ['connect-the-cape-dots', 'El Mago', 'Wizard', 'a wizard with a pointy hat and robe', 'dificil'],
   ['puntos-koala', 'El Koala', 'Koala', 'a cute cartoon koala holding a short tree branch, the whole branch inside the picture', 'dificil'],
-  ['puntos-jirafa', 'La Jirafa', 'Giraffe', 'a friendly cartoon giraffe with spots and a long neck, eating leaves from a tree', 'dificil'],
+  ['puntos-jirafa', 'La Jirafa', 'Giraffe', 'a friendly cartoon giraffe with spots and a long neck, the whole giraffe inside the picture, no trees', 'dificil'],
   ['puntos-caballo', 'El Caballo', 'Horse', 'a horse galloping, side view', 'dificil'],
   ['puntos-canguro', 'El Canguro', 'Kangaroo', 'a kangaroo standing, side view', 'dificil'],
   ['puntos-cocodrilo', 'El Cocodrilo', 'Crocodile', 'a crocodile, side view', 'dificil'],
@@ -452,6 +452,8 @@ const REDO_LINE = {
   'connect-the-pterodactyl-dots': 2,   // loose specks around it
   'connect-the-gymnast-dots': 2,       // figure too small and thin
   'puntos-koala': 2,                   // tree cut at the edge + signature
+  'puntos-jirafa': 2,                  // cropped, too many leaves
+  'puntos-platano': 2,                 // colored, cropped leaves
 };
 const keyOfLine = (slug, v) => v === 1 ? 'lin-' + slug : `lin-${slug}-v${v}`;
 const keyOf = (slug, v) => v === 1 ? 'sil-' + slug : `sil-${slug}-v${v}`;
