@@ -12,6 +12,7 @@ Disallow: /admin.html
 Disallow: /generate-images.html
 Disallow: /instagram-posts.html
 Disallow: /printables/
+Disallow: /social/
 
 # Allow search engines to crawl everything else
 Allow: /index.html

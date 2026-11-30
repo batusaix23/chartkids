@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<title>ChartKids — tarjeta para redes</title>
+<!-- social/template.html — 1080×1080 card for social posts, filled from the URL:
+     ?e=emoji&k=kicker&t=title&s=subtitle&c=#color   (rendered by social/build-social.js) -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1080px;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:#0f0f1a;color:#fff;display:flex;align-items:center;justify-content:center}
+.card{position:relative;width:1080px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px;
+  background:radial-gradient(circle at 20% 15%,var(--c) 0,transparent 55%),radial-gradient(circle at 85% 90%,#06b6d4 0,transparent 50%),#14132a}
+.card::after{content:'';position:absolute;inset:34px;border:6px solid rgba(255,255,255,.18);border-radius:56px}
+.kicker{font-size:40px;font-weight:900;letter-spacing:.02em;background:rgba(255,255,255,.14);padding:14px 34px;border-radius:999px;margin-bottom:40px}
+.emoji{font-size:230px;line-height:1;margin-bottom:34px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+h1{font-family:'Fredoka One',cursive;font-size:86px;line-height:1.08;margin-bottom:26px;text-shadow:0 6px 20px rgba(0,0,0,.35)}
+.sub{font-size:42px;font-weight:800;color:#e2e8f0}
+.brand{position:absolute;bottom:70px;font-family:'Fredoka One',cursive;font-size:46px}
+.brand b{color:#fbbf24;font-weight:400}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="kicker" id="k"></div>
+  <div class="emoji" id="e"></div>
+  <h1 id="t"></h1>
+  <div class="sub" id="s"></div>
+  <div class="brand">Chart<b>Kids</b> ✨</div>
+</div>
+<script>
+var q = new URLSearchParams(location.search);
+['k', 'e', 't', 's'].forEach(function (id) { document.getElementById(id).textContent = q.get(id) || ''; });
+var c = q.get('c') || '#7c3aed';
+if (/^#[0-9a-fA-F]{6}$/.test(c)) document.getElementById('card').style.setProperty('--c', c);
+var t = document.getElementById('t');
+if ((q.get('t') || '').length > 28) t.style.fontSize = '70px';
+if ((q.get('t') || '').length > 40) t.style.fontSize = '58px';
+</script>
+</body>
+</html>

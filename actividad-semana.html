@@ -238,6 +238,7 @@ footer a { color:var(--accent); text-decoration:none; }
 
 </div>
 
+<script src="/js/actividades-2027.js"></script>
 <script>
 /* ── Language ── */
 let currentLang = new URLSearchParams(location.search).get('lang') || 'es';
@@ -316,6 +317,22 @@ const ACTIVITIES = [
   }
 ];
 
+/* ── Programmed calendar (js/actividades-2027.js): Dec 2026 – Dec 2027, one per Monday ── */
+const CAT_STYLE = {
+  manualidades: ['✂️ Manualidades', 'rgba(249,115,22,0.15)', '#f97316', 'linear-gradient(135deg,rgba(249,115,22,0.25),rgba(251,191,36,0.15))'],
+  experimentos: ['🔬 Experimentos', 'rgba(6,182,212,0.15)', '#06b6d4', 'linear-gradient(135deg,rgba(6,182,212,0.25),rgba(124,58,237,0.15))'],
+  dibujos: ['🎨 Dibujos', 'rgba(236,72,153,0.15)', '#ec4899', 'linear-gradient(135deg,rgba(236,72,153,0.25),rgba(249,115,22,0.15))'],
+  cocina: ['🍳 Cocina', 'rgba(34,197,94,0.15)', '#22c55e', 'linear-gradient(135deg,rgba(34,197,94,0.25),rgba(6,182,212,0.15))'],
+  juegos: ['🎲 Juegos', 'rgba(168,85,247,0.15)', '#a855f7', 'linear-gradient(135deg,rgba(168,85,247,0.25),rgba(236,72,153,0.15))'],
+};
+(window.ACTIVIDADES_2027 || []).forEach(a => {
+  const s = CAT_STYLE[a.cat] || CAT_STYLE.manualidades, d = new Date(a.start + 'T00:00:00');
+  const week = Math.ceil(((d - new Date(d.getFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  ACTIVITIES.push({ week, start: a.start + 'T00:00:00', emoji: a.emoji, title: a.title, category: a.cat, catLabel: s[0], catColor: s[1], catText: s[2],
+    heroBg: s[3], stepColor: s[2], age: a.age, time: a.time, diff: a.diff, desc: a.desc, dia: a.dia || '',
+    materials: a.mats.map(m => m[1]), matEmojis: a.mats.map(m => m[0]), steps: a.steps, benefits: a.ben });
+});
+
 /* ── Get current week's activity ── */
 function getCurrentIndex() {
   const today = new Date();
@@ -367,6 +384,11 @@ function render() {
   document.getElementById('cat-tag').textContent   = act.catLabel;
   document.getElementById('cat-tag').style.background = act.catColor;
   document.getElementById('cat-tag').style.color      = act.catText;
+  // Special day of the week (holidays and celebrations)
+  let diaTag = document.getElementById('dia-tag');
+  if (!diaTag) { diaTag = document.createElement('div'); diaTag.id = 'dia-tag'; diaTag.style.cssText = 'display:inline-block;margin:8px 0 0;padding:5px 12px;border-radius:50px;background:rgba(251,191,36,.15);color:#fbbf24;font-weight:800;font-size:.85rem'; document.getElementById('cat-tag').insertAdjacentElement('afterend', diaTag); }
+  diaTag.textContent = act.dia ? `🎉 ${act.dia}` : '';
+  diaTag.style.display = act.dia ? 'inline-block' : 'none';
   document.getElementById('act-title').textContent    = act.title;
   document.getElementById('act-desc').textContent     = act.desc;
   document.getElementById('act-age').textContent      = act.age;
