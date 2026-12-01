@@ -188,7 +188,7 @@ function itemPage(cat, item, i, items) {
   <div class="pi-sheet" id="piSheet">${item.sheet}</div>
   ${item.answer ? `<div class="pi-sheet" id="piAnswer" hidden>${item.answer}</div>` : ''}
   ${item.tip_es ? `<p class="pi-tip" data-es="💡 ${esc(item.tip_es)}" data-en="💡 ${esc(item.tip_en || item.tip_es)}">💡 ${esc(item.tip_es)}</p>` : ''}
-  ${require('./aprende').learnBox(cat, item.slug)}
+  ${require('./aprende').learnBox(cat, item.slug, item.age)}
   <div class="pi-nav">
     <a class="pi-btn pi-ghost" href="${itemUrl(cat, prev.slug)}" data-es="← Anterior" data-en="← Previous">← Anterior</a>
     <a class="pi-btn pi-ghost" href="/${c.page}" data-es="Todas las fichas" data-en="All worksheets">Todas las fichas</a>

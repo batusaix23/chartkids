@@ -63,3 +63,41 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
   .ap-filter{top:54px}
   .ap-skill{padding:18px}
 }
+
+/* grade and age pages (printables/build-grados.js) */
+.gr-strip{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:18px 0 0}
+.gr-strip a{padding:7px 14px;border-radius:50px;background:var(--surface);border:1px solid var(--border);color:var(--muted);text-decoration:none;font-weight:800;font-size:.85rem}
+.gr-strip a:hover{color:var(--text);border-color:var(--accent)}
+.gr-strip a.on{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border-color:transparent}
+.gr-sub{color:#a78bfa;font-weight:800;margin-bottom:10px}
+.gr-h2{font-family:'Fredoka One',cursive;font-weight:400;font-size:1.6rem;text-align:center;margin:8px 0 12px}
+.gr-goals-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gr-print{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-weight:800;cursor:pointer}
+.gr-note{font-size:.85rem;margin:4px 0 14px}
+.gr-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.gr-goal{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.gr-goal h3{font-size:1rem;font-weight:900;margin-bottom:8px}
+.gr-goal ul{list-style:none}
+.gr-goal li{position:relative;padding-left:24px;margin-bottom:6px;color:var(--text);line-height:1.45;font-size:.92rem}
+.gr-goal li::before{content:'☐';position:absolute;left:0;color:#a78bfa;font-weight:900}
+.gr-tips{margin-left:20px;color:var(--text)}
+.gr-tips li{margin-bottom:6px}
+.gr-src{font-size:.78rem;color:#64748b;margin:0 0 18px;line-height:1.5}
+.gr-src a{color:var(--muted)}
+.gr-pn{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.gr-pn a{padding:10px 18px;border-radius:50px;border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:800}
+.gr-pn a:hover{border-color:var(--accent)}
+/* /aprender.html: grade and age cards */
+.ap-grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-bottom:14px}
+.ap-grade{display:block;text-align:center;padding:18px 10px;border-radius:16px;background:var(--surface2);border:1px solid var(--border);color:var(--text);text-decoration:none;transition:transform .15s,border-color .2s}
+.ap-grade:hover{transform:translateY(-3px);border-color:var(--accent)}
+.ap-grade b{display:block;font-family:'Fredoka One',cursive;font-weight:400;font-size:1.25rem;margin-bottom:4px}
+.ap-grade span{font-size:.8rem;color:var(--muted);font-weight:700}
+@media print{
+  #ck-nav,.gr-strip,.gr-print,.ap-skill,.gr-pn,.ap-foot,.ap-crumbs,.ap-jump,.gr-h2,.ap-how:not(.gr-goals-box),.gr-src,ins{display:none!important}
+  body{background:#fff;color:#000}
+  .ap-hero h1{-webkit-text-fill-color:#000;color:#000}
+  .ap-lead,.gr-sub,.gr-note{color:#333}
+  .ap-how,.gr-goal{background:#fff;border-color:#ccc}
+  .gr-goal li{color:#000}
+}

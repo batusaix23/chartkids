@@ -195,6 +195,24 @@ LEARN.sopas = Object.assign({}, LEARN.escritura, LEARN.escritura.groups.wordsear
 LEARN.conteo = Object.assign({}, LEARN.matematicas, LEARN.matematicas.groups.counting, { groups: null });
 LEARN.patrones = Object.assign({}, LEARN.matematicas, LEARN.matematicas.groups.patterns, { groups: null });
 
+// Sub-topics shown as their own resource on /aprender.html (slug prefix → name).
+const GROUPS = {
+  matematicas: {
+    contar: ['Contar del 1 al 10', 'Counting 1 to 10'], counting: ['Conteo con dibujos', 'Picture counting'],
+    mayor: ['Mayor, menor o igual', 'Greater, less or equal'], series: ['Series numéricas', 'Number sequences'],
+    patterns: ['Patrones', 'Patterns'], sumas: ['Sumas', 'Addition'], restas: ['Restas', 'Subtraction'],
+    tabla: ['Tablas de multiplicar', 'Times tables'], multiplicar: ['Multiplicación', 'Multiplication'],
+    division: ['División', 'Division'], fracciones: ['Fracciones', 'Fractions'],
+  },
+  escritura: {
+    trazos: ['Trazos', 'Pre-writing strokes'], numero: ['Escribir números', 'Writing numbers'],
+    vocal: ['Vocales', 'Vowels'], letra: ['Letras', 'Letters'], silabas: ['Sílabas', 'Syllables'],
+    palabra: ['Palabras', 'Words'], frase: ['Frases', 'Sentences'],
+    trace: ['Palabras en inglés', 'English word tracing'], wordsearch: ['Sopas de letras', 'Word searches'],
+  },
+};
+const groupOf = (cat, slug) => Object.keys(GROUPS[cat] || {}).find(k => slug.startsWith(k));
+
 // Learning content for one item: its sub-topic when there is one, else the category.
 function learnFor(cat, slug) {
   const L = LEARN[cat];
@@ -211,9 +229,19 @@ function esc(s) {
 }
 const T = (es, en, tag = 'span', attrs = '') => `<${tag}${attrs} data-es="${esc(es)}" data-en="${esc(en)}">${esc(es)}</${tag}>`;
 
+// "Grado: Kínder · 1.er grado" with links to the grade pages.
+function gradeLine(cat, slug, age) {
+  const G = require('./grados');
+  const ids = G.gradesOf(cat, { slug, age });
+  if (ids.length === G.GRADES.length) return '';
+  const links = ids.map(id => { const g = G.GRADE[id];
+    return `<a class="ckl-grade" href="/grado/${g.slug}/" data-es="${esc(g.es)}" data-en="${esc(g.en)}">${esc(g.es)}</a>`; }).join('');
+  return `<p class="ckl-grades">${T('📚 Grado recomendado:', '📚 Recommended grade:')} ${links}</p>`;
+}
+
 // The "¿Qué aprende?" block, wrapped in markers so build-aprende.js can refresh it
 // in pages that are not regenerated. `slug` given → item page (sub-topic aware).
-function learnBox(cat, slug) {
+function learnBox(cat, slug, age) {
   const L = learnFor(cat, slug);
   if (!L) return '';
   const skills = L.skills.map(id => {
@@ -223,6 +251,7 @@ function learnBox(cat, slug) {
   return `<!--aprende--><section class="ckl">
   ${T(slug ? '🎓 ¿Qué aprende con esta ficha?' : '🎓 ¿Qué aprende tu hijo?', slug ? '🎓 What does this worksheet teach?' : '🎓 What does your child learn?', 'h2', ' class="ckl-title"')}
   <div class="ckl-skills">${skills}</div>
+  ${slug ? gradeLine(cat, slug, age) : ''}
   <ul class="ckl-list">${L.es.map((x, i) => T(x, L.en[i], 'li')).join('')}</ul>
   ${T('👨‍👩‍👧 Consejo para papás: ' + L.tip_es, '👨‍👩‍👧 Tip for parents: ' + L.tip_en, 'p', ' class="ckl-tip"')}
   ${T('Explorar por habilidad y edad →', 'Explore by skill and age →', 'a', ' class="ckl-more" href="/aprender.html"')}
@@ -240,4 +269,4 @@ function injectBox(html, box, anchors) {
   throw new Error('no insertion point');
 }
 
-module.exports = { SKILLS, BANDS, LEARN, bandsOf, learnFor, learnBox, injectBox, esc };
+module.exports = { SKILLS, BANDS, LEARN, GROUPS, groupOf, bandsOf, learnFor, learnBox, injectBox, esc };

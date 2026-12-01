@@ -10,25 +10,10 @@ const fs = require('fs');
 const path = require('path');
 const L = require('./lib');
 const A = require('./aprende');
+const G = require('./grados');
 const { esc } = A;
 
-// Sub-topics shown as their own resource on /aprender.html (slug prefix → name).
-const GROUPS = {
-  matematicas: {
-    contar: ['Contar del 1 al 10', 'Counting 1 to 10'], counting: ['Conteo con dibujos', 'Picture counting'],
-    mayor: ['Mayor, menor o igual', 'Greater, less or equal'], series: ['Series numéricas', 'Number sequences'],
-    patterns: ['Patrones', 'Patterns'], sumas: ['Sumas', 'Addition'], restas: ['Restas', 'Subtraction'],
-    tabla: ['Tablas de multiplicar', 'Times tables'], multiplicar: ['Multiplicación', 'Multiplication'],
-    division: ['División', 'Division'], fracciones: ['Fracciones', 'Fractions'],
-  },
-  escritura: {
-    trazos: ['Trazos', 'Pre-writing strokes'], numero: ['Escribir números', 'Writing numbers'],
-    vocal: ['Vocales', 'Vowels'], letra: ['Letras', 'Letters'], silabas: ['Sílabas', 'Syllables'],
-    palabra: ['Palabras', 'Words'], frase: ['Frases', 'Sentences'],
-    trace: ['Palabras en inglés', 'English word tracing'], wordsearch: ['Sopas de letras', 'Word searches'],
-  },
-};
-const groupOf = (cat, slug) => Object.keys(GROUPS[cat] || {}).find(k => slug.startsWith(k));
+const { GROUPS, groupOf } = A;
 
 // Interactive pages that also practice each skill.
 const EXTRAS = {
@@ -66,7 +51,7 @@ for (const [cat, m] of Object.entries(manifests)) {
   for (const it of m.items) {
     const href = it.href || L.itemUrl(cat, it.slug);
     const itemCat = catOfDir[href.split('/')[1]] || cat;
-    inject(path.join(L.ROOT, href, 'index.html'), A.learnBox(itemCat, it.slug),
+    inject(path.join(L.ROOT, href, 'index.html'), A.learnBox(itemCat, it.slug, it.age),
       ['<div class="pi-nav">', '<section class="pi-related">', '</main>']);
   }
   inject(path.join(L.ROOT, L.CATS[cat].page), A.learnBox(cat), ['<a href="/imprime-y-juega.html" class="back-link"']);
@@ -165,7 +150,7 @@ const page = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="google-adsense-account" content="ca-pub-3864436143903858">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aprender Jugando: Fichas y Juegos por Habilidad y Edad | ChartKids</title>
+<title>Aprender Jugando: Fichas por Grado, Edad y Habilidad (Pre-K a 5.º) | ChartKids</title>
 <meta name="description" content="${esc(desc_es)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
@@ -198,6 +183,15 @@ const page = `<!DOCTYPE html>
         `Over ${shown} free printable worksheets and games, organized by what your child learns and by age. Pick a skill, print a worksheet and spend 10–15 minutes a day: consistency matters more than quantity.`, 'p', ' class="ap-lead"')}
   </header>
 
+  <section class="ap-how">
+    ${T('🎒 Elige el grado escolar', '🎒 Choose the school grade', 'h2')}
+    ${T('Lo que aprende en cada año (programa escolar de Estados Unidos) y las fichas para practicarlo en casa.', 'What children learn each year (US school curriculum) and worksheets to practice it at home.', 'p')}
+    <div class="ap-grades" style="margin-top:12px">${G.GRADES.map(g => `<a class="ap-grade" href="/grado/${g.slug}/"><b data-es="${esc(g.es)}" data-en="${esc(g.en)}">${esc(g.es)}</b><span data-es="${g.ages} años" data-en="Ages ${g.ages}">${g.ages} años</span></a>`).join('')}</div>
+    ${T('👶 O elige la edad: qué suele hacer y cómo ayudarle', '👶 Or choose the age: what to expect and how to help', 'h3', ' style="font-size:1rem;margin:16px 0 10px"')}
+    <div class="ap-extras">${G.AGES.map(a => T(`${a.n} años`, `Age ${a.n}`, 'a', ` class="ap-extra" href="/edad/${a.n}-anos/"`)).join('')}</div>
+  </section>
+
+  ${T('🧩 O explora por habilidad', '🧩 Or explore by skill', 'h2', ' class="gr-h2"')}
   <div class="ap-filter" role="group" aria-label="Edad">
     ${T('¿Qué edad tiene tu hijo?', 'How old is your child?', 'span', ' class="ap-filter-label"')}
     <div class="ap-chips" id="apAges">

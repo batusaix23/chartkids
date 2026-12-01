@@ -29,6 +29,39 @@
   var band = BAND_NAMES[params.get('edad')] ? params.get('edad') : '';
   var tema = (params.get('tema') || '').replace(/[^a-z-]/g, '');
   function temaName() { return t(params.get('n') || tema, params.get('ne') || params.get('n') || tema); }
+  // Grade chips (US Pre-K–5th), from the "grades" each manifest item carries
+  // (printables/build-grados.js). ?grado=<id> preselects one.
+  var GRADES = [['prek', 'Pre-K', 'Pre-K'], ['k', 'Kínder', 'K'], ['g1', '1.º', '1st'], ['g2', '2.º', '2nd'], ['g3', '3.º', '3rd'], ['g4', '4.º', '4th'], ['g5', '5.º', '5th']];
+  var grado = params.get('grado') || '';
+  function addGradeChips() {
+    var bar = document.querySelector('.filter-bar');
+    var present = GRADES.filter(function (g) { return manifest.items.some(function (i) { return (i.grades || []).indexOf(g[0]) !== -1; }); });
+    if (!present.length || document.getElementById('gradeChips')) return;
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'filter-bar';
+      grid.parentNode.insertBefore(bar, document.getElementById('resultCount') || grid);
+    } else {
+      var div = document.createElement('div'); div.className = 'fdiv'; bar.appendChild(div);
+    }
+    var label = document.createElement('span');
+    label.className = 'filter-label'; label.dataset.es = 'Grado'; label.dataset.en = 'Grade'; label.textContent = t('Grado', 'Grade');
+    var box = document.createElement('div');
+    box.className = 'filter-chips'; box.id = 'gradeChips';
+    [['', 'Todos', 'All']].concat(present).forEach(function (g) {
+      var b = document.createElement('button');
+      b.className = 'fchip' + (g[0] === grado ? ' active' : '');
+      b.dataset.val = g[0]; b.dataset.es = g[1]; b.dataset.en = g[2]; b.textContent = t(g[1], g[2]);
+      b.addEventListener('click', function () {
+        box.querySelectorAll('.fchip').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active'); grado = b.dataset.val; render();
+      });
+      box.appendChild(b);
+    });
+    if (!box.querySelector('.active')) box.firstChild.classList.add('active');
+    bar.appendChild(label); bar.appendChild(box);
+  }
+
   // Same mapping as bandsOf() in printables/aprende.js.
   function inBand(age) {
     var p = String(age).split('-').map(Number), a = p[0], b = p[1];
@@ -60,7 +93,8 @@
     var diff = activeVal('diffChips'), age = activeVal('ageChips');
     var list = manifest.items.filter(function (i) {
       return (!diff || i.diff === diff) && (!age || i.age === age) &&
-        (!band || inBand(i.age)) && (!tema || i.slug.indexOf(tema) === 0);
+        (!band || inBand(i.age)) && (!tema || i.slug.indexOf(tema) === 0) &&
+        (!grado || (i.grades || []).indexOf(grado) !== -1);
     });
     showExtraFilter();
     var count = document.getElementById('resultCount');
@@ -103,7 +137,7 @@
   applyStatic();
   fetch('/data/printables/' + CAT + '.json')
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (m) { manifest = m; render(); })
+    .then(function (m) { manifest = m; addGradeChips(); render(); })
     .catch(function () {
       grid.innerHTML = '<p class="no-results">' + t('No se pudieron cargar las fichas. Recarga la página.', 'Could not load the worksheets. Please reload.') + '</p>';
     });

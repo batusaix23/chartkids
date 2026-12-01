@@ -18,6 +18,8 @@
   }
 
   function applyBand() {
+    // Only /aprender.html has the age filter; grade and age pages share this script.
+    if (!document.getElementById('apAges')) return;
     document.querySelectorAll('.ap-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.band === band); });
     // Collections: show the count for this age, hide the ones with none, carry the age to the hub.
     document.querySelectorAll('.ap-res').forEach(function (a) {
