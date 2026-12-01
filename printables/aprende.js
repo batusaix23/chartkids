@@ -335,6 +335,9 @@ const NEW_CATS = {
       'partes-planta': { n: ['Partes de la planta', 'Plant parts'] }, habitats: { n: ['Hábitats', 'Habitats'] }, 'estados-materia': { n: ['Estados de la materia', 'States of matter'] },
       imanes: { n: ['Imanes', 'Magnets'] }, 'ciclos-de-vida': { n: ['Ciclos de vida', 'Life cycles'] }, estructuras: { n: ['Estructuras y funciones', 'Structures and functions'] },
       'cadenas-alimenticias': { n: ['Cadenas alimenticias', 'Food chains'] }, 'sistema-solar': { n: ['Sistema solar', 'Solar system'] }, 'lectura-ciencia': { n: ['Lecturas científicas', 'Science readings'], skills: ['ciencia', 'lectoescritura'] },
+      'vivo-no-vivo': { n: ['Ser vivo o no vivo', 'Living or non-living'] }, 'empujar-jalar': { n: ['Empujar y jalar', 'Push and pull'] }, 'partes-que-comemos': { n: ['Partes de plantas que comemos', 'Plant parts we eat'] },
+      'cambios-tierra': { n: ['Cambios de la Tierra', 'Earth changes'] }, 'agentes-erosion': { n: ['Erosión', 'Erosion'] }, 'tiempo-atmosferico': { n: ['Tiempo atmosférico', 'Weather'] }, energia: { n: ['Energía', 'Energy'] },
+      rocas: { n: ['Rocas', 'Rocks'] }, 'cambio-fisico-quimico': { n: ['Cambios físicos y químicos', 'Physical and chemical changes'] }, 'roles-ecosistema': { n: ['Roles en el ecosistema', 'Ecosystem roles'] },
     } },
   emociones: { skills: ['habitos'],
     es: ['Reconocer y nombrar emociones.', 'Resolver problemas con otras personas.', 'Desarrollar empatía y autocontrol.'],
@@ -345,7 +348,9 @@ const NEW_CATS = {
       'trabajo-en-equipo': { n: ['Trabajo en equipo', 'Teamwork'] }, 'resolver-conflictos': { n: ['Resolver conflictos', 'Solving conflicts'] }, 'mentalidad-crecimiento': { n: ['Mentalidad de crecimiento', 'Growth mindset'] },
       'intentar-de-nuevo': { n: ['Intentar de nuevo', 'Trying again'] }, empatia: { n: ['Empatía', 'Empathy'] }, 'diario-emociones': { n: ['Diario de emociones', 'Feelings journal'] },
       'plan-para-calmarme': { n: ['Plan para calmarme', 'Calm-down plan'] }, 'termometro-frustracion': { n: ['Manejar la frustración', 'Handling frustration'] },
-      pantallas: { n: ['Pantallas saludables', 'Healthy screens'] }, 'acuerdo-pantallas': { n: ['Acuerdo de pantallas', 'Screen agreement'] },
+      pantallas: { n: ['Pantallas saludables', 'Healthy screens'] }, rutinas: { n: ['Rutinas', 'Routines'] }, 'reglas-salon': { n: ['Reglas del salón', 'Classroom rules'] }, 'expresar-emociones': { n: ['Digo lo que siento', 'Saying how I feel'] },
+      responsabilidades: { n: ['Responsabilidad', 'Responsibility'] }, organizacion: { n: ['Organización', 'Organization'] }, 'habitos-estudio': { n: ['Hábitos de estudio', 'Study habits'] }, 'plan-de-estudio': { n: ['Plan de estudio', 'Study plan'] }, 'mis-metas': { n: ['Mis metas', 'My goals'] },
+      'decisiones-tareas': { n: ['Primero lo primero', 'First things first'] }, 'lista-pendientes': { n: ['Lista de pendientes', 'To-do list'] }, 'frustracion-': { n: ['Frustración', 'Frustration'] }, 'manejo-del-tiempo': { n: ['Manejo del tiempo', 'Time management'] }, 'horario-semanal': { n: ['Mi semana', 'My week'] }, 'ciudadania-digital': { n: ['Seguridad en internet', 'Online safety'] }, 'acuerdo-pantallas': { n: ['Acuerdo de pantallas', 'Screen agreement'] },
     } },
 };
 for (const [cat, def] of Object.entries(NEW_CATS)) {

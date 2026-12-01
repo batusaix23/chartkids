@@ -189,12 +189,12 @@ const RULES = {
     [/^org-(opinion|informativo|narrativo|idea-principal|capitulos)/, ['g3']], [/^org-(resumen|ensayo|investigacion|venn)/, ['g4']], [/^org-(fuentes|evidencia)/, ['g5']],
   ],
   ciencias: [
-    [/^sentidos/, ['prek']], [/^clima/, ['prek']], [/^estaciones/, ['k']], [/^seres-vivos/, ['k']], [/^luz-y-sonido/, ['g1']], [/^dia-y-noche/, ['g1']], [/^partes-planta/, ['g1']],
+    [/^sentidos/, ['prek']], [/^vivo-no-vivo/, ['prek', 'k']], [/^empujar-jalar/, ['k']], [/^partes-que-comemos/, ['g1']], [/^cambios-tierra/, ['g2']], [/^agentes-erosion/, ['g2']], [/^tiempo-atmosferico/, ['g3']], [/^energia/, ['g4']], [/^rocas/, ['g4']], [/^cambio-fisico-quimico/, ['g5']], [/^roles-ecosistema/, ['g5']], [/^clima/, ['prek']], [/^estaciones/, ['k']], [/^seres-vivos/, ['k']], [/^luz-y-sonido/, ['g1']], [/^dia-y-noche/, ['g1']], [/^partes-planta/, ['g1']],
     [/^habitats/, ['g2']], [/^estados-materia/, ['g2']], [/^lectura-ciencia-(erosion|habitats)/, ['g2']], [/^imanes/, ['g3']], [/^ciclos-de-vida/, ['g3']],
     [/^estructuras/, ['g4']], [/^lectura-ciencia-(energia|rocas)/, ['g4']], [/^cadenas-alimenticias/, ['g5']], [/^sistema-solar/, ['g5']], [/^lectura-ciencia-(sistema-solar|ecosistemas)/, ['g5']],
   ],
   emociones: [
-    [/^caras-emociones/, ['prek']], [/^compartir-turnos/, ['prek']], [/^emociones-situaciones/, ['prek', 'k']], [/^trabajo-en-equipo/, ['k']], [/^resolver-conflictos/, ['k', 'g1']],
+    [/^caras-emociones/, ['prek']], [/^rutinas/, ['prek', 'k']], [/^reglas-salon/, ['k']], [/^expresar-emociones/, ['g1']], [/^responsabilidades/, ['g1']], [/^organizacion/, ['g2']], [/^habitos-estudio/, ['g3']], [/^plan-de-estudio/, ['g3']], [/^mis-metas/, ['g3']], [/^decisiones-tareas/, ['g4']], [/^lista-pendientes/, ['g4']], [/^frustracion-/, ['g4']], [/^manejo-del-tiempo/, ['g5']], [/^horario-semanal/, ['g5']], [/^ciudadania-digital/, ['g5']], [/^compartir-turnos/, ['prek']], [/^emociones-situaciones/, ['prek', 'k']], [/^trabajo-en-equipo/, ['k']], [/^resolver-conflictos/, ['k', 'g1']],
     [/^mentalidad-crecimiento/, ['g1']], [/^intentar-de-nuevo/, ['g1']], [/^diario-emociones/, ['g1', 'g2']], [/^empatia/, ['g2']], [/^plan-para-calmarme/, ['g2', 'g3']],
     [/^termometro-frustracion/, ['g4']], [/^pantallas-saludables/, ['g5']], [/^acuerdo-pantallas/, ['g5']],
   ],
