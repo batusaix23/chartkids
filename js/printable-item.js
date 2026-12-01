@@ -5,6 +5,8 @@
       el.textContent = lang === 'en' ? (el.dataset.en || el.dataset.es) : el.dataset.es;
     });
     document.documentElement.lang = lang;
+    // Bilingual sheets: <div class="pi-l" data-l="es|en"> inside #piSheet / #piAnswer.
+    document.querySelectorAll('.pi-l[data-l]').forEach(function (el) { el.hidden = el.dataset.l !== lang; });
   }
 
   // Called by ck-nav.js when the visitor switches ES/EN.
@@ -83,8 +85,16 @@
     // matches the sheet on screen and when printed.
     var wrap = document.createElement('div');
     wrap.className = 'pi-artwrap';
-    art.parentNode.insertBefore(wrap, art);
-    wrap.appendChild(art);
+    // Bilingual sheets: wrap both language versions so the drawing layer covers
+    // whichever one is showing.
+    var langs = sheet.querySelectorAll('.pi-l');
+    if (langs.length) {
+      sheet.insertBefore(wrap, langs[0]);
+      langs.forEach(function (l) { wrap.appendChild(l); });
+    } else {
+      art.parentNode.insertBefore(wrap, art);
+      wrap.appendChild(art);
+    }
     var canvas = document.createElement('canvas');
     canvas.className = 'pi-canvas';
     wrap.appendChild(canvas);

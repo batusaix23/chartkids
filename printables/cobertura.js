@@ -12,13 +12,13 @@
 const COVER = {
   prek: {
     math: [['p:matematicas:contar', 'p:matematicas:counting', 'p:busca'], ['p:escritura:numero', 'p:puntos'], ['p:matematicas:counting'], ['p:matematicas:figuras-planas'], ['p:matematicas:patterns', 'p:secuencias', 'j:sigue']],
-    ela: [['p:escritura:vocal', 'p:escritura:letra'], ['p:lectura:rimas'], ['p:escritura:trazos', 'p:laberintos', 'p:puntos'], ['x:historias', 'p:lectura:lectura-1']],
+    ela: [['p:escritura:vocal', 'p:escritura:letra'], ['p:lectura:rimas'], ['p:escritura:trazos', 'p:laberintos', 'p:puntos'], ['x:historias', 'p:lectura:lectura-1', 'p:lectura:cuento-secuencia']],
     science: [['p:ciencias:sentidos'], ['p:stem:semilla', 'p:stem:flor-que', 'p:ciencias:seres-vivos'], ['p:ciencias:clima']],
     sel: [['j:memo', 'p:emociones:compartir-turnos'], ['p:calendarios:emociones', 'p:emociones:caras-emociones', 'p:emociones:emociones-situaciones'], ['p:calendarios:rutina', 'x:charts']],
   },
   k: {
-    math: [['p:matematicas:tabla-del-100'], ['p:escritura:numero'], ['p:matematicas:sumas-dibujos', 'p:matematicas:sumas-hasta-10', 'j:calculo'], ['p:matematicas:mayor'], ['p:matematicas:figuras-solidas', 'p:matematicas:figuras-planas-4']],
-    ela: [['p:escritura:letra', 'p:escritura:vocal', 'p:lectura:rimas'], ['p:escritura:silabas', 'p:escritura:palabra-'], ['p:escritura:palabra-', 'p:escritura:trace'], ['x:historias', 'p:lectura:org-narrativo']],
+    math: [['p:matematicas:tabla-del-100'], ['p:escritura:numero', 'p:matematicas:contar'], ['p:matematicas:sumas-dibujos', 'p:matematicas:sumas-hasta-10', 'p:matematicas:restas-hasta-10', 'j:calculo'], ['p:matematicas:mayor'], ['p:matematicas:figuras-solidas', 'p:matematicas:figuras-planas-4']],
+    ela: [['p:escritura:letra', 'p:escritura:vocal', 'p:lectura:rimas'], ['p:escritura:silabas', 'p:escritura:palabra-'], ['p:escritura:palabra-', 'p:escritura:trace'], ['x:historias', 'p:lectura:org-narrativo', 'p:lectura:cuento-secuencia', 'p:lectura:org-cuento-dibujo']],
     science: [['p:stem:semilla', 'p:stem:germinacion', 'p:ciencias:seres-vivos'], ['p:stem:rampa', 'p:stem:carro-de-globo'], ['p:ciencias:estaciones', 'p:ciencias:clima']],
     sel: [['x:charts', 'p:emociones:compartir-turnos'], ['p:emociones:resolver-conflictos'], ['p:emociones:trabajo-en-equipo']],
   },

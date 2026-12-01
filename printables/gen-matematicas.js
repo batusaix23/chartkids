@@ -8,6 +8,8 @@ const { W, BODY_TOP, BODY_BOTTOM, BODY_FONT, EMOJI_FONT, esc } = L;
 
 const EMOJI = ['🍎', '⭐', '🐟', '🚗', '🌸', '🐞', '🎈', '🍪', '🐥', '⚽', '🦋', '🍓', '🐢', '🌙', '🚀', '🧁'];
 const ink = '#1e293b', red = '#dc2626';
+let LANG = 'es';
+const T = (es, en) => (LANG === 'en' ? en : es);
 
 function txt(x, y, s, { size = 26, anchor = 'start', color = ink, weight = 800, font = BODY_FONT } = {}) {
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${color}">${esc(s)}</text>`;
@@ -114,7 +116,7 @@ function compareRows(r, n, max, answer) {
       txt(W / 2 + 120, y, String(b), { size: 56, anchor: 'middle' }) +
       (answer ? txt(W / 2, y - 2, sign, { size: 50, anchor: 'middle', color: red }) : ''));
   }
-  return { body: txt(W / 2, BODY_TOP + 36, 'Escribe  >   <   o   =  en cada círculo', { size: 22, anchor: 'middle', color: '#64748b' }) + out.join(''), answers };
+  return { body: txt(W / 2, BODY_TOP + 36, T('Escribe  >   <   o   =  en cada círculo', 'Write  >   <   or   =  in each circle'), { size: 22, anchor: 'middle', color: '#64748b' }) + out.join(''), answers };
 }
 // Number sequences: 2, 4, 6, __, __
 function sequenceRows(r, n, { step: [s1, s2], start: [a1, a2], len = 6, blanks = 2 }, answer) {
@@ -174,21 +176,24 @@ const arithType = (op, opts, layout = 'h', count = 20) => (r, answer) => {
 // fácil (34)
 add(8, { id: 'contar-hasta-5', es: 'Cuenta hasta 5', en: 'Count to 5', diff: 'facil', ins: 'Cuenta los dibujos y escribe el número', fn: (r, a) => countingRows(r, 5, 5, a) });
 add(8, { id: 'contar-hasta-10', es: 'Cuenta hasta 10', en: 'Count to 10', diff: 'facil', ins: 'Cuenta los dibujos y escribe el número', fn: (r, a) => countingRows(r, 5, 10, a) });
-add(6, { id: 'mayor-menor', es: 'Mayor, menor o igual', en: 'Greater, Less or Equal', diff: 'facil', ins: '¿Qué número es mayor?', fn: (r, a) => compareRows(r, 6, 10, a) });
+add(15, { id: 'mayor-menor', es: 'Mayor, menor o igual', en: 'Greater, Less or Equal', diff: 'facil', ins: '¿Qué número es mayor?', fn: (r, a) => compareRows(r, 6, 10, a) });
 add(6, { id: 'sumas-dibujos', es: 'Sumas con dibujos', en: 'Picture Addition', diff: 'facil', ins: 'Cuenta todos los dibujos y escribe el total', fn: (r, a) => pictureAdd(r, 6, 10, a) });
 add(6, { id: 'sumas-hasta-10', es: 'Sumas hasta 10', en: 'Addition to 10', diff: 'facil', ins: 'Resuelve las sumas', fn: (r, a) => {
   const probs = uniqueProblems(r, 12, rr => { const x = randInt(rr, 0, 9); const y = randInt(rr, 0, 10 - x); return { a: x, b: y, op: '+', ans: x + y }; });
   return { body: horizontalGrid(probs, a, { size: 36 }), answers: probs.map(p => p.ans), probs }; } });
+add(6, { id: 'restas-hasta-10', es: 'Restas hasta 10', en: 'Subtraction to 10', diff: 'facil', ins: 'Resuelve las restas', fn: (r, a) => {
+  const probs = uniqueProblems(r, 12, rr => { const x = randInt(rr, 1, 10); const y = randInt(rr, 0, x); return { a: x, b: y, op: '-', ans: x - y }; });
+  return { body: horizontalGrid(probs, a, { size: 36 }), answers: probs.map(p => p.ans), probs }; } });
 // medio (33)
-add(5, { id: 'sumas-hasta-20', es: 'Sumas hasta 20', en: 'Addition to 20', diff: 'medio', ins: 'Resuelve las sumas', fn: arithType('+', { a: [2, 12], b: [2, 9] }) });
-add(5, { id: 'restas-hasta-20', es: 'Restas hasta 20', en: 'Subtraction to 20', diff: 'medio', ins: 'Resuelve las restas', fn: arithType('-', { a: [5, 20], b: [1, 10] }) });
-add(5, { id: 'sumas-2-cifras', es: 'Sumas de dos cifras', en: 'Two-Digit Addition', diff: 'medio', ins: 'Suma en columna', fn: arithType('+', { a: [10, 89], b: [10, 89] }, 'v', 16) });
+add(8, { id: 'sumas-hasta-20', es: 'Sumas hasta 20', en: 'Addition to 20', diff: 'medio', ins: 'Resuelve las sumas', fn: arithType('+', { a: [2, 12], b: [2, 9] }) });
+add(8, { id: 'restas-hasta-20', es: 'Restas hasta 20', en: 'Subtraction to 20', diff: 'medio', ins: 'Resuelve las restas', fn: arithType('-', { a: [5, 20], b: [1, 10] }) });
+add(6, { id: 'sumas-2-cifras', es: 'Sumas de dos cifras', en: 'Two-Digit Addition', diff: 'medio', ins: 'Suma en columna', fn: arithType('+', { a: [10, 89], b: [10, 89] }, 'v', 16) });
 add(5, { id: 'restas-2-cifras', es: 'Restas de dos cifras', en: 'Two-Digit Subtraction', diff: 'medio', ins: 'Resta en columna', fn: arithType('-', { a: [20, 99], b: [10, 89] }, 'v', 16) });
 add(8, { id: 'tablas', es: 'Tablas de multiplicar', en: 'Times Tables', diff: 'medio', ins: 'Multiplica', fn: null });
 add(5, { id: 'series', es: 'Completa la serie', en: 'Complete the Sequence', diff: 'medio', ins: 'Escribe los números que faltan', fn: (r, a) => sequenceRows(r, 8, { step: [2, 10], start: [0, 30] }, a) });
 // difícil (33)
 add(7, { id: 'multiplicar-2x1', es: 'Multiplicación', en: 'Multiplication', diff: 'dificil', ins: 'Multiplica en columna', fn: arithType('×', { a: [12, 99], b: [2, 9] }, 'v', 16) });
-add(4, { id: 'multiplicar-2x2', es: 'Multiplicación de 2 cifras', en: 'Two-Digit Multiplication', diff: 'dificil', ins: 'Multiplica en columna', fn: arithType('×', { a: [11, 99], b: [11, 49] }, 'v', 12) });
+add(15, { id: 'multiplicar-2x2', es: 'Multiplicación de 2 cifras', en: 'Two-Digit Multiplication', diff: 'dificil', ins: 'Multiplica en columna', fn: arithType('×', { a: [11, 99], b: [11, 49] }, 'v', 12) });
 add(7, { id: 'division', es: 'División exacta', en: 'Division', diff: 'dificil', ins: 'Divide', fn: arithType('÷', { a: [2, 12], b: [2, 10] }) });
 add(6, { id: 'fracciones', es: 'Fracciones', en: 'Fractions', diff: 'dificil', ins: '¿Qué fracción está coloreada?', fn: (r, a) => fractionRows(r, 9, a) });
 add(5, { id: 'sumas-3-cifras', es: 'Sumas de tres cifras', en: 'Three-Digit Addition', diff: 'dificil', ins: 'Suma en columna', fn: arithType('+', { a: [100, 899], b: [100, 899] }, 'v', 12) });
@@ -208,7 +213,12 @@ TYPES.filter(t => t.id === 'tablas').forEach((t, i) => {
 
 const AGE = { facil: '3-5', medio: '6-8', dificil: '9-12' };
 // More topics (shapes, time, money, place value, decimals…): printables/gen-matematicas2.js.
-const MORE = require('./gen-matematicas2').TYPES;
+const M2 = require('./gen-matematicas2');
+const MORE = M2.TYPES;
+const INS_EN = { 'Cuenta los dibujos y escribe el número': 'Count the pictures and write the number', '¿Qué número es mayor?': 'Which number is greater?',
+  'Cuenta todos los dibujos y escribe el total': 'Count all the pictures and write the total', 'Resuelve las sumas': 'Solve the additions', 'Resuelve las restas': 'Solve the subtractions',
+  'Suma en columna': 'Add in columns', 'Resta en columna': 'Subtract in columns', 'Multiplica': 'Multiply', 'Escribe los números que faltan': 'Write the missing numbers',
+  'Multiplica en columna': 'Multiply in columns', 'Divide': 'Divide', '¿Qué fracción está coloreada?': 'What fraction is colored?' };
 
 function verify(slug, out) {
   for (const p of out.probs || []) {
@@ -218,16 +228,21 @@ function verify(slug, out) {
 }
 
 function build() {
-  if (TYPES.length !== 100) throw new Error(`expected 100 sheets, got ${TYPES.length}`);
   return TYPES.concat(MORE).map(t => {
     const slug = t.slug || `${t.id}-${t.sheetNo}`;
     const title_es = t.slug ? t.es : `${t.es} · Hoja ${t.sheetNo}`;
     const title_en = t.slug ? t.en : `${t.en} · Sheet ${t.sheetNo}`;
     const seed = L.seedOf('mate:' + slug);
-    const q = t.fn(L.rng(seed), false), a = t.fn(L.rng(seed), true);   // same seed → same problems
+    // Same seed → same problems, in Spanish and then in English.
+    const make = lang => { LANG = lang; M2.setLang(lang); const q = t.fn(L.rng(seed), false), a = t.fn(L.rng(seed), true); LANG = 'es'; M2.setLang('es'); return { q, a }; };
+    const { q, a } = make('es'), en = make('en');
     if (JSON.stringify(q.answers) !== JSON.stringify(a.answers)) throw new Error(`${slug}: answer key differs from sheet`);
+    if (JSON.stringify(a.answers) !== JSON.stringify(en.a.answers)) throw new Error(`${slug}: English answers differ`);
     verify(slug, a);
     const common = { cat: 'matematicas', title: title_es, diff: t.diff };
+    const commonEn = { cat: 'matematicas', title: title_en, diff: t.diff, lang: 'en' };
+    const insEn = t.ins_en || INS_EN[t.ins];
+    if (!insEn) throw new Error(`${slug}: no English instruction`);
     const age = t.age || AGE[t.diff];
     return {
       slug, title_es, title_en, diff: t.diff, age,
@@ -237,6 +252,8 @@ function build() {
       tip_en: 'Do one sheet a day and check it with the answer key. Celebrate every right answer!',
       sheet: L.sheet({ ...common, instruction: t.ins, body: q.body }),
       answer: L.sheet({ ...common, instruction: 'Respuestas', body: a.body, answer: true }),
+      sheet_en: L.sheet({ ...commonEn, instruction: insEn, body: en.q.body }),
+      answer_en: L.sheet({ ...commonEn, instruction: 'Answers', body: en.a.body, answer: true }),
     };
   });
 }

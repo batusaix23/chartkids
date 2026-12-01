@@ -176,7 +176,7 @@ const RULES = {
     [/^fracciones-equivalentes/, ['g4']], [/^fracciones-sumar/, ['g4']], [/^fracciones-(distinto|multiplicar)/, ['g5']],
     [/^volumen/, ['g5']], [/^plano-cartesiano/, ['g5']],
     [/^contar-hasta-5/, ['prek']], [/^contar-hasta-10/, ['prek', 'k']], [/^mayor-menor/, ['k', 'g1']],
-    [/^sumas-dibujos/, ['k']], [/^sumas-hasta-10/, ['k', 'g1']], [/^(sumas|restas)-hasta-20/, ['g1', 'g2']],
+    [/^sumas-dibujos/, ['k']], [/^sumas-hasta-10/, ['k', 'g1']], [/^restas-hasta-10/, ['k']], [/^(sumas|restas)-hasta-20/, ['g1', 'g2']],
     [/^(sumas|restas)-2-cifras/, ['g2']], [/^sumas-3-cifras/, ['g2', 'g3']], [/^series-dificiles/, ['g3', 'g4']],
     [/^series/, ['g1', 'g2']], [/^tabla-del/, ['g3']], [/^multiplicar-2x1/, ['g3', 'g4']], [/^multiplicar-2x2/, ['g4', 'g5']],
     [/^division/, ['g3', 'g4']], [/^fracciones/, ['g3', 'g4']],
@@ -184,7 +184,7 @@ const RULES = {
     [/^patterns-.*-easy/, ['prek', 'k']], [/^patterns-.*-medium/, ['k']], [/^patterns-.*-hard/, ['g1']],
   ],
   lectura: [
-    [/^rimas/, ['prek', 'k']], [/^trabadas/, ['g1']], [/^prefijos/, ['g2']], [/^lectura-1-/, ['g1']], [/^lectura-2-/, ['g2']], [/^lectura-3-/, ['g3']],
+    [/^rimas/, ['prek', 'k']], [/^cuento-secuencia/, ['prek', 'k']], [/^org-cuento-dibujo/, ['k']], [/^trabadas/, ['g1']], [/^prefijos/, ['g2']], [/^lectura-1-/, ['g1']], [/^lectura-2-/, ['g2']], [/^lectura-3-/, ['g3']],
     [/^lectura-4-/, ['g4']], [/^comparar-/, ['g4']], [/^lectura-5-/, ['g5']], [/^org-parrafo/, ['g2']],
     [/^org-(opinion|informativo|narrativo|idea-principal|capitulos)/, ['g3']], [/^org-(resumen|ensayo|investigacion|venn)/, ['g4']], [/^org-(fuentes|evidencia)/, ['g5']],
   ],

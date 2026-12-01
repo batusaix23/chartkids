@@ -104,7 +104,7 @@
       var href = i.href || '/' + manifest.dir + '/' + i.slug + '/';
       var d = DIFF[i.diff] || ['', ''];
       return '<a class="item-card" href="' + href + '">' +
-        '<div class="item-thumb"><img src="' + href + 'sheet.svg" alt="' + esc(t(i.title_es, i.title_en)) + '" loading="lazy" width="816" height="1056"></div>' +
+        '<div class="item-thumb"><img src="' + href + (lang === 'en' && i.en ? 'sheet-en.svg' : 'sheet.svg') + '" alt="' + esc(t(i.title_es, i.title_en)) + '" loading="lazy" width="816" height="1056"></div>' +
         '<div class="item-info"><div class="item-name">' + esc(t(i.title_es, i.title_en)) + '</div>' +
         '<div class="item-tags"><span class="item-tag">' + esc(i.age) + ' ' + t('años', 'yrs') + '</span>' +
         '<span class="item-tag">' + esc(t(d[0], d[1])) + '</span>' +

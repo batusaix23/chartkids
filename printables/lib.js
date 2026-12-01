@@ -93,22 +93,29 @@ const EMOJI_FONT = "'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans
 // Standard sheet: header band (title, instruction, name/date line), body area
 // from y=BODY_TOP to y=BODY_BOTTOM, footer. `body` is SVG markup placed as-is.
 const BODY_TOP = 196, BODY_BOTTOM = 1000;
-function sheet({ cat, title, instruction, diff, body, answer = false }) {
+// lang: 'es' (default) or 'en' — the header, name/date line and footer follow it.
+function sheet({ cat, title, instruction, diff, body, answer = false, lang = 'es' }) {
   const c = CATS[cat];
   const d = DIFF[diff];
-  const tag = answer ? (typeof answer === 'string' ? answer : 'SOLUCIÓN')
-    : `${c.es.toUpperCase()}${d && d.level ? ` · NIVEL ${d.level} DE 3 · ${d.es.toUpperCase()}` : ''}`;
+  const en = lang === 'en';
+  const tag = answer ? (typeof answer === 'string' ? answer : (en ? 'ANSWER KEY' : 'SOLUCIÓN'))
+    : `${(en ? c.en : c.es).toUpperCase()}${d && d.level ? (en ? ` · LEVEL ${d.level} OF 3 · ${d.en.toUpperCase()}` : ` · NIVEL ${d.level} DE 3 · ${d.es.toUpperCase()}`) : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <rect width="${W}" height="${H}" fill="#fff"/>
 <rect x="24" y="24" width="${W - 48}" height="112" rx="18" fill="${c.color}"/>
 <text x="${W / 2}" y="56" text-anchor="middle" font-family="${BODY_FONT}" font-size="14" font-weight="800" fill="#fff" opacity=".9" letter-spacing="1.5">${esc(tag)}</text>
 <text x="${W / 2}" y="94" text-anchor="middle" font-family="${FONT}" font-size="34" fill="#fff">${esc(title)}</text>
 <text x="${W / 2}" y="122" text-anchor="middle" font-family="${BODY_FONT}" font-size="16" font-weight="700" fill="#fff" opacity=".95">${esc(instruction)}</text>
-<text x="40" y="176" font-family="${BODY_FONT}" font-size="16" font-weight="700" fill="#334155">Nombre: ______________________________</text>
-<text x="${W - 40}" y="176" text-anchor="end" font-family="${BODY_FONT}" font-size="16" font-weight="700" fill="#334155">Fecha: ______________</text>
+<text x="40" y="176" font-family="${BODY_FONT}" font-size="16" font-weight="700" fill="#334155">${en ? 'Name' : 'Nombre'}: ______________________________</text>
+<text x="${W - 40}" y="176" text-anchor="end" font-family="${BODY_FONT}" font-size="16" font-weight="700" fill="#334155">${en ? 'Date' : 'Fecha'}: ______________</text>
 ${body}
-<text x="${W / 2}" y="${H - 28}" text-anchor="middle" font-family="${BODY_FONT}" font-size="13" fill="#94a3b8">Imprimible gratis · chartkids.com</text>
+<text x="${W / 2}" y="${H - 28}" text-anchor="middle" font-family="${BODY_FONT}" font-size="13" fill="#94a3b8">${en ? 'Free printable' : 'Imprimible gratis'} · chartkids.com</text>
 </svg>`;
+}
+
+// A sheet in Spanish and English: printable-item.js shows the visitor's language.
+function bothLangs(es, en) {
+  return en ? `<div class="pi-l" data-l="es">${es}</div><div class="pi-l" data-l="en" hidden>${en}</div>` : es;
 }
 
 function itemUrl(cat, slug) { return `/${CATS[cat].dir}/${slug}/`; }
@@ -188,8 +195,8 @@ function itemPage(cat, item, i, items) {
     ${item.answer ? `<button class="pi-btn pi-sol" id="piSolBtn" onclick="piToggleAnswer()" data-es="👀 Ver solución" data-en="👀 Show answer">👀 Ver solución</button>` : ''}
   </div>
   ${item.personalize ? `<label class="pi-name"><span data-es="✏️ Escribe el nombre:" data-en="✏️ Type the name:">✏️ Escribe el nombre:</span> <input id="piName" maxlength="32" autocomplete="off" placeholder="Sofía"></label>` : ''}
-  <div class="pi-sheet" id="piSheet">${item.sheet}</div>
-  ${item.answer ? `<div class="pi-sheet" id="piAnswer" hidden>${item.answer}</div>` : ''}
+  <div class="pi-sheet" id="piSheet">${bothLangs(item.sheet, item.sheet_en)}</div>
+  ${item.answer ? `<div class="pi-sheet" id="piAnswer" hidden>${bothLangs(item.answer, item.answer_en)}</div>` : ''}
   ${item.tip_es ? `<p class="pi-tip" data-es="💡 ${esc(item.tip_es)}" data-en="💡 ${esc(item.tip_en || item.tip_es)}">💡 ${esc(item.tip_es)}</p>` : ''}
   ${require('./aprende').learnBox(cat, item.slug, item.age)}
   <div class="pi-nav">
@@ -245,6 +252,11 @@ function writeCategory(cat, items, { keepDirs = [] } = {}) {
     const ans = path.join(dir, 'answer.svg');
     if (it.answer) writeIfChanged(ans, it.answer);
     else if (fs.existsSync(ans)) fs.rmSync(ans);
+    // English versions (thumbnails in the hub use sheet-en.svg when the site is in English)
+    for (const [f, v] of [['sheet-en.svg', it.sheet_en], ['answer-en.svg', it.answer_en]]) {
+      const p = path.join(dir, f);
+      if (v) writeIfChanged(p, v); else if (fs.existsSync(p)) fs.rmSync(p);
+    }
   });
 
   // The old per-category index pages are replaced by the hub page (c.page).
@@ -253,7 +265,7 @@ function writeCategory(cat, items, { keepDirs = [] } = {}) {
 
   const manifest = {
     cat, dir: c.dir, total: items.length,
-    items: items.map(it => ({ slug: it.slug, title_es: it.title_es, title_en: it.title_en, diff: it.diff, age: it.age, answer: !!it.answer })),
+    items: items.map(it => ({ slug: it.slug, title_es: it.title_es, title_en: it.title_en, diff: it.diff, age: it.age, answer: !!it.answer, ...(it.sheet_en ? { en: true } : {}) })),
   };
   fs.mkdirSync(path.join(ROOT, 'data', 'printables'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'data', 'printables', `${cat}.json`), JSON.stringify(manifest));
