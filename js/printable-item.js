@@ -6,6 +6,8 @@
     });
     document.documentElement.lang = lang;
     // Bilingual sheets: <div class="pi-l" data-l="es|en"> inside #piSheet / #piAnswer.
+    // Thumbnails with an English version (data-src-en) follow the language.
+    document.querySelectorAll('img[data-src-en]').forEach(function (img) { if (!img.dataset.srcEs) img.dataset.srcEs = img.getAttribute('src'); img.src = lang === 'en' ? img.dataset.srcEn : img.dataset.srcEs; });
     document.querySelectorAll('.pi-l[data-l]').forEach(function (el) { el.hidden = el.dataset.l !== lang; });
   }
 

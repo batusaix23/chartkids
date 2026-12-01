@@ -43,7 +43,7 @@ function resourcesFor(gradeId) {
         const [n_es, n_en] = g ? A.GROUPS[cat][g] : [c.es, c.en];
         out.set(key, { cat, g, n_es, n_en, emoji: c.emoji, color: c.color, page: c.page, subject: G.subjectOf(cat), items: [] });
       }
-      out.get(key).items.push({ href: it.href || L.itemUrl(cat, it.slug), title_es: it.title_es, title_en: it.title_en });
+      out.get(key).items.push({ href: it.href || L.itemUrl(cat, it.slug), title_es: it.title_es, title_en: it.title_en, en: !!it.en });
     }
   }
   return [...out.values()];
@@ -57,7 +57,7 @@ function sampleStrip(list, n = 4) {
   const pools = list.map(r => r.items.filter((_, k) => k % Math.max(1, Math.floor(r.items.length / 3)) === 0));
   const picked = [];
   for (let k = 0; picked.length < n && k < 20; k++) for (const p of pools) if (p[k] && picked.length < n) picked.push(p[k]);
-  return `<div class="ap-samples">${picked.map(i => `<a class="ap-sample" href="${i.href}"><img src="${i.href}sheet.svg" alt="${esc(i.title_es)}" loading="lazy" width="816" height="1056">${T(i.title_es, i.title_en)}</a>`).join('')}</div>`;
+  return `<div class="ap-samples">${picked.map(i => `<a class="ap-sample" href="${i.href}"><img src="${i.href}sheet.svg"${i.en ? ` data-src-en="${i.href}sheet-en.svg"` : ''} alt="${esc(i.title_es)}" loading="lazy" width="816" height="1056">${T(i.title_es, i.title_en)}</a>`).join('')}</div>`;
 }
 
 // Online games (juegos.html) by subject; links open the game at the grade's level.

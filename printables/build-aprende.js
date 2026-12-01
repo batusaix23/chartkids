@@ -76,7 +76,7 @@ for (const [cat, m] of Object.entries(manifests)) {
     const r = resources.get(key);
     r.count.all++;
     for (const b of A.bandsOf(it.age)) r.count[b] = (r.count[b] || 0) + 1;
-    r.items.push({ href, title_es: it.title_es, title_en: it.title_en, bands: A.bandsOf(it.age) });
+    r.items.push({ href, title_es: it.title_es, title_en: it.title_en, bands: A.bandsOf(it.age), en: !!it.en });
   }
 }
 const T = (es, en, tag = 'span', attrs = '') => `<${tag}${attrs} data-es="${esc(es)}" data-en="${esc(en)}">${esc(es)}</${tag}>`;
@@ -103,7 +103,7 @@ function samples(list) {
       for (const p of pools) if (p[k] && picked.length < 4) picked.push(p[k]);
     }
     for (const i of picked) {
-      out.push(`<a class="ap-sample" data-band="${band}" href="${i.href}"${band === 'all' ? '' : ' hidden'}><img src="${i.href}sheet.svg" alt="${esc(i.title_es)}" loading="lazy" width="816" height="1056">${T(i.title_es, i.title_en)}</a>`);
+      out.push(`<a class="ap-sample" data-band="${band}" href="${i.href}"${band === 'all' ? '' : ' hidden'}><img src="${i.href}sheet.svg"${i.en ? ` data-src-en="${i.href}sheet-en.svg"` : ''} alt="${esc(i.title_es)}" loading="lazy" width="816" height="1056">${T(i.title_es, i.title_en)}</a>`);
     }
   }
   return out.join('\n      ');

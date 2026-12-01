@@ -207,7 +207,7 @@ function itemPage(cat, item, i, items) {
   <section class="pi-related">
     <h2 data-es="Más fichas de ${esc(c.es.toLowerCase())}" data-en="More ${esc(c.en.toLowerCase())}">Más fichas de ${esc(c.es.toLowerCase())}</h2>
     <div class="pi-rel-grid">${related.map(r => `
-      <a class="pi-rel" href="${itemUrl(cat, r.slug)}"><img src="${itemUrl(cat, r.slug)}sheet.svg" alt="${esc(r.title_es)}" loading="lazy" width="816" height="1056"><span data-es="${esc(r.title_es)}" data-en="${esc(r.title_en)}">${esc(r.title_es)}</span></a>`).join('')}
+      <a class="pi-rel" href="${itemUrl(cat, r.slug)}"><img src="${itemUrl(cat, r.slug)}sheet.svg"${r.sheet_en ? ` data-src-en="${itemUrl(cat, r.slug)}sheet-en.svg"` : ''} alt="${esc(r.title_es)}" loading="lazy" width="816" height="1056"><span data-es="${esc(r.title_es)}" data-en="${esc(r.title_en)}">${esc(r.title_es)}</span></a>`).join('')}
     </div>
   </section>
 </main>
