@@ -60,6 +60,40 @@ function sampleStrip(list, n = 4) {
   return `<div class="ap-samples">${picked.map(i => `<a class="ap-sample" href="${i.href}"><img src="${i.href}sheet.svg" alt="${esc(i.title_es)}" loading="lazy" width="816" height="1056">${T(i.title_es, i.title_en)}</a>`).join('')}</div>`;
 }
 
+// Online games (juegos.html) by subject; links open the game at the grade's level.
+const GAMES = {
+  math:  [['calculo', '⚡', 'Cálculo rápido', 'Quick math'], ['cuenta', '🔢', 'Resuelve la hoja', 'Solve the sheet'], ['sudoku', '🧩', 'Sudoku infantil', 'Kids sudoku'], ['puntos', '🔵', 'Une los puntos', 'Connect the dots']],
+  ela:   [['palabra', '🎈', 'Palabra escondida', 'Hidden word'], ['sopa', '🔤', 'Sopa de letras', 'Word search']],
+  logic: [['sigue', '🔁', '¿Qué sigue?', 'What comes next?'], ['colores', '🎨', 'Une los colores', 'Link the colors'], ['formas', '🔷', 'Arma la figura', 'Build the shape'], ['laberinto', '🌀', 'Laberinto', 'Maze'], ['intruso', '🔍', 'Encuentra al intruso', 'Odd one out'], ['memo', '🃏', 'Memorama', 'Memory match'], ['simon', '🎵', 'Simón dice', 'Simon says'], ['falta', '👀', '¿Qué falta?', 'What’s missing?'], ['diferencias', '🔎', 'Busca las diferencias', 'Spot the difference']],
+};
+const gameChips = (subject, gradeId) => (GAMES[subject] || []).map(([k, e, es, en]) => T(`${e} ${es}`, `${e} ${en}`, 'a', ` class="ap-extra" href="/juegos.html?juego=${k}&grado=${gradeId}"`)).join('');
+
+// Weekly creative activities (js/actividades-2027.js + English titles).
+const vm = require('vm');
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(L.ROOT, 'js', 'actividades-2027.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(L.ROOT, 'js', 'actividades-2027-en.js'), 'utf8'), sandbox);
+const ACTS = sandbox.window.ACTIVIDADES_2027 || [], ACTS_EN = sandbox.window.ACTIVIDADES_2027_EN || {};
+const CAT_ES = { manualidades: '✂️ Manualidades', experimentos: '🔬 Experimentos', dibujos: '🎨 Dibujo', cocina: '🍳 Cocina', juegos: '🎲 Juegos' };
+const CAT_EN = { manualidades: '✂️ Crafts', experimentos: '🔬 Experiments', dibujos: '🎨 Drawing', cocina: '🍳 Cooking', juegos: '🎲 Games' };
+function activitiesFor(ages, offset, n = 6) {
+  const [lo, hi] = ages.split('-').map(Number);
+  const fit = ACTS.filter(a => { const m = String(a.age).match(/(\d+)\s*-\s*(\d+)/); return m && +m[1] <= hi && +m[2] >= lo; });
+  const out = [];
+  for (let i = 0; i < fit.length && out.length < n; i++) out.push(fit[(i * 7 + offset * 3) % fit.length]);
+  return [...new Set(out)];
+}
+function activitySection(ages, gradeId, offset, title) {
+  const list = activitiesFor(ages, offset);
+  if (!list.length) return '';
+  return `<section class="ap-how">
+    ${T(title[0], title[1], 'h2')}
+    <div class="gr-acts">${list.map(a => { const en = ACTS_EN[a.start] || {};
+      return `<a class="gr-act" href="/actividad-semana.html?semana=${a.start}"><span class="gr-act-e">${a.emoji}</span>${T(a.title, en.t || a.title, 'b')}${T(`${CAT_ES[a.cat] || ''} · ${a.time}`, `${CAT_EN[a.cat] || ''} · ${a.time}`, 'small')}</a>`; }).join('')}</div>
+    <p style="margin-top:12px">${T('Ver todas las actividades creativas para esta edad →', 'See all creative activities for this age →', 'a', ` style="color:#a78bfa;font-weight:800;text-decoration:none" href="/actividades.html?grado=${gradeId}"`)}</p>
+  </section>`;
+}
+
 const PLAY = {
   early: [['/juegos.html', '🧠 Juegos de memoria y atención', '🧠 Memory & attention games'], ['/actividad-semana.html', '🗓️ Actividad de la semana', '🗓️ Activity of the week'], ['/historias.html', '📖 Cuentos con su nombre', '📖 Stories with their name'], ['/colorear-ia.html', '🎨 Crea su dibujo para colorear', '🎨 Make a coloring page'], ['/charts.html', '📋 Charts de rutinas', '📋 Routine charts']],
   later: [['/juegos.html', '🧠 Sudoku, cálculo y lógica', '🧠 Sudoku, math & logic games'], ['/actividad-semana.html', '🗓️ Actividad de la semana', '🗓️ Activity of the week'], ['/historias.html', '📖 Crea y escucha cuentos', '📖 Create and listen to stories'], ['/actividades.html', '🔬 Experimentos y manualidades', '🔬 Experiments & crafts'], ['/charts.html', '📋 Charts de tareas y metas', '📋 Homework & goal charts']],
@@ -143,6 +177,7 @@ G.GRADES.forEach((g, gi) => {
     <div class="ap-skill-head"><span class="ap-skill-emoji">${S.emoji}</span><div>${T(S.es, S.en, 'h2')}${T(`${n} fichas para ${g.es}`, `${n} worksheets for ${g.en}`, 'p')}</div></div>
     <div class="ap-res-grid">${list.map(r => resCard(r, g.id)).join('')}</div>
     ${sampleStrip(list)}
+    ${GAMES[s] ? `${T('🎮 Juegos en línea a su nivel', '🎮 Online games at their level', 'h3')}<div class="ap-extras">${gameChips(s, g.id)}</div>` : ''}
   </section>`;
   }).join('');
 
@@ -168,6 +203,8 @@ G.GRADES.forEach((g, gi) => {
   ${T('Practica en casa por materia', 'Practice at home by subject', 'h2', ' class="gr-h2"')}
   <nav class="ap-jump">${Object.keys(G.SUBJECTS).filter(s => res.some(r => r.subject === s)).map(s => { const S = G.SUBJECTS[s]; return `<a href="#${s}" data-es="${esc(S.emoji + ' ' + S.es)}" data-en="${esc(S.emoji + ' ' + S.en)}">${esc(S.emoji + ' ' + S.es)}</a>`; }).join('')}</nav>
 ${bySubject}
+
+  ${activitySection(g.ages, g.id, gi, ['✂️ Actividades creativas para ' + g.es, '✂️ Creative activities for ' + g.en])}
 
   <section class="ap-how">
     ${T('🎮 Juega y crea', '🎮 Play and create', 'h2')}
@@ -221,6 +258,13 @@ G.AGES.forEach((a, ai) => {
   <section class="ap-how">
     ${T('💡 Cómo ayudarle en casa', '💡 How to help at home', 'h2')}
     <ul class="gr-tips">${a.tips.map(x => P(x, 'li')).join('')}</ul>
+  </section>
+
+  ${activitySection(a.n + '-' + a.n, g.id, ai + 2, [`✂️ Actividades creativas para ${a.n} años`, `✂️ Creative activities for age ${a.n}`])}
+
+  <section class="ap-how">
+    ${T('🎮 Juegos en línea para su edad', '🎮 Online games for their age', 'h2')}
+    <div class="ap-extras">${[...GAMES.math.slice(0, 2), ...GAMES.ela, ...GAMES.logic.slice(0, 4)].map(([k, e, es, en]) => T(`${e} ${es}`, `${e} ${en}`, 'a', ` class="ap-extra" href="/juegos.html?juego=${k}&grado=${g.id}"`)).join('')}</div>
   </section>
 
   <section class="ap-skill">

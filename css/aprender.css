@@ -101,3 +101,9 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
   .ap-how,.gr-goal{background:#fff;border-color:#ccc}
   .gr-goal li{color:#000}
 }
+.gr-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.gr-act{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);color:var(--text);text-decoration:none;transition:transform .15s,border-color .2s}
+.gr-act:hover{transform:translateY(-2px);border-color:#f59e0b}
+.gr-act-e{font-size:1.8rem}
+.gr-act b{font-weight:900;line-height:1.25}
+.gr-act small{color:var(--muted);font-weight:700;font-size:.78rem}

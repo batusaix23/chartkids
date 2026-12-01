@@ -376,6 +376,16 @@ footer a { color: var(--accent); text-decoration: none; }
   <button class="age-btn"        data-age="5-7"  onclick="setAge('5-7')"  data-en="5 – 7 yrs"  data-es="5 – 7 años">5 – 7 años</button>
   <button class="age-btn"        data-age="8-12" onclick="setAge('8-12')" data-en="8 – 12 yrs" data-es="8 – 12 años">8 – 12 años</button>
 </div>
+<div class="age-bar">
+  <span class="age-label" data-en="Grade:" data-es="Grado:">Grado:</span>
+  <button class="age-btn" data-age="3-4" onclick="setAge('3-4')" data-en="Pre-K" data-es="Pre-K">Pre-K</button>
+  <button class="age-btn" data-age="5-6" onclick="setAge('5-6')" data-en="K" data-es="Kínder">Kínder</button>
+  <button class="age-btn" data-age="6-7" onclick="setAge('6-7')" data-en="1st" data-es="1.º">1.º</button>
+  <button class="age-btn" data-age="7-8" onclick="setAge('7-8')" data-en="2nd" data-es="2.º">2.º</button>
+  <button class="age-btn" data-age="8-9" onclick="setAge('8-9')" data-en="3rd" data-es="3.º">3.º</button>
+  <button class="age-btn" data-age="9-10" onclick="setAge('9-10')" data-en="4th" data-es="4.º">4.º</button>
+  <button class="age-btn" data-age="10-11" onclick="setAge('10-11')" data-en="5th" data-es="5.º">5.º</button>
+</div>
 
 <!-- ══════════════════════════════════════
      PANEL: TODAS
@@ -1304,6 +1314,14 @@ function setTab(tab) {
   applyAgeFilter();
 }
 
+// Links from the grade pages: ?grado=prek|k|g1…g5 or ?edad=<min>-<max>.
+(function () {
+  const G = { prek: '3-4', k: '5-6', g1: '6-7', g2: '7-8', g3: '8-9', g4: '9-10', g5: '10-11' };
+  const q = new URLSearchParams(location.search);
+  const age = G[q.get('grado')] || (/^\d+-\d+$/.test(q.get('edad') || '') ? q.get('edad') : '');
+  if (age) document.addEventListener('DOMContentLoaded', () => setAge(age));
+})();
+
 function setAge(group) {
   currentAge = group;
   document.querySelectorAll('.age-btn').forEach(btn => {
@@ -1344,9 +1362,23 @@ function applyAgeFilter() {
   const today = new Date(); today.setHours(0,0,0,0);
   let act = ACTS[0];
   for (const a of ACTS) { if (today >= new Date(a.start)) act = a; else break; }
-  document.getElementById('banner-emoji').textContent = act.emoji;
-  document.getElementById('banner-title').textContent = act.title;
-  document.getElementById('banner-meta').textContent  = act.meta;
+  const show = a => {
+    document.getElementById('banner-emoji').textContent = a.emoji;
+    document.getElementById('banner-title').textContent = a.title;
+    document.getElementById('banner-meta').textContent  = a.meta;
+  };
+  show(act);
+  // The real weekly calendar (same as actividad-semana.html) replaces the old sample list.
+  const CAT = { manualidades: '✂️ Manualidades', experimentos: '🔬 Experimentos', dibujos: '🎨 Dibujos', cocina: '🍳 Cocina', juegos: '🎲 Juegos' };
+  const s = document.createElement('script');
+  s.src = '/js/actividades-2027.js';
+  s.onload = () => {
+    const list = window.ACTIVIDADES_2027 || [];
+    let cur = null;
+    for (const a of list) { if (today >= new Date(a.start + 'T00:00:00')) cur = a; else break; }
+    if (cur) show({ emoji: cur.emoji, title: cur.title, meta: `${CAT[cur.cat] || ''} · ${cur.time} · ${cur.age}` });
+  };
+  document.head.appendChild(s);
 })();
 
 /* ══════════════════════════════════════

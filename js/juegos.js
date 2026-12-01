@@ -136,6 +136,17 @@
   const bad = () => beep(200, 0.25, 'sawtooth');
 
   const state = { game: null, level: 'facil' };
+  // School grade (US Pre-K–5th) → starting level. Saved in ck_grado, shared with the
+  // grade pages (/grado/…); links can pass ?grado=, ?juego= and ?nivel=.
+  const GRADE_LEVEL = { prek: 'facil', k: 'facil', g1: 'medio', g2: 'medio', g3: 'dificil', g4: 'experto', g5: 'maestro' };
+  const GRADE_NAMES = { prek: ['Pre-K', 'Pre-K'], k: ['Kínder', 'K'], g1: ['1.º', '1st'], g2: ['2.º', '2nd'], g3: ['3.º', '3rd'], g4: ['4.º', '4th'], g5: ['5.º', '5th'] };
+  let grado = get('ck_grado', '');
+  if (!GRADE_LEVEL[grado]) grado = '';
+  if (grado) state.level = GRADE_LEVEL[grado];
+  function gradeBar() {
+    return `<div class="jg-grade"><span>${lang === 'en' ? 'Grade:' : 'Grado:'}</span>${['', ...Object.keys(GRADE_LEVEL)].map(g =>
+      `<button type="button" class="jg-gr${g === grado ? ' on' : ''}" data-grado="${g}">${g ? GRADE_NAMES[g][lang === 'en' ? 1 : 0] : (lang === 'en' ? 'Any' : 'Todos')}</button>`).join('')}</div>`;
+  }
   // Five levels. Experto and Maestro open after winning at least one star on the level before.
   const LEVELS = ['facil', 'medio', 'dificil', 'experto', 'maestro'];
   const bestOf = (game, lv) => ((get('ck_juegos', { best: {} }).best || {})[game + '-' + lv]) || 0;
@@ -194,7 +205,7 @@
     stopCurrent(); stopCurrent = () => {};
     state.game = null;
     const g = t().games, best = get('ck_juegos', { best: {} }).best || {};
-    $('jgArea').innerHTML = retoCard() + `<div class="jg-cards">${Object.keys(g).map(k => {
+    $('jgArea').innerHTML = gradeBar() + retoCard() + `<div class="jg-cards">${Object.keys(g).map(k => {
       const b = LEVELS.map(l => best[`${k}-${l}`] || 0);
       return `<button type="button" class="jg-card" data-game="${k}"><span class="jg-ic">${g[k][0]}</span><b>${g[k][1]}</b><small>${g[k][2]}</small>
         <span class="jg-best">${b.map((n, i) => unlocked(k, LEVELS[i]) ? `<i title="${t().levels[LEVELS[i]]}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</i>` : `<i class="lk" title="${t().levels[LEVELS[i]]}">🔒</i>`).join('')}</span></button>`;
@@ -1216,6 +1227,8 @@
   const GAMES = { memo, sigue, sudoku, simon, falta, calculo, palabra, intruso, colores, formas, sopa, laberinto, puntos, diferencias, cuenta };
 
   document.addEventListener('click', e => {
+    const gb = e.target.closest('[data-grado]');
+    if (gb) { grado = gb.dataset.grado; set('ck_grado', grado); state.level = GRADE_LEVEL[grado] || 'facil'; menu(); return; }
     if (e.target.closest('[data-reto]')) { const h = retoHoy(); start(h.game, h.level); return; }
     const c = e.target.closest('[data-game]'); if (c) { start(c.dataset.game); return; }
     const l = e.target.closest('[data-level]');
@@ -1238,4 +1251,12 @@
 
   window.ckJuegos = { start, menu, _t: { LEVELS, pickFresh, unlocked, sopaPuzzle, makeMaze, difScene, sheetProblem, retoHoy, retoState, retoCheck, fullGrid, makeQuestion, SUDOKU, makeSum, GROUPS, WORDS, linkPuzzle, shapePuzzle } };
   applyLang();
+  (function deepLink() {
+    const q = new URLSearchParams(location.search);
+    const g = q.get('grado'), game = q.get('juego'), lv = q.get('nivel');
+    if (GRADE_LEVEL[g]) { grado = g; set('ck_grado', g); state.level = GRADE_LEVEL[g]; }
+    if (LEVELS.includes(lv)) state.level = lv;
+    if (GAMES[game]) { start(game); $('jgArea').scrollIntoView({ block: 'start' }); }
+    else if (g) menu();
+  })();
 })();

@@ -349,6 +349,9 @@ function localize(act) {
 
 /* ── Get current week's activity ── */
 function getCurrentIndex() {
+  // ?semana=YYYY-MM-DD (links from the grade pages) shows that week's activity.
+  const wanted = new URLSearchParams(location.search).get('semana');
+  if (wanted) { const i = ACTIVITIES.findIndex(a => a.start.slice(0, 10) === wanted); if (i !== -1) return i; }
   const today = new Date();
   today.setHours(0,0,0,0);
   let idx = 0;
