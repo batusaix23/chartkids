@@ -165,6 +165,14 @@ function subjectOf(cat) {
 const BY_AGE = { '3-5': ['prek', 'k'], '4-6': ['k', 'g1'], '6-8': ['g1', 'g2'], '8-12': ['g3', 'g4', 'g5'], '9-12': ['g3', 'g4', 'g5'], '3-12': ALL };
 const RULES = {
   matematicas: [
+    [/^figuras-planas-4/, ['k']], [/^figuras-planas/, ['prek', 'k']], [/^figuras-solidas/, ['k']],
+    [/^tabla-del-100-reto/, ['g1']], [/^tabla-del-100/, ['k', 'g1']], [/^decenas-unidades/, ['g1']], [/^centenas/, ['g2']], [/^forma-desarrollada/, ['g2']],
+    [/^problemas-hasta-20/, ['g1']], [/^problemas-hasta-100/, ['g2']], [/^problemas-dos-pasos/, ['g3', 'g4']],
+    [/^hora-en-punto/, ['g1']], [/^hora-5-minutos/, ['g2']], [/^hora-al-minuto/, ['g3']], [/^mitades-cuartos/, ['g1', 'g2']],
+    [/^dinero/, ['g2']], [/^grupos-iguales/, ['g2', 'g3']], [/^area-perimetro/, ['g3', 'g4']], [/^redondear/, ['g3']],
+    [/^division-residuo/, ['g4']], [/^decimales-(operaciones|multiplicar)/, ['g5']], [/^decimales/, ['g4']], [/^angulos/, ['g4']],
+    [/^fracciones-equivalentes/, ['g4']], [/^fracciones-sumar/, ['g4']], [/^fracciones-(distinto|multiplicar)/, ['g5']],
+    [/^volumen/, ['g5']], [/^plano-cartesiano/, ['g5']],
     [/^contar-hasta-5/, ['prek']], [/^contar-hasta-10/, ['prek', 'k']], [/^mayor-menor/, ['k', 'g1']],
     [/^sumas-dibujos/, ['k']], [/^sumas-hasta-10/, ['k', 'g1']], [/^(sumas|restas)-hasta-20/, ['g1', 'g2']],
     [/^(sumas|restas)-2-cifras/, ['g2']], [/^sumas-3-cifras/, ['g2', 'g3']], [/^series-dificiles/, ['g3', 'g4']],

@@ -207,6 +207,8 @@ TYPES.filter(t => t.id === 'tablas').forEach((t, i) => {
 });
 
 const AGE = { facil: '3-5', medio: '6-8', dificil: '9-12' };
+// More topics (shapes, time, money, place value, decimals…): printables/gen-matematicas2.js.
+const MORE = require('./gen-matematicas2').TYPES;
 
 function verify(slug, out) {
   for (const p of out.probs || []) {
@@ -217,7 +219,7 @@ function verify(slug, out) {
 
 function build() {
   if (TYPES.length !== 100) throw new Error(`expected 100 sheets, got ${TYPES.length}`);
-  return TYPES.map(t => {
+  return TYPES.concat(MORE).map(t => {
     const slug = t.slug || `${t.id}-${t.sheetNo}`;
     const title_es = t.slug ? t.es : `${t.es} · Hoja ${t.sheetNo}`;
     const title_en = t.slug ? t.en : `${t.en} · Sheet ${t.sheetNo}`;
@@ -226,10 +228,11 @@ function build() {
     if (JSON.stringify(q.answers) !== JSON.stringify(a.answers)) throw new Error(`${slug}: answer key differs from sheet`);
     verify(slug, a);
     const common = { cat: 'matematicas', title: title_es, diff: t.diff };
+    const age = t.age || AGE[t.diff];
     return {
-      slug, title_es, title_en, diff: t.diff, age: AGE[t.diff],
-      desc_es: `${title_es}: ficha de matemáticas para imprimir gratis, para niños de ${AGE[t.diff]} años. Incluye hoja de respuestas.`,
-      desc_en: `${title_en}: free printable math worksheet for kids aged ${AGE[t.diff]}. Answer key included.`,
+      slug, title_es, title_en, diff: t.diff, age,
+      desc_es: `${title_es}: ficha de matemáticas para imprimir gratis, para niños de ${age} años. Incluye hoja de respuestas.`,
+      desc_en: `${title_en}: free printable math worksheet for kids aged ${age}. Answer key included.`,
       tip_es: 'Haz una hoja al día y revísala con la hoja de respuestas. ¡Celebra cada acierto!',
       tip_en: 'Do one sheet a day and check it with the answer key. Celebrate every right answer!',
       sheet: L.sheet({ ...common, instruction: t.ins, body: q.body }),
