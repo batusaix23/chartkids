@@ -44,7 +44,7 @@
 
   // Printable item pages live in folders (/maze/<slug>/ …) and category hubs are
   // flat pages; both belong to the "Imprime y Juega" section.
-  const PRINT_PAGES = /^\/(maze|dots|coloring|numbers|busca|mate|escritura|stem|certificados|calendarios|sudoku|que-sigue|intruso|une-los-colores|arma-la-figura|busca-las-diferencias)\/|^\/(laberintos|une-los-puntos|colorear|colorear-numeros|busca-encuentra|matematicas|escritura|stem|certificados|calendarios|sudoku|que-sigue|encuentra-el-intruso|une-los-colores|arma-la-figura|busca-las-diferencias)\.html$/;
+  const PRINT_PAGES = /^\/(maze|dots|coloring|numbers|busca|mate|escritura|stem|certificados|calendarios|sudoku|que-sigue|intruso|une-los-colores|arma-la-figura|busca-las-diferencias|lectura|ciencias|emociones)\/|^\/(laberintos|une-los-puntos|colorear|colorear-numeros|busca-encuentra|matematicas|escritura|stem|certificados|calendarios|sudoku|que-sigue|encuentra-el-intruso|une-los-colores|arma-la-figura|busca-las-diferencias|lectura|ciencias|emociones)\.html$/;
 
   function currentPage() {
     const p = location.pathname;

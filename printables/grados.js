@@ -153,7 +153,9 @@ const SUBJECTS = {
 };
 function subjectOf(cat) {
   if (cat === 'matematicas' || cat === 'numeros') return 'math';
-  if (cat === 'escritura') return 'ela';
+  if (cat === 'escritura' || cat === 'lectura') return 'ela';
+  if (cat === 'ciencias') return 'science';
+  if (cat === 'emociones') return 'sel';
   if (cat === 'stem') return 'science';
   if (cat === 'colorear' || cat === 'puntos') return 'art';
   if (cat === 'calendarios' || cat === 'certificados') return 'sel';
@@ -180,6 +182,21 @@ const RULES = {
     [/^division/, ['g3', 'g4']], [/^fracciones/, ['g3', 'g4']],
     [/^counting-.*-easy/, ['prek', 'k']], [/^counting-.*-medium/, ['k']], [/^counting-.*-hard/, ['k', 'g1']],
     [/^patterns-.*-easy/, ['prek', 'k']], [/^patterns-.*-medium/, ['k']], [/^patterns-.*-hard/, ['g1']],
+  ],
+  lectura: [
+    [/^rimas/, ['prek', 'k']], [/^trabadas/, ['g1']], [/^prefijos/, ['g2']], [/^lectura-1-/, ['g1']], [/^lectura-2-/, ['g2']], [/^lectura-3-/, ['g3']],
+    [/^lectura-4-/, ['g4']], [/^comparar-/, ['g4']], [/^lectura-5-/, ['g5']], [/^org-parrafo/, ['g2']],
+    [/^org-(opinion|informativo|narrativo|idea-principal|capitulos)/, ['g3']], [/^org-(resumen|ensayo|investigacion|venn)/, ['g4']], [/^org-(fuentes|evidencia)/, ['g5']],
+  ],
+  ciencias: [
+    [/^sentidos/, ['prek']], [/^clima/, ['prek']], [/^estaciones/, ['k']], [/^seres-vivos/, ['k']], [/^luz-y-sonido/, ['g1']], [/^dia-y-noche/, ['g1']], [/^partes-planta/, ['g1']],
+    [/^habitats/, ['g2']], [/^estados-materia/, ['g2']], [/^lectura-ciencia-(erosion|habitats)/, ['g2']], [/^imanes/, ['g3']], [/^ciclos-de-vida/, ['g3']],
+    [/^estructuras/, ['g4']], [/^lectura-ciencia-(energia|rocas)/, ['g4']], [/^cadenas-alimenticias/, ['g5']], [/^sistema-solar/, ['g5']], [/^lectura-ciencia-(sistema-solar|ecosistemas)/, ['g5']],
+  ],
+  emociones: [
+    [/^caras-emociones/, ['prek']], [/^compartir-turnos/, ['prek']], [/^emociones-situaciones/, ['prek', 'k']], [/^trabajo-en-equipo/, ['k']], [/^resolver-conflictos/, ['k', 'g1']],
+    [/^mentalidad-crecimiento/, ['g1']], [/^intentar-de-nuevo/, ['g1']], [/^diario-emociones/, ['g1', 'g2']], [/^empatia/, ['g2']], [/^plan-para-calmarme/, ['g2', 'g3']],
+    [/^termometro-frustracion/, ['g4']], [/^pantallas-saludables/, ['g5']], [/^acuerdo-pantallas/, ['g5']],
   ],
   escritura: [
     [/^trazos/, ['prek']], [/^numero/, ['prek', 'k']], [/^vocal/, ['prek', 'k']], [/^palabra-/, ['k', 'g1']],

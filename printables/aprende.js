@@ -306,4 +306,56 @@ for (const [k, v] of Object.entries(MATH_MORE)) {
 GROUPS.matematicas = Object.assign(mathNames, GROUPS.matematicas);
 LEARN.matematicas.groups = Object.assign(mathLearn, LEARN.matematicas.groups);
 
+// ── Lectura, Ciencias y Emociones (gen-lectura.js, gen-ciencias.js, gen-emociones.js) ──
+const NEW_CATS = {
+  lectura: { skills: ['lectoescritura', 'logica'],
+    es: ['Leer con comprensión, no solo descifrar palabras.', 'Encontrar la idea principal y los detalles.', 'Responder con evidencias del texto.'],
+    en: ['Reading with understanding, not just decoding.', 'Finding the main idea and details.', 'Answering with evidence from the text.'],
+    tip_es: 'Lean primero en voz alta y luego pídele que vuelva al texto para encontrar cada respuesta.', tip_en: 'Read aloud first, then have them look back in the text for each answer.',
+    groups: {
+      rimas: { n: ['Rimas', 'Rhymes'], skills: ['lectoescritura', 'atencion'], es: ['Escuchar cómo terminan las palabras.', 'Reconocer palabras que riman.', 'Conciencia fonológica: la base para leer.'], en: ['Listening to how words end.', 'Recognizing rhyming words.', 'Phonological awareness: the base for reading.'], tip_es: 'Inventen rimas con su nombre: "Ana come banana".', tip_en: 'Make up rhymes with their name.' },
+      trabadas: { n: ['Sílabas trabadas', 'Consonant blends'], skills: ['lectoescritura'], es: ['Leer y escribir sílabas como tra, pla, bro.', 'Escuchar las dos consonantes juntas.', 'Leer palabras más largas.'], en: ['Reading and writing blends like tra, pla, bro.', 'Hearing two consonants together.', 'Reading longer words.'], tip_es: 'Digan la palabra despacio, estirando los sonidos: t-r-e-n.', tip_en: 'Say the word slowly, stretching the sounds.' },
+      prefijos: { n: ['Prefijos y sufijos', 'Prefixes and suffixes'], skills: ['lectoescritura', 'logica'], es: ['Formar palabras nuevas.', 'Entender qué cambia un prefijo o sufijo.', 'Ampliar vocabulario.'], en: ['Building new words.', 'Understanding what a prefix or suffix changes.', 'Growing vocabulary.'], tip_es: 'Busquen palabras con "des-" o "-ito" en un cuento.', tip_en: 'Look for words with prefixes and suffixes in a story.' },
+      'lectura-1': { n: ['Comprensión 1.er grado', 'Reading comprehension 1st'], skills: ['lectoescritura'], es: ['Leer textos cortos con fluidez.', 'Responder quién, qué, dónde y por qué.', 'Recordar detalles de lo que leyó.'], en: ['Reading short texts fluently.', 'Answering who, what, where and why.', 'Remembering details.'], tip_es: 'Que lea en voz alta y luego te cuente la historia con sus palabras.', tip_en: 'Have them read aloud and retell the story in their own words.' },
+      'lectura-2': { n: ['Comprensión 2.º grado', 'Reading comprehension 2nd'], skills: ['lectoescritura', 'logica'], es: ['Encontrar la idea principal.', 'Distinguir detalles importantes.', 'Deducir el significado de palabras nuevas.'], en: ['Finding the main idea.', 'Spotting important details.', 'Working out new words from context.'], tip_es: 'Pregúntale: "Si tuvieras que contarlo en una frase, ¿qué dirías?".', tip_en: 'Ask: "If you had to say it in one sentence, what would it be?"' },
+      'lectura-3': { n: ['Comprensión 3.er grado', 'Reading comprehension 3rd'], skills: ['lectoescritura', 'logica'], es: ['Idea principal y detalles de apoyo.', 'Secuencia y causa-efecto.', 'Leer textos informativos y capítulos.'], en: ['Main idea and supporting details.', 'Sequence and cause-effect.', 'Reading informational texts and chapters.'], tip_es: 'Subrayen juntos la oración más importante de cada párrafo.', tip_en: 'Underline the key sentence of each paragraph together.' },
+      'lectura-4': { n: ['Comprensión 4.º grado', 'Reading comprehension 4th'], skills: ['lectoescritura', 'logica'], es: ['Hacer inferencias: leer entre líneas.', 'Resumir un texto en pocas oraciones.', 'Entender causas y consecuencias.'], en: ['Making inferences: reading between the lines.', 'Summarizing in a few sentences.', 'Understanding causes and effects.'], tip_es: 'Pregunta "¿cómo lo sabes?" para que justifique cada inferencia.', tip_en: 'Ask "how do you know?" so they justify each inference.' },
+      comparar: { n: ['Comparar textos', 'Comparing texts'], skills: ['lectoescritura', 'logica'], es: ['Comparar dos textos sobre un tema.', 'Distinguir textos informativos y narrativos.', 'Identificar el propósito del autor.'], en: ['Comparing two texts on one topic.', 'Telling informational and narrative texts apart.', 'Identifying the author’s purpose.'], tip_es: 'Usen dos colores: uno para lo que se parece y otro para lo diferente.', tip_en: 'Use two colors: one for alike, one for different.' },
+      'lectura-5': { n: ['Comprensión 5.º grado', 'Reading comprehension 5th'], skills: ['lectoescritura', 'logica'], es: ['Identificar el tema y el punto de vista.', 'Citar el texto como evidencia.', 'Analizar el lenguaje figurado.'], en: ['Identifying theme and point of view.', 'Quoting the text as evidence.', 'Analyzing figurative language.'], tip_es: 'Pídele que copie la frase exacta que demuestra su respuesta.', tip_en: 'Ask them to copy the exact sentence that proves their answer.' },
+      org: { n: ['Organizadores de escritura', 'Writing organizers'], skills: ['lectoescritura', 'logica'], es: ['Planear antes de escribir.', 'Organizar ideas en párrafos.', 'Escribir opinión, cuentos, ensayos e investigaciones.'], en: ['Planning before writing.', 'Organizing ideas into paragraphs.', 'Writing opinions, stories, essays and research.'], tip_es: 'Primero hablen la idea en voz alta, luego llenen el organizador y al final escriban en limpio.', tip_en: 'Talk it through, fill the organizer, then write the final copy.' },
+    } },
+  ciencias: { skills: ['ciencia', 'atencion'],
+    es: ['Observar, clasificar y comparar.', 'Entender cómo funciona el mundo natural.', 'Usar vocabulario científico.'],
+    en: ['Observing, sorting and comparing.', 'Understanding how the natural world works.', 'Using science vocabulary.'],
+    tip_es: 'Conviertan cada ficha en una pequeña investigación: salgan a observar lo que aprendieron.', tip_en: 'Turn each sheet into a mini investigation: go outside and observe it.',
+    groups: {
+      sentidos: { n: ['Los cinco sentidos', 'The five senses'] }, clima: { n: ['El clima', 'Weather'] }, estaciones: { n: ['Las estaciones', 'Seasons'] },
+      'seres-vivos': { n: ['Seres vivos', 'Living things'] }, 'luz-y-sonido': { n: ['Luz y sonido', 'Light and sound'] }, 'dia-y-noche': { n: ['El cielo', 'The sky'] },
+      'partes-planta': { n: ['Partes de la planta', 'Plant parts'] }, habitats: { n: ['Hábitats', 'Habitats'] }, 'estados-materia': { n: ['Estados de la materia', 'States of matter'] },
+      imanes: { n: ['Imanes', 'Magnets'] }, 'ciclos-de-vida': { n: ['Ciclos de vida', 'Life cycles'] }, estructuras: { n: ['Estructuras y funciones', 'Structures and functions'] },
+      'cadenas-alimenticias': { n: ['Cadenas alimenticias', 'Food chains'] }, 'sistema-solar': { n: ['Sistema solar', 'Solar system'] }, 'lectura-ciencia': { n: ['Lecturas científicas', 'Science readings'], skills: ['ciencia', 'lectoescritura'] },
+    } },
+  emociones: { skills: ['habitos'],
+    es: ['Reconocer y nombrar emociones.', 'Resolver problemas con otras personas.', 'Desarrollar empatía y autocontrol.'],
+    en: ['Recognizing and naming feelings.', 'Solving problems with other people.', 'Building empathy and self-control.'],
+    tip_es: 'Hablen de las situaciones con calma y sin juzgar; no hay emociones "malas".', tip_en: 'Talk about the situations calmly and without judging; there are no "bad" feelings.',
+    groups: {
+      'caras-emociones': { n: ['Caras y emociones', 'Feelings faces'] }, 'emociones-situaciones': { n: ['¿Cómo me sentiría?', 'How would I feel?'] }, 'compartir-turnos': { n: ['Compartir y turnos', 'Sharing and turns'] },
+      'trabajo-en-equipo': { n: ['Trabajo en equipo', 'Teamwork'] }, 'resolver-conflictos': { n: ['Resolver conflictos', 'Solving conflicts'] }, 'mentalidad-crecimiento': { n: ['Mentalidad de crecimiento', 'Growth mindset'] },
+      'intentar-de-nuevo': { n: ['Intentar de nuevo', 'Trying again'] }, empatia: { n: ['Empatía', 'Empathy'] }, 'diario-emociones': { n: ['Diario de emociones', 'Feelings journal'] },
+      'plan-para-calmarme': { n: ['Plan para calmarme', 'Calm-down plan'] }, 'termometro-frustracion': { n: ['Manejar la frustración', 'Handling frustration'] },
+      pantallas: { n: ['Pantallas saludables', 'Healthy screens'] }, 'acuerdo-pantallas': { n: ['Acuerdo de pantallas', 'Screen agreement'] },
+    } },
+};
+for (const [cat, def] of Object.entries(NEW_CATS)) {
+  GROUPS[cat] = {};
+  const groups = {};
+  for (const [k, g] of Object.entries(def.groups)) {
+    GROUPS[cat][k] = g.n;
+    if (g.es) groups[k] = { skills: g.skills || def.skills, es: g.es, en: g.en, tip_es: g.tip_es, tip_en: g.tip_en };
+    else if (g.skills) groups[k] = { skills: g.skills };
+  }
+  LEARN[cat] = { skills: def.skills, es: def.es, en: def.en, tip_es: def.tip_es, tip_en: def.tip_en, groups };
+}
+
 module.exports = { SKILLS, BANDS, LEARN, GROUPS, groupOf, bandsOf, learnFor, learnBox, injectBox, esc };
