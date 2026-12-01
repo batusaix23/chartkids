@@ -61,3 +61,16 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .pi-dmsg:empty{display:none}
 @media(max-width:600px){.pi-draw-bar{top:56px;gap:5px;padding:8px}.pi-dc{width:26px;height:26px}.pi-dt{padding:6px 9px;font-size:.74rem}}
 @media print{.pi-draw-bar{display:none!important}}
+
+/* "¿Qué aprende?" block (printables/aprende.js) */
+.ckl{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--cat);border-radius:16px;padding:20px 22px;margin:28px 0 10px;text-align:left}
+.ckl-title{font-family:"Fredoka One",cursive;font-size:1.25rem;font-weight:400;color:var(--text);margin-bottom:12px}
+.ckl-skills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ckl-skill{padding:6px 14px;border-radius:50px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:.84rem;text-decoration:none;transition:border-color .2s}
+.ckl-skill:hover{border-color:var(--cat)}
+.ckl-list{margin:0 0 14px 20px;color:var(--text);line-height:1.6}
+.ckl-list li{margin-bottom:4px}
+.ckl-tip{background:rgba(255,255,255,.04);border-left:3px solid var(--cat);border-radius:8px;padding:10px 14px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.ckl-more{color:var(--cat);font-weight:800;text-decoration:none}
+.ckl-more:hover{text-decoration:underline}
+@media print{.ckl{display:none!important}}

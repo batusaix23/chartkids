@@ -23,12 +23,46 @@
     return b ? b.dataset.val : '';
   }
 
+  // Links from /aprender.html: ?edad=<band 3-5|6-8|9-12>, ?tema=<slug prefix>, ?n= / ?ne=<topic name ES / EN>.
+  var params = new URLSearchParams(location.search);
+  var BAND_NAMES = { '3-5': ['3 a 5 años', 'Ages 3–5'], '6-8': ['6 a 8 años', 'Ages 6–8'], '9-12': ['9 a 12 años', 'Ages 9–12'] };
+  var band = BAND_NAMES[params.get('edad')] ? params.get('edad') : '';
+  var tema = (params.get('tema') || '').replace(/[^a-z-]/g, '');
+  function temaName() { return t(params.get('n') || tema, params.get('ne') || params.get('n') || tema); }
+  // Same mapping as bandsOf() in printables/aprende.js.
+  function inBand(age) {
+    var p = String(age).split('-').map(Number), a = p[0], b = p[1];
+    if (!a || !b || (a <= 3 && b >= 12)) return true;
+    return band === (a <= 5 ? '3-5' : a <= 7 ? '6-8' : '9-12');
+  }
+  function showExtraFilter() {
+    var box = document.getElementById('extraFilter');
+    if (!band && !tema) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('p');
+      box.id = 'extraFilter';
+      box.className = 'result-count';
+      grid.parentNode.insertBefore(box, document.getElementById('resultCount') || grid);
+    }
+    var parts = [];
+    if (tema) parts.push(temaName());
+    if (band) parts.push(t(BAND_NAMES[band][0], BAND_NAMES[band][1]));
+    box.innerHTML = '🎯 ' + esc(parts.join(' · ')) + ' — <a href="#" id="extraFilterOff" style="color:var(--cat);font-weight:800">' + t('ver todas', 'show all') + '</a>';
+    document.getElementById('extraFilterOff').onclick = function (e) {
+      e.preventDefault(); band = ''; tema = '';
+      history.replaceState(null, '', location.pathname);
+      render();
+    };
+  }
+
   function render() {
     if (!manifest) return;
     var diff = activeVal('diffChips'), age = activeVal('ageChips');
     var list = manifest.items.filter(function (i) {
-      return (!diff || i.diff === diff) && (!age || i.age === age);
+      return (!diff || i.diff === diff) && (!age || i.age === age) &&
+        (!band || inBand(i.age)) && (!tema || i.slug.indexOf(tema) === 0);
     });
+    showExtraFilter();
     var count = document.getElementById('resultCount');
     if (count) count.textContent = t(list.length + ' de ' + manifest.total + ' fichas', list.length + ' of ' + manifest.total + ' worksheets');
     grid.innerHTML = list.map(function (i) {

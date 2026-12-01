@@ -129,6 +129,7 @@ ${filters.length ? `<div class="filter-bar">${filters.join('\n  <div class="fdiv
 </div>` : ''}
 <p class="result-count" id="resultCount"></p>
 <div class="items-grid" id="itemsGrid"><p class="no-results" data-es="Cargando fichas…" data-en="Loading worksheets…">Cargando fichas…</p></div>
+${require('./aprende').learnBox(cat)}
 <a href="/imprime-y-juega.html" class="back-link" data-es="← Todas las categorías" data-en="← All categories">← Todas las categorías</a>
 </div>
 <footer>

@@ -1,13 +1,14 @@
 // ck-nav.js — ChartKids shared navigation bar
 (function () {
   const PAGES = [
-    { href: '/index.html',        emoji: '🏠', label: 'Charts' },
-    { href: '/actividades.html',  emoji: '🎨', label: 'Actividades' },
-    { href: '/recompensas.html',  emoji: '⭐', label: 'Recompensas' },
-    { href: '/imprime-y-juega.html', emoji: '🖨️', label: 'Imprime y Juega' },
-    { href: '/juegos.html',       emoji: '🧠', label: 'Juegos' },
-    { href: '/blog.html',         emoji: '📝', label: 'Blog' },
-    { href: '/premium.html',      emoji: '👑', label: 'Premium', gold: true },
+    { href: '/index.html',        emoji: '🏠', label: 'Charts', en: 'Charts' },
+    { href: '/aprender.html',     emoji: '🎓', label: 'Aprender', en: 'Learn' },
+    { href: '/actividades.html',  emoji: '🎨', label: 'Actividades', en: 'Activities' },
+    { href: '/recompensas.html',  emoji: '⭐', label: 'Recompensas', en: 'Rewards' },
+    { href: '/imprime-y-juega.html', emoji: '🖨️', label: 'Imprime y Juega', en: 'Print & Play' },
+    { href: '/juegos.html',       emoji: '🧠', label: 'Juegos', en: 'Games' },
+    { href: '/blog.html',         emoji: '📝', label: 'Blog', en: 'Blog' },
+    { href: '/premium.html',      emoji: '👑', label: 'Premium', en: 'Premium', gold: true },
   ];
 
   const CSS = `
@@ -63,7 +64,7 @@
     const links = PAGES.map(p => {
       const active = '/' + cur === p.href ? ' ckn-active' : '';
       const gold   = p.gold ? ' ckn-gold' : '';
-      return `<a href="${p.href}" class="ckn-link${gold}${active}">${p.emoji} <span class="ckn-label">${p.label}</span></a>`;
+      return `<a href="${p.href}" class="ckn-link${gold}${active}">${p.emoji} <span class="ckn-label" data-ckn-es="${p.label}" data-ckn-en="${p.en || p.label}">${lang === 'en' ? (p.en || p.label) : p.label}</span></a>`;
     }).join('');
 
     return `
@@ -103,6 +104,7 @@
     document.querySelectorAll('.ckn-lang-btn').forEach(b =>
       b.classList.toggle('active', b.textContent === lang.toUpperCase())
     );
+    document.querySelectorAll('.ckn-label').forEach(el => { el.textContent = lang === 'en' ? el.dataset.cknEn : el.dataset.cknEs; });
     if (typeof setLang === 'function') setLang(lang);
     if (typeof ckeRefreshLang === 'function') ckeRefreshLang(lang);
   };
