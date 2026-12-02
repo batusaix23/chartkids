@@ -201,7 +201,8 @@ function legacyItems(cat) {
       const diff = src.diff ? src.diff(slug) : LEVEL_OF(slug);
       const unq = s => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
       out.push({ slug, title_es: unq(h1[1]), title_en: unq(h1[2]), diff, age: AGE_OF[diff],
-        href: `/${src.dir}/${slug}/`, group_es: src.group_es, group_en: src.group_en, answer: false });
+        href: `/${src.dir}/${slug}/`, group_es: src.group_es, group_en: src.group_en, answer: false,
+        ...(fs.existsSync(path.join(base, slug, 'sheet-en.svg')) ? { en: true } : {}) });
     }
   }
   return out;

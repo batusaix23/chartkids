@@ -489,6 +489,8 @@ async function build() {
       tip_en: 'Start at the green dot (1) and join the numbers in order. When you finish, color the picture!',
       sheet: L.sheet({ ...common, instruction: `Une los puntos del 1 al ${lv.dots} y descubre el dibujo`, body: dotsBody(placed, lv, false) }),
       answer: L.sheet({ ...common, instruction: `¡Es ${es.replace(/^(El|La|Los|Las) /, m => m.toLowerCase())}!`, body: dotsBody(placed, lv, true), answer: true }),
+      sheet_en: L.sheet({ ...common, title: en, lang: 'en', instruction: `Connect the dots from 1 to ${lv.dots} and discover the picture`, body: dotsBody(placed, lv, false) }),
+      answer_en: L.sheet({ ...common, title: en, lang: 'en', instruction: /^The /.test(en) ? `It's ${en.replace(/^The /, 'the ')}!` : `It's ${/^[AEIOU]/.test(en) ? 'an' : 'a'} ${en}!`, body: dotsBody(placed, lv, true), answer: true }),
     });
   }
   if (problems.length) console.log('Revisar:\n  ' + problems.join('\n  '));

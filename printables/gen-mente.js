@@ -97,6 +97,8 @@ function sudokus() {
       tip_en: 'Start with the row or column that has the most numbers. Ask yourself which number is missing!',
       sheet: L.sheet({ cat: 'sudoku', title, diff: lv, instruction: `Escribe los números del 1 al ${cfg.n}: sin repetir en fila, columna ni cuadro`, body: draw(false) }),
       answer: L.sheet({ cat: 'sudoku', title, diff: lv, instruction: 'Solución', body: draw(true), answer: true }),
+      sheet_en: L.sheet({ cat: 'sudoku', title, diff: lv, lang: 'en', instruction: `Write the numbers 1 to ${cfg.n}: no repeats in any row, column or box`, body: draw(false) }),
+      answer_en: L.sheet({ cat: 'sudoku', title, diff: lv, lang: 'en', instruction: 'Answer key', body: draw(true), answer: true }),
     });
   }
   return items;
@@ -154,6 +156,8 @@ function secuencias() {
       tip_en: 'Say the sequence out loud: "red, blue, red, blue…". You can hear the pattern!',
       sheet: L.sheet({ cat: 'secuencias', title: title_es, diff: lv, instruction: lv === 'facil' ? 'Descubre el patrón y dibuja lo que sigue' : 'Descubre el patrón y escribe o dibuja lo que sigue', body: seqSvg(qs, false) }),
       answer: L.sheet({ cat: 'secuencias', title: title_es, diff: lv, instruction: 'Solución', body: seqSvg(qs, true), answer: true }),
+      sheet_en: L.sheet({ cat: 'secuencias', title: title_en, diff: lv, lang: 'en', instruction: lv === 'facil' ? 'Find the pattern and draw what comes next' : 'Find the pattern and write or draw what comes next', body: seqSvg(qs, false) }),
+      answer_en: L.sheet({ cat: 'secuencias', title: title_en, diff: lv, lang: 'en', instruction: 'Answer key', body: seqSvg(qs, true), answer: true }),
     });
   }
   return items;
@@ -161,16 +165,16 @@ function secuencias() {
 
 // ═══ ENCUENTRA EL INTRUSO ═══
 const GROUPS = {
-  frutas: ['una fruta', ['🍎', '🍌', '🍇', '🍓', '🍉', '🍍', '🍒', '🍑', '🍋']],
-  verduras: ['una verdura', ['🥕', '🥦', '🌽', '🥒', '🍆', '🥔', '🧅']],
-  animales: ['un animal', ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁']],
-  vehiculos: ['un vehículo', ['🚗', '🚌', '🚒', '🚀', '✈️', '🚲', '🚂', '🚁', '⛵']],
-  ropa: ['ropa', ['👕', '👖', '👗', '🧦', '🧢', '👟', '🧤', '🧣']],
-  pelotas: ['una pelota', ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐']],
-  musica: ['un instrumento', ['🎸', '🎹', '🥁', '🎺', '🎻', '🎷']],
-  vuelan: ['un animal que vuela', ['🦅', '🐦', '🦋', '🐝', '🦉', '🦆']],
-  mar: ['un animal del mar', ['🐟', '🐬', '🐳', '🐙', '🦀', '🦈']],
-  granja: ['un animal de granja', ['🐮', '🐷', '🐔', '🐑', '🐴', '🐐']],
+  frutas: ['una fruta', 'a fruit', ['🍎', '🍌', '🍇', '🍓', '🍉', '🍍', '🍒', '🍑', '🍋']],
+  verduras: ['una verdura', 'a vegetable', ['🥕', '🥦', '🌽', '🥒', '🍆', '🥔', '🧅']],
+  animales: ['un animal', 'an animal', ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁']],
+  vehiculos: ['un vehículo', 'a vehicle', ['🚗', '🚌', '🚒', '🚀', '✈️', '🚲', '🚂', '🚁', '⛵']],
+  ropa: ['ropa', 'clothing', ['👕', '👖', '👗', '🧦', '🧢', '👟', '🧤', '🧣']],
+  pelotas: ['una pelota', 'a ball', ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐']],
+  musica: ['un instrumento', 'an instrument', ['🎸', '🎹', '🥁', '🎺', '🎻', '🎷']],
+  vuelan: ['un animal que vuela', 'an animal that flies', ['🦅', '🐦', '🦋', '🐝', '🦉', '🦆']],
+  mar: ['un animal del mar', 'a sea animal', ['🐟', '🐬', '🐳', '🐙', '🦀', '🦈']],
+  granja: ['un animal de granja', 'a farm animal', ['🐮', '🐷', '🐔', '🐑', '🐴', '🐐']],
 };
 const EASY = ['frutas', 'animales', 'vehiculos', 'ropa', 'musica', 'pelotas'];
 const HARD = [['frutas', 'verduras'], ['verduras', 'frutas'], ['mar', 'granja'], ['granja', 'mar'], ['vuelan', 'mar'], ['vuelan', 'granja']];
@@ -179,14 +183,14 @@ function intrusoRow(lv, T) {
     const even = T.rnd(2) === 0, all = [...Array(30).keys()].map(x => x + 1);
     const base = T.pickN(all.filter(x => (x % 2 === 0) === even), 4), out = T.pickN(all.filter(x => (x % 2 === 0) !== even), 1)[0];
     const items = T.shuffle([...base, out].map(String));
-    return { items, odd: items.indexOf(String(out)), why: `${out} no es ${even ? 'par' : 'impar'}`, emoji: false };
+    return { items, odd: items.indexOf(String(out)), why: `${out} no es ${even ? 'par' : 'impar'}`, why_en: `${out} is not ${even ? 'even' : 'odd'}`, emoji: false };
   }
   const [g, o] = lv === 'dificil' ? HARD[T.rnd(HARD.length)] : (() => { const g = EASY[T.rnd(EASY.length)]; return [g, T.pickN(EASY.filter(x => x !== g), 1)[0]]; })();
-  const cand = GROUPS[o][1].filter(x => !GROUPS[g][1].includes(x)), odd = cand[T.rnd(cand.length)];
-  const items = T.shuffle([...T.pickN(GROUPS[g][1], lv === 'facil' ? 3 : 4), odd]);
-  return { items, odd: items.indexOf(odd), why: `${odd} no es ${GROUPS[g][0]}`, emoji: true };
+  const cand = GROUPS[o][2].filter(x => !GROUPS[g][2].includes(x)), odd = cand[T.rnd(cand.length)];
+  const items = T.shuffle([...T.pickN(GROUPS[g][2], lv === 'facil' ? 3 : 4), odd]);
+  return { items, odd: items.indexOf(odd), why: `${odd} no es ${GROUPS[g][0]}`, why_en: `${odd} is not ${GROUPS[g][1]}`, emoji: true };
 }
-function intrusoSvg(rows, answer) {
+function intrusoSvg(rows, answer, lang = 'es') {
   const rowH = 122, top = BODY_TOP + 26;
   return rows.map((q, r) => {
     const y = top + r * rowH, n = q.items.length, box = 96, gap = 22, x0 = (W - n * box - (n - 1) * gap) / 2;
@@ -197,7 +201,7 @@ function intrusoSvg(rows, answer) {
       out += `<text x="${x + box / 2}" y="${y + box / 2 + (q.emoji ? 19 : 14)}" text-anchor="middle" font-family="${q.emoji ? EMOJI_FONT : FONT}" font-size="${q.emoji ? 54 : 40}" fill="#1e1b4b">${esc(v)}</text>`;
       if (hit) out += `<line x1="${x + 10}" y1="${y + 10}" x2="${x + box - 10}" y2="${y + box - 10}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/><line x1="${x + box - 10}" y1="${y + 10}" x2="${x + 10}" y2="${y + box - 10}" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>`;
     });
-    if (answer) out += `<text x="${W / 2}" y="${y + box + 18}" text-anchor="middle" font-family="${BODY_FONT}" font-size="15" font-weight="800" fill="#b91c1c">${esc(q.why)}</text>`;
+    if (answer) out += `<text x="${W / 2}" y="${y + box + 18}" text-anchor="middle" font-family="${BODY_FONT}" font-size="15" font-weight="800" fill="#b91c1c">${esc(lang === 'en' ? q.why_en : q.why)}</text>`;
     return out;
   }).join('');
 }
@@ -215,6 +219,8 @@ function intrusos() {
       tip_en: 'Ask your kid why they picked that one: explaining it helps them think.',
       sheet: L.sheet({ cat: 'intruso', title: title_es, diff: lv, instruction: 'En cada fila, tacha el que no pertenece al grupo', body: intrusoSvg(rows, false) }),
       answer: L.sheet({ cat: 'intruso', title: title_es, diff: lv, instruction: 'Solución', body: intrusoSvg(rows, true), answer: true }),
+      sheet_en: L.sheet({ cat: 'intruso', title: title_en, diff: lv, lang: 'en', instruction: 'In each row, cross out the one that does not belong', body: intrusoSvg(rows, false) }),
+      answer_en: L.sheet({ cat: 'intruso', title: title_en, diff: lv, lang: 'en', instruction: 'Answer key', body: intrusoSvg(rows, true, 'en'), answer: true }),
     });
   }
   return items;

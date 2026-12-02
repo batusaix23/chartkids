@@ -50,7 +50,7 @@ function shapePuzzle({ size, cells, pieces }, r) {
 const norm = cs => { const mx = Math.min(...cs.map(c => c[0])), my = Math.min(...cs.map(c => c[1])); return cs.map(([x, y]) => [x - mx, y - my]); };
 const rot = cs => norm(cs.map(([x, y]) => [-y, x]));
 
-function sheetBody(cfg, pz, answer) {
+function sheetBody(cfg, pz, answer, lang = 'es') {
   const { size, cell } = cfg;
   const xs = [...pz.region].map(i => i % size), ys = [...pz.region].map(i => Math.floor(i / size));
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -67,7 +67,7 @@ function sheetBody(cfg, pz, answer) {
   if (answer) return out;
   // Pieces to cut out, same scale, randomly turned; simple shelf packing below the shape.
   const top = oy + bh + 46, gap = 26;
-  out += `<text x="${W / 2}" y="${top - 14}" text-anchor="middle" font-family="${BODY_FONT}" font-size="16" font-weight="800" fill="#6b7280">✂️ Recorta las piezas por la orilla</text>`;
+  out += `<text x="${W / 2}" y="${top - 14}" text-anchor="middle" font-family="${BODY_FONT}" font-size="16" font-weight="800" fill="#6b7280">✂️ ${lang === 'en' ? 'Cut out the pieces along the edge' : 'Recorta las piezas por la orilla'}</text>`;
   // Rows of pieces, each row centered on the page.
   const rows = [[]]; let rowW = 0;
   pz.groups.forEach((g, p) => {
@@ -107,6 +107,8 @@ function figuras() {
       tip_en: 'Start with the biggest piece and the corners of the shape. You can turn the pieces!',
       sheet: L.sheet({ cat: 'figuras', title: title_es, diff: lv, instruction: 'Recorta las piezas y acomódalas para llenar la figura (puedes girarlas)', body: sheetBody(cfg, pz, false) }),
       answer: L.sheet({ cat: 'figuras', title: title_es, diff: lv, instruction: 'Solución', body: sheetBody(cfg, pz, true), answer: true }),
+      sheet_en: L.sheet({ cat: 'figuras', title: title_en, diff: lv, lang: 'en', instruction: 'Cut out the pieces and fit them to fill the shape (you can turn them)', body: sheetBody(cfg, pz, false, 'en') }),
+      answer_en: L.sheet({ cat: 'figuras', title: title_en, diff: lv, lang: 'en', instruction: 'Answer key', body: sheetBody(cfg, pz, true, 'en'), answer: true }),
     });
   }
   return items;

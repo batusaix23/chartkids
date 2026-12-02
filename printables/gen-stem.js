@@ -63,6 +63,12 @@ const EXP = [
 const AREA = { C: ['Ciencia', '#10b981'], T: ['Tecnología', '#0ea5e9'], I: ['Ingeniería', '#f59e0b'], M: ['Matemáticas', '#a855f7'] };
 const AGE = { facil: '3-5', medio: '6-8', dificil: '9-12' };
 const ink = '#1e293b';
+const EN = require('./textos/stem-en');
+const AREA_EN = { C: 'Science', T: 'Technology', I: 'Engineering', M: 'Math' };
+const LBL = {
+  es: { adult: ' · CON UN ADULTO', mat: 'MATERIALES', steps: 'PASOS', why: '¿POR QUÉ PASA?', pred: 'MI PREDICCIÓN: ¿qué crees que va a pasar?', obs: 'LO QUE OBSERVÉ: dibuja o escribe' },
+  en: { adult: ' · WITH AN ADULT', mat: 'MATERIALS', steps: 'STEPS', why: 'WHY DOES IT HAPPEN?', pred: 'MY PREDICTION: what do you think will happen?', obs: 'WHAT I SAW: draw or write' },
+};
 
 function wrap(text, max) {
   const out = []; let line = '';
@@ -76,19 +82,21 @@ function lines(arr, x, y, size, lh, opts = '') {
   return arr.map((l, i) => `<text x="${x}" y="${y + i * lh}" font-family="${BODY_FONT}" font-size="${size}" ${opts} fill="${ink}">${esc(l)}</text>`).join('');
 }
 
-function stemBody(e, answer) {
-  const [, , , area, , emoji, adult, question, materials, steps, why] = e;
-  const [areaName, areaColor] = AREA[area];
+function stemBody(e, answer, lang = 'es') {
+  let [slug, , , area, , emoji, adult, question, materials, steps, why] = e;
+  let [areaName, areaColor] = AREA[area];
+  const T = LBL[lang];
+  if (lang === 'en') { [question, materials, steps, why] = EN[slug]; areaName = AREA_EN[area]; }
   let y = BODY_TOP + 20, s = '';
   s += `<rect x="40" y="${y}" width="${W - 80}" height="70" rx="14" fill="${areaColor}18" stroke="${areaColor}" stroke-width="2"/>`;
   s += `<text x="70" y="${y + 48}" font-family="${EMOJI_FONT}" font-size="38">${emoji}</text>`;
-  s += `<text x="122" y="${y + 28}" font-family="${BODY_FONT}" font-size="14" font-weight="800" fill="${areaColor}" letter-spacing="1">${areaName.toUpperCase()}${adult ? ' · CON UN ADULTO' : ''}</text>`;
+  s += `<text x="122" y="${y + 28}" font-family="${BODY_FONT}" font-size="14" font-weight="800" fill="${areaColor}" letter-spacing="1">${areaName.toUpperCase()}${adult ? T.adult : ''}</text>`;
   s += lines(wrap(question, 52), 122, y + 52, 20, 22, 'font-weight="800"');
   y += 96;
   // Materials (checklist) and steps side by side
   const colW = (W - 100) / 2;
-  s += `<text x="40" y="${y}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">MATERIALES</text>`;
-  s += `<text x="${60 + colW}" y="${y}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">PASOS</text>`;
+  s += `<text x="40" y="${y}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">${T.mat}</text>`;
+  s += `<text x="${60 + colW}" y="${y}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">${T.steps}</text>`;
   let my = y + 28;
   for (const m of materials) {
     const ls = wrap(m, 30);
@@ -106,15 +114,15 @@ function stemBody(e, answer) {
   y = Math.max(my, sy) + 14;
   if (answer) {
     s += `<rect x="40" y="${y}" width="${W - 80}" height="${BODY_BOTTOM - y}" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>`;
-    s += `<text x="64" y="${y + 36}" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="#16a34a">¿POR QUÉ PASA?</text>`;
+    s += `<text x="64" y="${y + 36}" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="#16a34a">${T.why}</text>`;
     s += lines(wrap(why, 62), 64, y + 70, 19, 27);
     return s;
   }
   const boxH = (BODY_BOTTOM - y - 20) / 2;
-  s += `<text x="40" y="${y + 6}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">MI PREDICCIÓN: ¿qué crees que va a pasar?</text>`;
+  s += `<text x="40" y="${y + 6}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">${T.pred}</text>`;
   for (let k = 1; k <= 3; k++) s += `<line x1="40" y1="${y + 6 + k * 30}" x2="${W - 40}" y2="${y + 6 + k * 30}" stroke="#cbd5e1" stroke-width="1.5"/>`;
   const by = y + 6 + 3 * 30 + 26;
-  s += `<text x="40" y="${by}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">LO QUE OBSERVÉ: dibuja o escribe</text>`;
+  s += `<text x="40" y="${by}" font-family="${BODY_FONT}" font-size="18" font-weight="900" fill="${areaColor}">${T.obs}</text>`;
   s += `<rect x="40" y="${by + 12}" width="${W - 80}" height="${Math.max(120, BODY_BOTTOM - by - 20)}" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>`;
   return s;
 }
@@ -126,6 +134,8 @@ function build() {
     if (slugs.has(slug)) throw new Error('dup ' + slug);
     slugs.add(slug);
     if (e[8].length < 2 || e[9].length < 3 || !e[10]) throw new Error(`${slug}: incomplete`);
+    const en_ = EN[slug];
+    if (!en_ || en_[1].length !== e[8].length || en_[2].length !== e[9].length || !en_[3]) throw new Error(`${slug}: English text missing or does not match`);
     const common = { cat: 'stem', title: es, diff };
     return {
       slug, title_es: es, title_en: en, diff, age: AGE[diff],
@@ -135,6 +145,8 @@ function build() {
       tip_en: adult ? 'This experiment needs an adult helper. Read the steps together before you start.' : 'Write your prediction before you start. Then compare: did it happen the way you thought?',
       sheet: L.sheet({ ...common, instruction: 'Haz el experimento y anota lo que descubres', body: stemBody(e, false) }),
       answer: L.sheet({ ...common, instruction: 'La explicación científica', body: stemBody(e, true), answer: '¿POR QUÉ PASA?' }),
+      sheet_en: L.sheet({ ...common, title: en, lang: 'en', instruction: 'Do the experiment and write down what you discover', body: stemBody(e, false, 'en') }),
+      answer_en: L.sheet({ ...common, title: en, lang: 'en', instruction: 'The science explained', body: stemBody(e, true, 'en'), answer: 'WHY DOES IT HAPPEN?' }),
     };
   });
 }

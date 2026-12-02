@@ -67,7 +67,7 @@ function place(r, lv, emojis) {
   return { items, counts };
 }
 
-function body(scene, lv, layout, answer) {
+function body(scene, lv, layout, answer, lang = 'es') {
   const [, , , color] = scene;
   let s = `<rect x="${AREA.x - 6}" y="${AREA.y - 6}" width="${AREA.w + 12}" height="${AREA.h + 12}" rx="18" fill="${color}0f" stroke="${color}" stroke-width="3"/>`;
   for (const o of layout.items) {
@@ -77,7 +77,7 @@ function body(scene, lv, layout, answer) {
   }
   // "Find and count" panel
   const py = AREA.y + AREA.h + 26, n = layout.counts.size, cw = (W - 80) / n;
-  s += `<text x="${W / 2}" y="${py + 10}" text-anchor="middle" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="${color}">ENCUENTRA Y CUENTA</text>`;
+  s += `<text x="${W / 2}" y="${py + 10}" text-anchor="middle" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="${color}">${lang === 'en' ? 'FIND AND COUNT' : 'ENCUENTRA Y CUENTA'}</text>`;
   // emoji + answer box share each slot; both shrink when there are more targets
   const es = Math.min(54, cw * 0.36), bw = Math.min(64, cw * 0.4);
   [...layout.counts].forEach(([e, c], i) => {
@@ -112,6 +112,8 @@ function build() {
         tip_en: 'Cross off each picture with a pencil when you find it, so you never count it twice.',
         sheet: L.sheet({ ...common, instruction: '¿Cuántos hay? Búscalos en el dibujo', body: body(scene, lv, layout, false) }),
         answer: L.sheet({ ...common, instruction: 'Respuestas', body: body(scene, lv, layout, true), answer: true }),
+        sheet_en: L.sheet({ ...common, title: title_en, lang: 'en', instruction: 'How many are there? Find them in the picture', body: body(scene, lv, layout, false, 'en') }),
+        answer_en: L.sheet({ ...common, title: title_en, lang: 'en', instruction: 'Answers', body: body(scene, lv, layout, true, 'en'), answer: true }),
       });
     });
   }

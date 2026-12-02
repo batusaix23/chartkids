@@ -60,7 +60,216 @@ const CERTS = [
   ['numeros', 'Ya Cuento hasta 100', 'I Can Count to 100', '💯', '#dc2626', 'CONTADOR EXPERTO', 'por contar del 1 al 100 sin equivocarse.'],
 ];
 
-function certSheet([, , , emoji, color, award, reason]) {
+const CERTS_EN = {
+  "lector-estrella": [
+   "STAR READER",
+   "for reading with excitement and discovering new stories."
+  ],
+  "genio-matematicas": [
+   "MATH GENIUS",
+   "for solving problems with hard work and great ideas."
+  ],
+  "buen-comportamiento": [
+   "GOOD BEHAVIOR",
+   "for being kind, respectful and following the rules."
+  ],
+  "super-ayudante": [
+   "SUPER HELPER",
+   "for always helping others with a smile."
+  ],
+  "mejor-amigo": [
+   "GOLDEN FRIEND",
+   "for sharing, listening and caring for friends."
+  ],
+  "valentia": [
+   "BRAVERY",
+   "for facing fears with lots of courage."
+  ],
+  "creatividad": [
+   "CREATIVE MIND",
+   "for imagining, creating and filling the world with color."
+  ],
+  "deportista": [
+   "GREAT ATHLETE",
+   "for playing fair, trying hard and being a team player."
+  ],
+  "mejor-esfuerzo": [
+   "BEST EFFORT",
+   "for never giving up and always doing their best."
+  ],
+  "puntualidad": [
+   "ALWAYS ON TIME",
+   "for arriving on time every day."
+  ],
+  "orden": [
+   "NEAT AND TIDY",
+   "for keeping their things neat and clean."
+  ],
+  "respeto": [
+   "RESPECT",
+   "for treating everyone with kindness and respect."
+  ],
+  "compartir": [
+   "GENEROUS HEART",
+   "for sharing with others without being asked."
+  ],
+  "escritor": [
+   "GREAT WRITER",
+   "for writing neatly and with lots of imagination."
+  ],
+  "cientifico": [
+   "LITTLE SCIENTIST",
+   "for asking questions, experimenting and discovering."
+  ],
+  "artista": [
+   "ARTIST OF THE MONTH",
+   "for drawings full of color and joy."
+  ],
+  "musico": [
+   "MUSIC STAR",
+   "for singing, playing and sharing their music."
+  ],
+  "graduacion-preescolar": [
+   "PRESCHOOL GRADUATE",
+   "for successfully finishing preschool."
+  ],
+  "graduacion-kinder": [
+   "KINDERGARTEN GRADUATE",
+   "for successfully finishing kindergarten. On to first grade!"
+  ],
+  "graduacion-primaria": [
+   "ELEMENTARY GRADUATE",
+   "for finishing elementary school with effort and dedication."
+  ],
+  "cumpleanos": [
+   "HAPPY BIRTHDAY!",
+   "for turning one year older, full of adventures."
+  ],
+  "primer-diente": [
+   "FIRST LOST TOOTH",
+   "for being brave when losing their first tooth."
+  ],
+  "ir-al-bano": [
+   "POTTY CHAMPION",
+   "for learning to use the potty all by themselves. You did it!"
+  ],
+  "dormir-solo": [
+   "BRAVE SLEEPER",
+   "for sleeping all night in their own bed."
+  ],
+  "come-verduras": [
+   "VEGGIE EATER",
+   "for trying and eating their vegetables."
+  ],
+  "primer-dia-escuela": [
+   "FIRST DAY OF SCHOOL",
+   "for starting school with courage and joy."
+  ],
+  "nadador": [
+   "SWIMMING STAR",
+   "for learning to swim and not being afraid of the water."
+  ],
+  "bicicleta": [
+   "NO TRAINING WHEELS",
+   "for learning to ride a bike all by themselves."
+  ],
+  "dientes-limpios": [
+   "SPARKLING TEETH",
+   "for brushing their teeth every day."
+  ],
+  "tareas": [
+   "HOMEWORK HERO",
+   "for doing their homework on time and with care."
+  ],
+  "lector-del-mes": [
+   "READER OF THE MONTH",
+   "for all the books they read this month."
+  ],
+  "estrella-semana": [
+   "STAR OF THE WEEK",
+   "for shining this week with a great attitude."
+  ],
+  "super-hermano": [
+   "SUPER BROTHER",
+   "for caring for, playing with and helping his siblings."
+  ],
+  "super-hermana": [
+   "SUPER SISTER",
+   "for caring for, playing with and helping her siblings."
+  ],
+  "ajedrez": [
+   "CHESS CHAMPION",
+   "for thinking through every move with patience."
+  ],
+  "ayudante-casa": [
+   "HOME HELPER",
+   "for helping with chores around the house."
+  ],
+  "cuida-planeta": [
+   "PLANET PROTECTOR",
+   "for recycling, saving water and caring for nature."
+  ],
+  "amigo-animales": [
+   "ANIMAL FRIEND",
+   "for caring for and respecting animals."
+  ],
+  "paciencia": [
+   "GREAT PATIENCE",
+   "for calmly waiting their turn."
+  ],
+  "honestidad": [
+   "HONESTY",
+   "for always telling the truth."
+  ],
+  "gratitud": [
+   "GRATEFUL HEART",
+   "for saying thank you and valuing what they have."
+  ],
+  "trabajo-equipo": [
+   "TEAMWORK",
+   "for working together and listening to everyone's ideas."
+  ],
+  "explorador": [
+   "GREAT EXPLORER",
+   "for their curiosity and love of discovering the world."
+  ],
+  "chef": [
+   "LITTLE CHEF",
+   "for helping to cook with care and joy."
+  ],
+  "bailarin": [
+   "DANCE STAR",
+   "for dancing with rhythm and lots of energy."
+  ],
+  "mejora": [
+   "MOST IMPROVED",
+   "for how much they have improved with practice and effort."
+  ],
+  "asistencia": [
+   "PERFECT ATTENDANCE",
+   "for not missing a single day."
+  ],
+  "sonrisa": [
+   "BEST SMILE",
+   "for brightening everyone's day with their smile."
+  ],
+  "abecedario": [
+   "ABC EXPERT",
+   "for learning every letter of the alphabet."
+  ],
+  "numeros": [
+   "COUNTING EXPERT",
+   "for counting from 1 to 100 without a mistake."
+  ]
+};
+const CT = {
+  es: { cert: 'CERTIFICADO', given: 'Se otorga con mucho orgullo a', date: 'Fecha', sign: 'Firma', foot: 'Imprimible gratis · chartkids.com' },
+  en: { cert: 'CERTIFICATE', given: 'Proudly presented to', date: 'Date', sign: 'Signature', foot: 'Free printable · chartkids.com' },
+};
+
+function certSheet([slug, , , emoji, color, award, reason], lang = 'es') {
+  const T = CT[lang];
+  if (lang === 'en') [award, reason] = CERTS_EN[slug];
   const cx = W / 2;
   const corners = [[96, 120, '⭐'], [W - 96, 120, '✨'], [96, H - 82, '✨'], [W - 96, H - 82, '⭐']];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
@@ -69,19 +278,19 @@ function certSheet([, , , emoji, color, award, reason]) {
 <rect x="50" y="50" width="${W - 100}" height="${H - 100}" rx="16" fill="${color}08" stroke="${color}" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
 ${corners.map(([x, y, s]) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${EMOJI_FONT}" font-size="34">${s}</text>`).join('')}
 <text x="${cx}" y="208" text-anchor="middle" font-family="${EMOJI_FONT}" font-size="120">${emoji}</text>
-<text x="${cx}" y="300" text-anchor="middle" font-family="${FONT}" font-size="56" fill="${color}" letter-spacing="4">CERTIFICADO</text>
+<text x="${cx}" y="300" text-anchor="middle" font-family="${FONT}" font-size="56" fill="${color}" letter-spacing="4">${T.cert}</text>
 <rect x="${cx - 300}" y="326" width="600" height="64" rx="32" fill="${color}"/>
 <text x="${cx}" y="369" text-anchor="middle" font-family="${FONT}" font-size="${award.length > 22 ? 26 : 32}" fill="#fff">${esc(award)}</text>
-<text x="${cx}" y="468" text-anchor="middle" font-family="${BODY_FONT}" font-size="24" font-weight="700" fill="#475569">Se otorga con mucho orgullo a</text>
+<text x="${cx}" y="468" text-anchor="middle" font-family="${BODY_FONT}" font-size="24" font-weight="700" fill="#475569">${T.given}</text>
 <text x="${cx}" y="570" text-anchor="middle" font-family="${FONT}" font-size="54" fill="#1e293b" data-name=""></text>
 <line x1="${cx - 280}" y1="590" x2="${cx + 280}" y2="590" stroke="#1e293b" stroke-width="3"/>
 <text x="${cx}" y="660" text-anchor="middle" font-family="${BODY_FONT}" font-size="24" font-weight="700" fill="#334155">${esc(reason)}</text>
 <text x="${cx}" y="740" text-anchor="middle" font-family="${EMOJI_FONT}" font-size="40">🏅</text>
 <line x1="110" y1="880" x2="350" y2="880" stroke="#1e293b" stroke-width="2"/>
-<text x="230" y="910" text-anchor="middle" font-family="${BODY_FONT}" font-size="18" font-weight="800" fill="#64748b">Fecha</text>
+<text x="230" y="910" text-anchor="middle" font-family="${BODY_FONT}" font-size="18" font-weight="800" fill="#64748b">${T.date}</text>
 <line x1="${W - 350}" y1="880" x2="${W - 110}" y2="880" stroke="#1e293b" stroke-width="2"/>
-<text x="${W - 230}" y="910" text-anchor="middle" font-family="${BODY_FONT}" font-size="18" font-weight="800" fill="#64748b">Firma</text>
-<text x="${cx}" y="${H - 64}" text-anchor="middle" font-family="${BODY_FONT}" font-size="13" fill="#94a3b8">Imprimible gratis · chartkids.com</text>
+<text x="${W - 230}" y="910" text-anchor="middle" font-family="${BODY_FONT}" font-size="18" font-weight="800" fill="#64748b">${T.sign}</text>
+<text x="${cx}" y="${H - 64}" text-anchor="middle" font-family="${BODY_FONT}" font-size="13" fill="#94a3b8">${T.foot}</text>
 </svg>`;
 }
 
@@ -95,6 +304,7 @@ function build() {
     tip_es: 'Escribe el nombre arriba de la hoja y se pondrá en el certificado. Entrégalo en un momento especial: ¡los niños lo recuerdan mucho!',
     tip_en: 'Type the name above the sheet and it appears on the certificate. Hand it over at a special moment — kids remember it!',
     sheet: certSheet(c),
+    sheet_en: certSheet(c, 'en'),
   }));
 }
 

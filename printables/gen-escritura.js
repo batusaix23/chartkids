@@ -112,21 +112,38 @@ const SENTENCES = [
   'Juego con mis amigos.', 'Las flores huelen rico.', 'Ayudo en casa.', 'Me gusta pintar.', 'Gracias por todo.',
 ];
 
+// English versions: same layout, English words and sentences.
+const WORD_PICS_EN = ['sun', 'bread', 'sea', 'bear', 'fish', 'grapes', 'moon', 'house', 'cat', 'chair'];
+const SYLLABLES_EN = { m: 'map mop mug men', p: 'pan pen pig pot', s: 'sun sit sat set', l: 'leg lip log lap', t: 'top ten tub tip', n: 'nap net nut nod' };
+const THEME_EN = {
+  animales: ['dog', 'cat', 'cow', 'duck'], frutas: ['apple', 'pear', 'mango', 'lime'], colores: ['red', 'blue', 'green', 'pink'],
+  familia: ['mom', 'dad', 'grandma', 'uncle'], dias: ['Monday', 'Tuesday', 'Friday', 'Sunday'], meses: ['January', 'March', 'July', 'October'],
+  escuela: ['pencil', 'book', 'ruler', 'glue'], casa: ['bed', 'chair', 'door', 'table'], cuerpo: ['hand', 'foot', 'nose', 'mouth'],
+  ropa: ['shirt', 'cap', 'shoe', 'skirt'], transportes: ['car', 'train', 'boat', 'plane'], naturaleza: ['tree', 'flower', 'river', 'cloud'],
+  comida: ['soup', 'rice', 'cheese', 'milk'], emociones: ['happy', 'sad', 'calm', 'scared'], oficios: ['doctor', 'chef', 'pilot', 'farmer'],
+  clima: ['rain', 'wind', 'snow', 'sunny'], numeros: ['one', 'two', 'three', 'four'], mar: ['wave', 'sand', 'crab', 'shell'],
+};
+const SENTENCES_EN = [
+  'My mom loves me.', 'The sun is shining.', 'I like to read.', 'The cat is asleep.', 'Today is a good day.',
+  'I eat fruit.', 'The moon is white.', 'My dog runs.', 'I wash my hands.', 'The sky is blue.',
+  'I play with my friends.', 'The flowers smell nice.', 'I help at home.', 'I like to paint.', 'Thank you for everything.',
+];
+
 const ITEMS = [];
 // fácil 34
-for (const k of Object.keys(STROKES)) ITEMS.push({ slug: `trazos-${k}`, es: `Trazos: ${STROKES[k].es}`, en: `Pre-writing: ${STROKES[k].en}`, diff: 'facil', ins: 'Sigue la línea punteada desde el punto verde', body: () => strokesBody(k) });
-for (let n = 0; n <= 9; n++) ITEMS.push({ slug: `numero-${n}`, es: `El número ${n}`, en: `Number ${n}`, diff: 'facil', ins: `Traza el número ${n} y luego escríbelo solo`, body: () => writingBody(fill(`${n} `, 96), { size: 96, blank: 2 }) });
-for (const v of 'AEIOU') ITEMS.push({ slug: `vocal-${v.toLowerCase()}`, es: `La vocal ${v}`, en: `Vowel ${v}`, diff: 'facil', ins: `Traza la ${v} mayúscula y la ${v.toLowerCase()} minúscula`, body: () => writingBody(fill(`${v}${v.toLowerCase()} `, 90), { size: 90, blank: 2 }) });
-for (const [w, pic] of WORD_PICS) ITEMS.push({ slug: `palabra-${w}`, es: `Escribe: ${w}`, en: `Write: ${w}`, diff: 'facil', ins: `Traza la palabra «${w}»`, body: () => writingBody(fill(`${w}  `, 84), { size: 84, blank: 2, picture: pic }) });
+for (const k of Object.keys(STROKES)) ITEMS.push({ slug: `trazos-${k}`, es: `Trazos: ${STROKES[k].es}`, en: `Pre-writing: ${STROKES[k].en}`, diff: 'facil', ins: 'Sigue la línea punteada desde el punto verde', body: () => strokesBody(k), ins_en: 'Follow the dotted line from the green dot' });
+for (let n = 0; n <= 9; n++) ITEMS.push({ slug: `numero-${n}`, es: `El número ${n}`, en: `Number ${n}`, diff: 'facil', ins: `Traza el número ${n} y luego escríbelo solo`, body: () => writingBody(fill(`${n} `, 96), { size: 96, blank: 2 }), ins_en: `Trace the number ${n}, then write it on your own` });
+for (const v of 'AEIOU') ITEMS.push({ slug: `vocal-${v.toLowerCase()}`, es: `La vocal ${v}`, en: `Vowel ${v}`, diff: 'facil', ins: `Traza la ${v} mayúscula y la ${v.toLowerCase()} minúscula`, body: () => writingBody(fill(`${v}${v.toLowerCase()} `, 90), { size: 90, blank: 2 }), ins_en: `Trace capital ${v} and lowercase ${v.toLowerCase()}` });
+WORD_PICS.forEach(([w, pic], i) => { const we = WORD_PICS_EN[i]; ITEMS.push({ slug: `palabra-${w}`, es: `Escribe: ${w}`, en: `Write: ${we}`, diff: 'facil', ins: `Traza la palabra «${w}»`, body: () => writingBody(fill(`${w}  `, 84), { size: 84, blank: 2, picture: pic }), ins_en: `Trace the word "${we}"`, body_en: () => writingBody(fill(`${we}  `, 84), { size: 84, blank: 2, picture: pic }) }); });
 // medio 33
 for (const ch of ABC) {
   const lo = ch.toLowerCase(), slug = ch === 'Ñ' ? 'letra-enie' : `letra-${lo}`;
-  ITEMS.push({ slug, es: `La letra ${ch}`, en: `Letter ${ch}`, diff: 'medio', ins: `Traza la ${ch} mayúscula y la ${lo} minúscula`, body: () => writingBody(fill(`${ch}${lo} `, 80), { size: 80, blank: 2 }) });
+  ITEMS.push({ slug, es: `La letra ${ch}`, en: `Letter ${ch}`, diff: 'medio', ins: `Traza la ${ch} mayúscula y la ${lo} minúscula`, body: () => writingBody(fill(`${ch}${lo} `, 80), { size: 80, blank: 2 }), ins_en: `Trace capital ${ch} and lowercase ${lo}` + (ch === 'Ñ' ? ' (a Spanish letter)' : '') });
 }
-for (const [c, row] of SYLLABLES) ITEMS.push({ slug: `silabas-${c}`, es: `Sílabas con ${c.toUpperCase()}`, en: `Syllables with ${c.toUpperCase()}`, diff: 'medio', ins: 'Lee y traza las sílabas', body: () => writingBody(row, { size: 76, blank: 2 }) });
+for (const [c, row] of SYLLABLES) ITEMS.push({ slug: `silabas-${c}`, es: `Sílabas con ${c.toUpperCase()}`, en: `Short words with ${c.toUpperCase()}`, diff: 'medio', ins: 'Lee y traza las sílabas', body: () => writingBody(row, { size: 76, blank: 2 }), ins_en: 'Read and trace the short words', body_en: () => writingBody(SYLLABLES_EN[c], { size: 76, blank: 2 }) });
 // difícil 33
-for (const [id, es, en, words] of THEME_WORDS) ITEMS.push({ slug: `palabras-${id}`, es: `Palabras: ${es}`, en: `Words: ${en}`, diff: 'dificil', ins: 'Traza las palabras y escríbelas abajo', body: () => writingBody(words.join('   '), { size: 58, blank: 3, label: es }) });
-SENTENCES.forEach((s, i) => ITEMS.push({ slug: `frase-${i + 1}`, es: `Frase: ${s.replace(/\.$/, '')}`, en: `Sentence ${i + 1}`, diff: 'dificil', ins: 'Traza la frase y escríbela abajo', body: () => writingBody(s, { size: 60, blank: 3 }) }));
+for (const [id, es, en, words] of THEME_WORDS) ITEMS.push({ slug: `palabras-${id}`, es: `Palabras: ${es}`, en: `Words: ${en}`, diff: 'dificil', ins: 'Traza las palabras y escríbelas abajo', body: () => writingBody(words.join('   '), { size: 58, blank: 3, label: es }), ins_en: 'Trace the words and write them below', body_en: () => writingBody(THEME_EN[id].join('   '), { size: 58, blank: 3, label: en }) });
+SENTENCES.forEach((s, i) => ITEMS.push({ slug: `frase-${i + 1}`, es: `Frase: ${s.replace(/\.$/, '')}`, en: `Sentence: ${SENTENCES_EN[i].replace(/[.]$/, '')}`, diff: 'dificil', ins: 'Traza la frase y escríbela abajo', body: () => writingBody(s, { size: 60, blank: 3 }), ins_en: 'Trace the sentence and write it below', body_en: () => writingBody(SENTENCES_EN[i], { size: 60, blank: 3 }) }));
 
 const AGE = { facil: '3-5', medio: '6-8', dificil: '9-12' };
 
@@ -140,6 +157,7 @@ function build() {
     tip_es: 'Toma el lápiz con calma y sigue la línea punteada sin levantarlo. Después intenta escribirlo tú solo en los renglones vacíos.',
     tip_en: 'Hold the pencil gently and follow the dotted line without lifting it. Then try writing it on your own on the empty lines.',
     sheet: L.sheet({ cat: 'escritura', title: t.es, instruction: t.ins, diff: t.diff, body: t.body() }),
+    sheet_en: L.sheet({ cat: 'escritura', title: t.en, lang: 'en', instruction: t.ins_en, diff: t.diff, body: (t.body_en || t.body)() }),
   }));
 }
 

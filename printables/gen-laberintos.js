@@ -185,7 +185,7 @@ function verify(grid, sol, slug) {
   if (passages !== rows * cols - 1) throw new Error(`${slug}: not a perfect maze (loops)`);
 }
 
-function mazeBody(t, grid, sol, withAnswer) {
+function mazeBody(t, grid, sol, withAnswer, lang = 'es') {
   const [, , , diff, char, dest] = t;
   const lv = LEVEL[diff];
   const rows = grid.length, cols = grid[0].length;
@@ -209,10 +209,10 @@ function mazeBody(t, grid, sol, withAnswer) {
   let out = '';
   // Entrance: character above the gap, arrow pointing in.
   out += `<text x="${sx}" y="${y0 - 14}" text-anchor="middle" font-family="${L.EMOJI_FONT}" font-size="${emo}">${char}</text>`;
-  out += `<text x="${sx + emo * 0.75}" y="${y0 - 22}" font-family="${L.BODY_FONT}" font-size="15" font-weight="900" fill="#16a34a">INICIO ↓</text>`;
+  out += `<text x="${sx + emo * 0.75}" y="${y0 - 22}" font-family="${L.BODY_FONT}" font-size="15" font-weight="900" fill="#16a34a">${lang === 'en' ? 'START' : 'INICIO'} ↓</text>`;
   // Exit: goal below the gap.
   out += `<text x="${ex}" y="${y0 + mh + emo + 6}" text-anchor="middle" font-family="${L.EMOJI_FONT}" font-size="${emo}">${dest}</text>`;
-  out += `<text x="${ex - emo * 0.75}" y="${y0 + mh + 30}" text-anchor="end" font-family="${L.BODY_FONT}" font-size="15" font-weight="900" fill="#dc2626">↓ META</text>`;
+  out += `<text x="${ex - emo * 0.75}" y="${y0 + mh + 30}" text-anchor="end" font-family="${L.BODY_FONT}" font-size="15" font-weight="900" fill="#dc2626">↓ ${lang === 'en' ? 'FINISH' : 'META'}</text>`;
 
   if (withAnswer) {
     const pts = sol.path.map(([x, y]) => `${x0 + x * cell + cell / 2},${y0 + y * cell + cell / 2}`);
@@ -242,6 +242,8 @@ function build() {
       tip_en: 'Trace the path with your finger first, then with a pencil. Made a mistake? Erase it and try again!',
       sheet: L.sheet({ ...common, instruction: `${t[6]} Ve de INICIO a META.`, body: mazeBody(t, grid, sol, false) }),
       answer: L.sheet({ ...common, instruction: 'Este es el camino correcto', body: mazeBody(t, grid, sol, true), answer: true }),
+      sheet_en: L.sheet({ ...common, title: en, lang: 'en', instruction: `${t[7]} Go from START to FINISH.`, body: mazeBody(t, grid, sol, false, 'en') }),
+      answer_en: L.sheet({ ...common, title: en, lang: 'en', instruction: 'This is the right path', body: mazeBody(t, grid, sol, true, 'en'), answer: true }),
       pathLen: sol.path.length,
     };
   });

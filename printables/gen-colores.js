@@ -138,6 +138,8 @@ function colores() {
       tip_en: 'Start with the dots on the edges or very close together: they usually have only one way to go.',
       sheet: L.sheet({ cat: 'colores', title: title_es, diff: lv, instruction: 'Une los puntos del mismo número sin cruzar líneas y usa todas las casillas', body: draw(false) }),
       answer: L.sheet({ cat: 'colores', title: title_es, diff: lv, instruction: 'Solución', body: draw(true), answer: true }),
+      sheet_en: L.sheet({ cat: 'colores', title: title_en, diff: lv, lang: 'en', instruction: 'Join the dots with the same number without crossing lines and use every square', body: draw(false) }),
+      answer_en: L.sheet({ cat: 'colores', title: title_en, diff: lv, lang: 'en', instruction: 'Answer key', body: draw(true), answer: true }),
     });
   }
   return items;

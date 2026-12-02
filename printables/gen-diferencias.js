@@ -56,13 +56,14 @@ function makeScene(cfg, r) {
   return { items, changed, picks };
 }
 
-function body(cfg, sc, answer) {
+function body(cfg, sc, answer, lang = 'es') {
+  const en = lang === 'en';
   const ox = (W - PW) / 2, y1 = BODY_TOP + 40, y2 = y1 + PH + 70;
   const panel = (y, list, mark) => `<g transform="translate(${ox},${y})"><rect width="${PW}" height="${PH}" rx="18" fill="#fffaf3" stroke="#4c1d95" stroke-width="4"/>` +
     list.filter(o => !o.gone).map(o => shapeSvg(o, cfg.r)).join('') +
     (mark ? sc.picks.map(i => `<circle cx="${sc.items[i].x}" cy="${sc.items[i].y}" r="${cfg.r * 1.55}" fill="none" stroke="#dc2626" stroke-width="5"/>`).join('') : '') + '</g>';
   return panel(y1, sc.items, false) +
-    `<text x="${W / 2}" y="${y1 + PH + 44}" text-anchor="middle" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="#4c1d95">⬇ ${cfg.diffs} ${answer ? 'diferencias marcadas' : 'diferencias: ¡encuéntralas y enciérralas!'} ⬇</text>` +
+    `<text x="${W / 2}" y="${y1 + PH + 44}" text-anchor="middle" font-family="${BODY_FONT}" font-size="20" font-weight="900" fill="#4c1d95">⬇ ${cfg.diffs} ${en ? (answer ? 'differences marked' : 'differences: find them and circle them!') : (answer ? 'diferencias marcadas' : 'diferencias: ¡encuéntralas y enciérralas!')} ⬇</text>` +
     panel(y2, sc.changed, answer);
 }
 
@@ -79,6 +80,8 @@ function diferencias() {
       tip_en: 'Check part by part: first the top row, then the middle, then the bottom.',
       sheet: L.sheet({ cat: 'diferencias', title: title_es, diff: lv, instruction: `Encuentra las ${cfg.diffs} diferencias entre los dos dibujos`, body: body(cfg, sc, false) }),
       answer: L.sheet({ cat: 'diferencias', title: title_es, diff: lv, instruction: 'Solución', body: body(cfg, sc, true), answer: true }),
+      sheet_en: L.sheet({ cat: 'diferencias', title: title_en, diff: lv, lang: 'en', instruction: `Find the ${cfg.diffs} differences between the two pictures`, body: body(cfg, sc, false, 'en') }),
+      answer_en: L.sheet({ cat: 'diferencias', title: title_en, diff: lv, lang: 'en', instruction: 'Answer key', body: body(cfg, sc, true, 'en'), answer: true }),
     });
   }
   return items;
