@@ -9,7 +9,7 @@
   try { lang = localStorage.getItem('ck_lang') === 'en' ? 'en' : 'es'; } catch (e) {}
   var D = null, sel = null, lessons = {};
   var esc = CKM.esc, T = function (es, en) { return lang === 'en' ? en : es; }, P = function (pair) { return T(pair[0], pair[1]); };
-  var API = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://localhost:8787/leccion' : '/api/leccion';
+  var API = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://localhost:8787/leccion' : 'https://chartkids.com/api/leccion';
   var SUBJ = ['math', 'ela', 'science', 'sel'], PRACTICE = { math: 1, ela: 1 };
   var grade = function (id) { return D.grades.filter(function (g) { return g.id === id; })[0]; };
   function applyStatic() {
