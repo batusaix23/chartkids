@@ -58,6 +58,7 @@ function upgrade(dir) {
       tip_en: 'Print on letter-size paper. Made a mistake? Erase it and try again!',
     });
   }
+  items.splice(0, items.length, ...L.distinctTitles(items));
   const write = (file, content) => { if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) fs.writeFileSync(file, content); };
   items.forEach((it, i) => {
     write(path.join(base, it.slug, 'index.html'), L.itemPage(cat, it, i, items));

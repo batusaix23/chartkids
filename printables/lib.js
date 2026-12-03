@@ -215,10 +215,42 @@ function itemPage(cat, item, i, items) {
 </html>`;
 }
 
+// Google folds pages with the same title and description into one ("Duplicate, Google
+// chose different canonical"). Items that share a title get " · Ficha n" / " · Sheet n"
+// (n counts within that title, in list order) and lose a shared custom description so
+// the default one, built from the now-unique title, is used. Returns new objects.
+// When the repeats differ only by level (e.g. "Arma la figura #1" in each level), the
+// level is added instead of a number.
+const NUM_SUFFIX = / · (Ficha|Sheet) \d+$/;
+function distinctTitles(items) {
+  const base = items.map(it => it.title_es.replace(NUM_SUFFIX, ''));
+  const total = {}, perLevel = {}, descs = {};
+  base.forEach((t, i) => {
+    total[t] = (total[t] || 0) + 1;
+    const k = t + '|' + items[i].diff;
+    perLevel[k] = (perLevel[k] || 0) + 1;
+  });
+  items.forEach(it => { if (it.desc_es) descs[it.desc_es] = (descs[it.desc_es] || 0) + 1; });
+  const seen = {};
+  return items.map((it, i) => {
+    const t = base[i];
+    if (total[t] < 2) return it;
+    const d = DIFF[it.diff];
+    const byLevel = perLevel[t + '|' + it.diff] === 1 && d && d.level;
+    const n = seen[t] = (seen[t] || 0) + 1;
+    const out = byLevel
+      ? { ...it, title_es: `${t} · ${d.es}`, title_en: `${it.title_en} · ${d.en}` }
+      : { ...it, title_es: `${t} · Ficha ${n}`, title_en: `${it.title_en.replace(NUM_SUFFIX, '')} · Sheet ${n}` };
+    if (it.desc_es && descs[it.desc_es] > 1) { delete out.desc_es; delete out.desc_en; }
+    return out;
+  });
+}
+
 // Write every item page + sheet files + the manifest. Removes item folders in the
 // category dir that are no longer produced, so stale pages don't linger.
-function writeCategory(cat, items, { keepDirs = [] } = {}) {
+function writeCategory(cat, rawItems, { keepDirs = [] } = {}) {
   const c = CATS[cat];
+  const items = distinctTitles(rawItems);
   const base = path.join(ROOT, c.dir);
   const slugs = new Set(items.map(i => i.slug));
   if (slugs.size !== items.length) throw new Error(`${cat}: duplicate slugs`);
@@ -276,5 +308,5 @@ function writeCategory(cat, items, { keepDirs = [] } = {}) {
 module.exports = {
   itemPage,
   ROOT, SITE, W, H, BODY_TOP, BODY_BOTTOM, DIFF, CATS, FONT, BODY_FONT, EMOJI_FONT,
-  esc, rng, seedOf, shuffle, sheet, itemUrl, writeCategory,
+  esc, rng, seedOf, shuffle, sheet, itemUrl, writeCategory, distinctTitles,
 };
