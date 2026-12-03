@@ -70,6 +70,7 @@ const AI_LIMITS = {
   text:      { binding: 'RL_AI_TEXT', perDay: 40, cost: 90 },    // 70B safety check (coloring prompt)
   textLite:  { binding: 'RL_AI_TEXT', perDay: 60, cost: 20 },    // 8B chat / activity ideas
   story:     { binding: 'RL_AI_TEXT', perDay: 10, cost: 150 },   // 70B "Crea tu historia" (up to ~400 words)
+  lesson:    { binding: 'RL_AI_TEXT', perDay: 15, cost: 120 },   // 70B "Explícamelo" lesson; cached forever per goal, so ~200 calls in total
 };
 
 // Local testing: start with `wrangler dev --var DEV_ALLOW_LOCAL:1` to also accept
@@ -238,6 +239,11 @@ export default {
       // ─── CUENTO DEL DÍA (chart story) ───────────────────────
       if (path === '/cuento' && request.method === 'POST') {
         return (await guardAI(request, env, 'text')) || await generateCuento(request, env);
+      }
+
+      // ─── EXPLÍCAMELO: AI lesson per grade goal (progreso.html) ─
+      if (path === '/leccion' && request.method === 'POST') {
+        return await leccion(request, env);
       }
 
       // ─── CREA TU HISTORIA (historias.html) ─────────────────
@@ -520,6 +526,63 @@ Responde ÚNICAMENTE con JSON válido, sin texto adicional, en este formato exac
   } catch {
     return jsonResponse({ error: 'Error generando actividad. Intenta de nuevo.' }, 500);
   }
+}
+
+// ─── EXPLÍCAMELO (AI lesson for one grade goal) ─────────────
+// POST { g: 'g1', s: 'math', i: 0, lang: 'es' }. The goal text comes from the site's own
+// /data/practica.json (never from the request), so the prompt cannot be steered.
+// Each lesson is generated once and kept in KV: later visitors get it for free, and
+// cached answers do not count against the daily AI budget.
+const LESSON_GRADES = ['prek', 'k', 'g1', 'g2', 'g3', 'g4', 'g5'];
+const LESSON_SUBJ = { math: ['matemáticas', 'math'], ela: ['lectura y escritura', 'reading and writing'], science: ['ciencias', 'science'], sel: ['hábitos y emociones', 'habits and emotions'] };
+async function leccion(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse({ error: 'bad_request' }, 400); }
+  const g = String(body.g || ''), s = String(body.s || ''), i = Number(body.i), lang = body.lang === 'en' ? 'en' : 'es';
+  if (!LESSON_GRADES.includes(g) || !LESSON_SUBJ[s] || !Number.isInteger(i) || i < 0 || i > 9) return jsonResponse({ error: 'bad_request' }, 400);
+  const key = `leccion:v1:${g}:${s}:${i}:${lang}`;
+  if (env.DATA) {
+    const hit = await env.DATA.get(key);
+    if (hit) return jsonResponse({ lesson: JSON.parse(hit), cached: true });
+  }
+  const res = await fetch('https://www.chartkids.com/data/practica.json', { cf: { cacheTtl: 3600 } });
+  if (!res.ok) return jsonResponse({ error: 'ai_unavailable' }, 503);
+  const data = await res.json();
+  const grade = (data.grades || []).find(x => x.id === g);
+  const goal = grade && grade.goals[s] && grade.goals[s][i];
+  if (!goal) return jsonResponse({ error: 'bad_request' }, 400);
+
+  const blocked = await guardAI(request, env, 'lesson');
+  if (blocked) return blocked;
+
+  const es = lang === 'es';
+  const gradeName = es ? grade.es : grade.en, goalText = es ? goal[0] : goal[1];
+  const prompt = es
+    ? `Meta escolar de ${gradeName} (EE. UU.), materia ${LESSON_SUBJ[s][0]}: "${goalText}". Niños de ${grade.ages} años.\nEscribe una mini lección en español neutro para que un papá o mamá la use en casa.`
+    : `US ${gradeName} learning goal, subject ${LESSON_SUBJ[s][1]}: "${goalText}". Children aged ${grade.ages}.\nWrite a mini lesson in simple English for a parent to use at home.`;
+  const format = `{"kid":"${es ? 'explicación para el niño, 2-3 oraciones muy simples' : 'explanation for the child, 2-3 very simple sentences'}","parent":"${es ? 'cómo enseñarlo, 2-3 oraciones' : 'how to teach it, 2-3 sentences'}","activity":"${es ? 'una actividad de 5-10 minutos con cosas de casa' : 'a 5-10 minute activity with things at home'}","examples":[{"q":"${es ? 'pregunta' : 'question'}","a":"${es ? 'respuesta' : 'answer'}"},{"q":"","a":""},{"q":"","a":""}]}`;
+  const response = await runAI(env, {
+    messages: [
+      { role: 'system', content: (es ? 'Eres maestro de primaria experto y amable. Contenido apto para niños, correcto y sin enlaces. ' : 'You are a kind, expert elementary teacher. Kid-safe, accurate content, no links. ') + 'Reply ONLY with valid JSON in this exact shape: ' + format },
+      { role: 'user', content: prompt },
+    ],
+    max_tokens: 700,
+    temperature: 0.4,
+  });
+  let lesson;
+  try {
+    const text = aiText(response).trim();
+    const m = text.match(/\{[\s\S]*\}/);
+    lesson = JSON.parse(m ? m[0] : text);
+  } catch { return jsonResponse({ error: 'ai_unavailable', reason: 'bad_output' }, 503); }
+  const str = v => String(v || '').replace(/<[^>]*>/g, '').trim().slice(0, 700);
+  const clean = {
+    kid: str(lesson.kid), parent: str(lesson.parent), activity: str(lesson.activity),
+    examples: (Array.isArray(lesson.examples) ? lesson.examples : []).slice(0, 3).map(e => ({ q: str(e && e.q), a: str(e && e.a) })).filter(e => e.q && e.a),
+  };
+  if (!clean.kid || !clean.parent) return jsonResponse({ error: 'ai_unavailable', reason: 'bad_output' }, 503);
+  if (env.DATA) await env.DATA.put(key, JSON.stringify(clean));
+  return jsonResponse({ lesson: clean, cached: false });
 }
 
 // ─── HELPERS ────────────────────────────────────────────────

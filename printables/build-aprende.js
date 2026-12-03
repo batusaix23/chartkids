@@ -186,6 +186,7 @@ const page = `<!DOCTYPE html>
   <section class="ap-how">
     ${T('🎒 Elige el grado escolar', '🎒 Choose the school grade', 'h2')}
     ${T('Lo que aprende en cada año (programa escolar de Estados Unidos) y las fichas para practicarlo en casa.', 'What children learn each year (US school curriculum) and worksheets to practice it at home.', 'p')}
+    <div class="ap-extras" style="margin:12px 0 4px">${T('🧭 Prueba de nivel gratis', '🧭 Free level test', 'a', ' class="ap-extra" href="/prueba-nivel.html"')}${T('🎯 Práctica rápida', '🎯 Quick practice', 'a', ' class="ap-extra" href="/practica.html"')}${T('📈 Progreso y guía para papás', '📈 Progress & parent guide', 'a', ' class="ap-extra" href="/progreso-escolar.html"')}</div>
     <div class="ap-grades" style="margin-top:12px">${G.GRADES.map(g => `<a class="ap-grade" href="/grado/${g.slug}/"><b data-es="${esc(g.es)}" data-en="${esc(g.en)}">${esc(g.es)}</b><span data-es="${g.ages} años" data-en="Ages ${g.ages}">${g.ages} años</span></a>`).join('')}</div>
     ${T('👶 O elige la edad: qué suele hacer y cómo ayudarle', '👶 Or choose the age: what to expect and how to help', 'h3', ' style="font-size:1rem;margin:16px 0 10px"')}
     <div class="ap-extras">${G.AGES.map(a => T(`${a.n} años`, `Age ${a.n}`, 'a', ` class="ap-extra" href="/edad/${a.n}-anos/"`)).join('')}</div>

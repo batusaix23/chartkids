@@ -449,7 +449,8 @@ h2{font-size:.9rem;font-weight:800;margin:16px 0 8px;color:#444;text-transform:u
 <h2>Steps</h2>${(a.steps||[]).map((s,i)=>`<div class="step"><div class="sn">${i+1}</div><div>${esc(s)}</div></div>`).join('')}
 <h2>Skills</h2>${(a.benefits||[]).map(b=>`<span class="ben">${esc(b)}</span>`).join('')}
 <div class="tip"><strong>💡 Tip:</strong> ${esc(a.tip)}</div>
-<div class="foot">Generated with ChartKids.com · AI Activity Generator</div></body></html>`);
+<div class="foot">Generated with ChartKids.com · AI Activity Generator</div>
+</body></html>`);
   w.document.close(); setTimeout(()=>w.print(),400);
 }
 
@@ -464,5 +465,6 @@ function shareWA() {
 const urlLang = new URLSearchParams(location.search).get('lang');
 if (urlLang === 'es') setLang('es');
 </script>
+<script src="/js/newsletter.js" defer></script>
 </body>
 </html>

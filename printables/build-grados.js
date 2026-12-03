@@ -13,6 +13,7 @@ const path = require('path');
 const L = require('./lib');
 const A = require('./aprende');
 const G = require('./grados');
+const GUIDES = require('./textos/guias');
 const { esc } = A;
 
 const T = (es, en, tag = 'span', attrs = '') => `<${tag}${attrs} data-es="${esc(es)}" data-en="${esc(en)}">${esc(es)}</${tag}>`;
@@ -198,6 +199,18 @@ G.GRADES.forEach((g, gi) => {
     <div class="gr-goals-head">${T(`🎯 Lo que aprende en ${g.es}`, `🎯 What they learn in ${g.en}`, 'h2')}<button class="gr-print" onclick="window.print()" data-es="🖨️ Imprimir lista" data-en="🖨️ Print list">🖨️ Imprimir lista</button></div>
     ${T('Metas del año según el programa escolar de Estados Unidos (Common Core y estándares de ciencias), explicadas para papás.', 'Year goals based on the US school curriculum (Common Core and science standards), explained for parents.', 'p', ' class="gr-note"')}
     <div class="gr-goals">${goals}</div>
+  </section>
+
+  <section class="ap-how">
+    ${T('🧭 ¿En qué nivel va? Practica en línea', '🧭 Where are they? Practice online', 'h2')}
+    ${T('Una prueba de nivel de 10 minutos, rondas de práctica de cada meta y su progreso guardado en este dispositivo. Gratis.', 'A 10-minute level test, practice rounds for every goal and progress saved on this device. Free.', 'p')}
+    <div class="ap-extras" style="margin-top:10px">${T('🧭 Prueba de nivel', '🧭 Level test', 'a', ' class="ap-extra" href="/prueba-nivel.html"')}${T(`🔢 Practicar matemáticas de ${g.short_es}`, `🔢 Practice ${g.short_en} math`, 'a', ` class="ap-extra" href="/practica.html?grado=${g.id}&area=math"`)}${T(`📖 Practicar lectura de ${g.short_es}`, `📖 Practice ${g.short_en} reading`, 'a', ` class="ap-extra" href="/practica.html?grado=${g.id}&area=ela"`)}${T('📈 Progreso y 🤖 explicaciones con IA', '📈 Progress and 🤖 AI explanations', 'a', ` class="ap-extra" href="/progreso-escolar.html?grado=${g.id}"`)}</div>
+  </section>
+
+  <section class="ap-how gr-goals-box">
+    ${T(`👪 Cómo ayudarle en casa en ${g.es}`, `👪 How to help at home in ${g.en}`, 'h2')}
+    <div class="gr-goals">${['math', 'ela', 'science', 'sel'].map(s => { const S = G.SUBJECTS[s]; return `<div class="gr-goal">${T(S.emoji + ' ' + S.es, S.emoji + ' ' + S.en, 'h3')}<ul>${GUIDES[g.id][s].map(x => P(x, 'li')).join('')}</ul></div>`; }).join('')}
+    <div class="gr-goal">${T('🚩 Cuándo pedir ayuda', '🚩 When to ask for help', 'h3')}<ul>${GUIDES[g.id].signs.map(x => P(x, 'li')).join('')}</ul></div></div>
   </section>
 
   ${T('Practica en casa por materia', 'Practice at home by subject', 'h2', ' class="gr-h2"')}
