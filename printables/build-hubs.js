@@ -225,8 +225,13 @@ function updateSitemap(manifests) {
     xml = xml.replace(owned, '');
     const today = new Date().toISOString().slice(0, 10);
     const entries = [`  <url><loc>${L.SITE}/${c.page}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`]
-      .concat(m.items.filter(i => !i.href).map(i => `  <url><loc>${L.SITE}/${c.dir}/${i.slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`));
+      .concat((L.INDEX_ITEMS ? m.items : []).filter(i => !i.href).map(i => `  <url><loc>${L.SITE}/${c.dir}/${i.slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`));
     xml = xml.replace('</urlset>', entries.join('\n') + '\n</urlset>');
+  }
+  // Legacy collections (hub:false) were listed by their own generators: drop their sheets too.
+  if (!L.INDEX_ITEMS) {
+    const dirs = Object.values(L.CATS).map(c => c.dir).join('|');
+    xml = xml.replace(new RegExp(`\\s*<url>\\s*<loc>https://www\\.chartkids\\.com/(${dirs})/[^<]+</loc>[\\s\\S]*?</url>`, 'g'), '');
   }
   fs.writeFileSync(file, xml);
   console.log(`✓ sitemap.xml: ${before} → ${(xml.match(/<url>/g) || []).length} URLs`);

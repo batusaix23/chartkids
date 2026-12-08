@@ -19,6 +19,12 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://www.chartkids.com';
 const W = 816, H = 1056;
 
+// AdSense rejected the site as "low value content": thousands of near-identical
+// sheet pages. Sheet pages are kept out of Google (noindex,follow — links still
+// count) and out of the sitemap; hubs, grade/age pages, guides and blog carry the
+// site. Set to true to index sheets again (then re-run gen-*, upgrade-legacy, build-hubs).
+const INDEX_ITEMS = false;
+
 const DIFF = {
   facil:   { es: 'Fácil',   en: 'Easy',   level: 1 },
   medio:   { es: 'Medio',   en: 'Medium', level: 2 },
@@ -142,7 +148,7 @@ function itemPage(cat, item, i, items) {
 <title>${esc(item.title_es)} — ${esc(c.es)} para imprimir gratis | ChartKids</title>
 <meta name="description" content="${esc(descEs)}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
+${INDEX_ITEMS ? '' : '<meta name="robots" content="noindex,follow">\n'}<meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(item.title_es)} — ChartKids">
 <meta property="og:description" content="${esc(descEs)}">
@@ -307,6 +313,6 @@ function writeCategory(cat, rawItems, { keepDirs = [] } = {}) {
 
 module.exports = {
   itemPage,
-  ROOT, SITE, W, H, BODY_TOP, BODY_BOTTOM, DIFF, CATS, FONT, BODY_FONT, EMOJI_FONT,
+  ROOT, SITE, W, H, INDEX_ITEMS, BODY_TOP, BODY_BOTTOM, DIFF, CATS, FONT, BODY_FONT, EMOJI_FONT,
   esc, rng, seedOf, shuffle, sheet, itemUrl, writeCategory, distinctTitles,
 };
