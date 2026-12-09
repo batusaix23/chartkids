@@ -12,10 +12,25 @@ const ENDPOINT = process.env.FLUX_URL || 'http://127.0.0.1:8788/';
 
 function cachePath(key) { return path.join(CACHE, key.replace(/[^a-z0-9_-]/gi, '_') + '.jpg'); }
 
+const PROBE_TIMEOUT_MS = 20000;
+const IMAGE_TIMEOUT_MS = 120000;
+
+// The helper answers GET with 405 right away (flux-worker.js) without using any AI.
+async function probeHelper() {
+  try {
+    const res = await fetch(ENDPOINT, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+    if (res.status === 405) return;
+    throw new Error(`status ${res.status}`);
+  } catch (err) {
+    throw new Error(`El ayudante FLUX en ${ENDPOINT} no responde (${err.message}). Reinícialo en otro puerto y usa FLUX_URL; no se apartó cuota.`);
+  }
+}
+
 async function generateOne(job, attempts = 3) {
   for (let i = 1; i <= attempts; i++) {
     try {
       const res = await fetch(ENDPOINT, {
+        signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ prompt: job.prompt, steps: job.steps || 8 }),
@@ -44,6 +59,9 @@ async function ensureImages(jobs, { concurrency = 3 } = {}) {
   // the account going over the free allocation.
   // Generates as many as fit today (they stay cached) and then stops with a clear
   // message; the next run after 00:00 UTC continues where this one left off.
+  // A wrangler helper can print "Ready" and then never answer (2026-12-03, 12-08): the
+  // reservation was written and nothing was generated. Check it answers first.
+  await probeHelper();
   const allowed = reserveBudget(todo.length);
   const queue = todo.slice(0, allowed);
   await Promise.all(Array.from({ length: concurrency }, async () => {

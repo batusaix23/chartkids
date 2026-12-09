@@ -268,8 +268,8 @@ export default {
 
       // Save chart analytics
       if (body.chartData) {
-        await saveChartAnalytics(env, body.chartData, body.lang, request);
-        return jsonResponse({ saved: true });
+        const status = await saveChartAnalytics(env, body.chartData, body.lang, request);
+        return jsonResponse({ saved: status === 200 }, status);
       }
 
       // AI Chat
@@ -1113,30 +1113,28 @@ async function saveInteraction(env, messages, lang, request) {
   }
 }
 
+// Which chart themes and goal types are created. Used to be a KV read+write per chart
+// from any origin with no limit, which could use up the free KV writes (1,000/day) and
+// break the AI budget counters. Now: only from the site, rate limited, and stored in
+// Analytics Engine like /uso (no KV). Returns a status for the caller.
+const CHART_WORD = /^[a-z0-9_-]{1,30}$/;
 async function saveChartAnalytics(env, chartData, lang, request) {
-  if (!env.DATA) return;
-
-  try {
-    const today = new Date().toISOString().split('T')[0];
-    const chartsKey = `charts:${today}`;
-
-    let charts = await env.DATA.get(chartsKey, 'json') || {
-      date: today,
-      totalCharts: 0,
-      themes: {},
-      goalTypes: {}
-    };
-
-    charts.totalCharts++;
-    charts.themes[chartData.theme] = (charts.themes[chartData.theme] || 0) + 1;
-    charts.goalTypes[chartData.goalType] = (charts.goalTypes[chartData.goalType] || 0) + 1;
-
-    await env.DATA.put(chartsKey, JSON.stringify(charts), {
-      expirationTtl: 90 * 24 * 60 * 60
-    });
-  } catch (e) {
-    console.error('Chart analytics error:', e);
+  const origin = request.headers.get('Origin') || '';
+  const local = env.DEV_ALLOW_LOCAL === '1' && (!origin || LOCAL_ORIGIN.test(origin));
+  if (!local && !ALLOWED_ORIGINS.includes(origin)) return 403;
+  if (env.RL_USO) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const { success } = await env.RL_USO.limit({ key: ip });
+    if (!success) return 429;
   }
+  const word = v => (typeof v === 'string' && CHART_WORD.test(v) ? v : 'other');
+  const l = lang === 'en' ? 'en' : 'es';
+  try {
+    if (env.USO) env.USO.writeDataPoint({ indexes: ['chart-meta'], blobs: ['chart-meta', word(chartData && chartData.theme) + '|' + word(chartData && chartData.goalType), l], doubles: [1] });
+  } catch (e) {
+    console.error('Chart analytics error:', e.message);
+  }
+  return 200;
 }
 
 async function getAnalytics(env) {
