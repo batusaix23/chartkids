@@ -237,7 +237,7 @@
     do { it = pick(pool); tries++; } while (seen.indexOf(it) !== -1 && tries < 30);
     seen.push(it); if (seen.length > Math.min(40, pool.length - 1)) seen.shift(); recent[gid + lang] = seen;
     var opts = shuffle(it.o);
-    var out = { area: 'ela', g: it.g, q: it.q, o: opts, a: opts.indexOf(it.o[it.a]), vis: it.e, big: it.big, noSay: it.noSay };
+    var out = { area: 'ela', gid: gid, g: it.g, q: it.q, o: opts, a: opts.indexOf(it.o[it.a]), vis: it.e, big: it.big, noSay: it.noSay };
     if (it.e) out.huge = 1;
     if (it.p != null) out.passage = DATA.passages[gid][lang][it.p];
     return out;
@@ -327,7 +327,13 @@
     }).join('') + '</div><div class="pq-msg" role="status"></div>';
     el.innerHTML = html;
     var sayBtn = el.querySelector('.pq-say');
-    if (sayBtn) sayBtn.addEventListener('click', function () { say(qt + (q.passage ? '' : '. ' + q.o.map(function (o) { return txt(o, lang); }).join(', ')), lang); });
+    var sayAll = function () { say(qt + (q.passage ? '' : '. ' + q.o.map(function (o) { return txt(o, lang); }).join(', ')), lang); };
+    if (sayBtn) sayBtn.addEventListener('click', sayAll);
+    // Pre-K and K children mostly can't read yet: read each question aloud by itself.
+    // The 🔊 button repeats it. The site's sound switch (ck_sound = 'off', fiesta.js) silences it.
+    var autoVoice = true;
+    try { autoVoice = localStorage.getItem('ck_sound') !== 'off'; } catch (e) { /* default on */ }
+    if (sayBtn && autoVoice && (q.gid === 'prek' || q.gid === 'k')) setTimeout(sayAll, 350);
     el.querySelectorAll('.pq-opt').forEach(function (b) {
       b.addEventListener('click', function () {
         var i = +b.dataset.i, ok = i === q.a, msg = el.querySelector('.pq-msg');

@@ -152,6 +152,42 @@
     }
   } catch (e) { /* storage blocked: nothing to check */ }
 
+  // Screen-time break: after 25 minutes of visible use in a day, suggest once (per day)
+  // an off-screen activity. localStorage ck_pantalla = { d: 'YYYY-MM-DD', s: seconds, shown }.
+  (function screenBreak() {
+    const LIMIT_S = 25 * 60, TICK_S = 30, KEY = 'ck_pantalla';
+    const today = () => new Date().toISOString().slice(0, 10);
+    const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.d === today() ? v : { d: today(), s: 0, shown: false }; } catch (e) { return null; } };
+    if (!read()) return;   // storage blocked
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const v = read();
+      if (!v) return clearInterval(timer);
+      v.s += TICK_S;
+      try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return clearInterval(timer); }
+      if (v.s < LIMIT_S || v.shown) return;
+      v.shown = true;
+      localStorage.setItem(KEY, JSON.stringify(v));
+      clearInterval(timer);
+      showBreak();
+    }, TICK_S * 1000);
+
+    function showBreak() {
+      const en = (localStorage.getItem('ck_lang') || 'es') === 'en';
+      const box = document.createElement('div');
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:min(440px,92vw);padding:16px 18px;border-radius:18px;background:#1e1b4b;color:#f1f5f9;border:2px solid #a78bfa;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 15px/1.45 Nunito,system-ui,sans-serif;text-align:center';
+      box.innerHTML = (en
+        ? '🌳 <b>Time for a screen break!</b><br>You have been here a good while. How about a printable sheet, drawing, or playing outside?'
+        : '🌳 <b>¡Hora de un descanso de pantalla!</b><br>Llevas un buen rato aquí. ¿Qué tal una ficha para imprimir, dibujar o jugar afuera?') +
+        '<div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+        '<a href="/imprime-y-juega.html" style="padding:8px 14px;border-radius:12px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:800">🖨️ ' + (en ? 'Printables' : 'Fichas') + '</a>' +
+        '<button type="button" style="padding:8px 14px;border-radius:12px;border:1px solid #a78bfa;background:transparent;color:#f1f5f9;font-weight:800;cursor:pointer">' + (en ? 'OK' : 'Está bien') + '</button></div>';
+      box.querySelector('button').addEventListener('click', () => box.remove());
+      document.body.appendChild(box);
+    }
+  })();
+
   // Offline support on every page, not only the home page (sw.js).
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

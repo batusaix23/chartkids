@@ -38,6 +38,30 @@
 
   // ── Practice ────────────────────────────────────────────────────────────────
   var N = 10;
+
+  // Spaced review: goals practiced before that are due again. Progress keys are
+  // "grade|area|goal" → {ok, n, d: 'YYYY-MM-DD'} (practica-motor.js CKP.record).
+  var DAY_MS = 86400000, REVIEW_AFTER_DAYS = 14, WEAK_AFTER_DAYS = 3, WEAK_RATE = 0.7, MIN_TRIES = 3;
+  function dueReviews(kid) {
+    var now = Date.now();
+    return Object.keys(kid.goals).map(function (id) {
+      var p = id.split('|'), st = kid.goals[id], G = grade(p[0]), goal = +p[2];
+      if (!G || !G.goals[p[1]] || !G.goals[p[1]][goal] || st.n < MIN_TRIES || !st.d) return null;
+      var days = Math.floor((now - Date.parse(st.d)) / DAY_MS), rate = st.ok / st.n;
+      var due = days >= REVIEW_AFTER_DAYS || (rate < WEAK_RATE && days >= WEAK_AFTER_DAYS);
+      return due ? { g: p[0], a: p[1], m: goal, days: days, weak: rate < WEAK_RATE } : null;
+    }).filter(Boolean).sort(function (x, y) { return (y.weak - x.weak) || (y.days - x.days); }).slice(0, 2);
+  }
+  function reviewBox(kid) {
+    var due = dueReviews(kid);
+    if (!due.length) return '';
+    return '<h2 class="pq-h2">🔁 ' + T('Para repasar hoy', 'To review today') + '</h2><div class="pq-pick" style="grid-template-columns:1fr">' +
+      due.map(function (r) {
+        var t = grade(r.g).goals[r.a][r.m];
+        return '<button type="button" data-review="' + r.g + '|' + r.a + '|' + r.m + '">' + esc(T(t[0], t[1])) +
+          '<small>' + esc(T(grade(r.g).short_es, grade(r.g).short_en)) + ' · ' + (r.weak ? T('para reforzar', 'to strengthen') : T('hace ' + r.days + ' días', r.days + ' days ago')) + '</small></button>';
+      }).join('') + '</div>';
+  }
   function practicePicker(sel) {
     sel = sel || {};
     var kid = CKP.kid();
@@ -45,7 +69,7 @@
     sel.a = sel.a || 'math';
     view = function () { practicePicker(sel); };
     var goals = CKM.goalsWithPractice(sel.g, sel.a, lang), G = grade(sel.g);
-    var html = '<h2 class="pq-h2">' + T('1. Elige el grado', '1. Choose the grade') + '</h2><div class="pq-pick">' +
+    var html = reviewBox(kid) + '<h2 class="pq-h2">' + T('1. Elige el grado', '1. Choose the grade') + '</h2><div class="pq-pick">' +
       D.grades.map(function (g) { return '<button type="button" data-g="' + g.id + '"' + (g.id === sel.g ? ' class="on"' : '') + '>' + esc(T(g.short_es, g.short_en)) + '<small>' + esc(g.ages) + ' ' + T('años', 'yrs') + '</small></button>'; }).join('') + '</div>' +
       '<h2 class="pq-h2">' + T('2. Elige la materia', '2. Choose the subject') + '</h2><div class="pq-pick">' +
       Object.keys(AREA).map(function (a) { return '<button type="button" data-a="' + a + '"' + (a === sel.a ? ' class="on"' : '') + '>' + esc(areaName(a)) + '</button>'; }).join('') + '</div>' +
@@ -58,6 +82,7 @@
     app.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { sel.a = b.dataset.a; sel.m = null; practicePicker(sel); }; });
     app.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { sel.m = b.dataset.m === '' ? null : +b.dataset.m; practicePicker(sel); }; });
     document.getElementById('pqGo').onclick = function () { practice(sel.g, sel.a, sel.m); };
+    app.querySelectorAll('[data-review]').forEach(function (b) { b.onclick = function () { var r = b.dataset.review.split('|'); practice(r[0], r[1], +r[2]); }; });
   }
 
   function practice(g, a, m) {
