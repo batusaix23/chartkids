@@ -24,15 +24,16 @@
   function top(label, i, n) { return '<div class="pq-top"><span>' + esc(label) + '</span><span class="pq-bar"><i style="width:' + Math.round(i / n * 100) + '%"></i></span><span>' + i + '/' + n + '</span></div>'; }
 
   // Runs one question inside a card; next() is called after "Siguiente".
-  function ask(header, q, onAnswer, next) {
-    view = function () { ask(header(), q, onAnswer, next); };
+  // retry: practice gives a hint and a second try; the level test (retry false) measures.
+  function ask(header, q, onAnswer, next, retry) {
+    view = function () { ask(header, q, onAnswer, next, retry); };
     app.innerHTML = card(header() + '<div id="pqQ"></div><button type="button" class="pq-btn pq-next" id="pqNext" hidden>' + T('Siguiente ➜', 'Next ➜') + '</button>');
-    CKM.render(document.getElementById('pqQ'), q, lang, function (ok) {
-      onAnswer(ok);
+    CKM.render(document.getElementById('pqQ'), q, lang, function (ok, info) {
+      onAnswer(ok, info || { solved: ok, tries: 1 });
       var b = document.getElementById('pqNext'); b.hidden = false; b.focus();
       b.addEventListener('click', next);
       view = function () {};
-    });
+    }, { retry: !!retry });
   }
 
   // ── Practice ────────────────────────────────────────────────────────────────
@@ -62,25 +63,27 @@
   function practice(g, a, m) {
     var url = '?grado=' + g + '&area=' + a + (m != null ? '&meta=' + m : '');
     history.replaceState(null, '', url);
-    var i = 0, ok = 0;
+    var i = 0, ok = 0, ok2 = 0;
     var head = function () { var G = grade(g); return top(T(G.short_es, G.short_en) + ' · ' + areaName(a) + (m != null ? ' · ' + T(G.goals[a][m][0], G.goals[a][m][1]) : ''), i, N); };
     (function step() {
-      if (i >= N) return practiceEnd(g, a, m, ok);
+      if (i >= N) return practiceEnd(g, a, m, ok, ok2);
       var q = CKM.question(g, a, m, lang);
-      ask(head, q, function (right) { if (right) ok++; CKP.record(g, a, q.g, right); }, function () { i++; step(); });
+      ask(head, q, function (right, info) { if (right) ok++; else if (info.solved) ok2++; CKP.record(g, a, q.g, right); }, function () { i++; step(); }, true);
     })();
   }
 
-  function practiceEnd(g, a, m, ok) {
+  function practiceEnd(g, a, m, ok, ok2) {
+    ok2 = ok2 || 0;
     CKP.session(g, a, ok, N, 'practica');
     if (window.ckUso) ckUso('practica', a + '-' + g);
-    view = function () { practiceEnd(g, a, m, ok); };
+    view = function () { practiceEnd(g, a, m, ok, ok2); };
     var stars = ok >= 9 ? 3 : ok >= 7 ? 2 : ok >= 5 ? 1 : 0, G = grade(g);
     var msg = stars === 3 ? T('¡Lo dominas! Prueba el siguiente grado o una meta nueva.', 'You’ve got it! Try the next grade or a new goal.')
       : stars >= 1 ? T('¡Vas muy bien! Una ronda más y lo dominas.', 'You’re doing great! One more round and you’ve got it.')
       : T('Sigue practicando: imprime una ficha de este tema y vuelve a intentarlo.', 'Keep practicing: print a worksheet on this topic and try again.');
     app.innerHTML = card('<h2 class="pq-h2">' + T('¡Terminaste!', 'All done!') + '</h2><div class="pq-stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
-      '<p class="pq-note"><b>' + ok + '/' + N + '</b> ' + T('correctas', 'correct') + '. ' + esc(msg) + '</p>' +
+      '<p class="pq-note"><b>' + ok + '/' + N + '</b> ' + T('a la primera', 'on the first try') +
+      (ok2 ? ' · <b>' + ok2 + '</b> ' + T('más en el segundo intento 💪', 'more on the second try 💪') : '') + '. ' + esc(msg) + '</p>' +
       '<div class="pq-btns"><button type="button" class="pq-btn" id="pqAgain">🔁 ' + T('Otra ronda', 'Another round') + '</button>' +
       '<button type="button" class="pq-btn alt" id="pqChange">🎯 ' + T('Cambiar tema', 'Change topic') + '</button>' +
       '<a class="pq-btn alt" href="/grado/' + G.slug + '/">🖨️ ' + T('Fichas de ', 'Worksheets for ') + esc(T(G.short_es, G.short_en)) + '</a>' +

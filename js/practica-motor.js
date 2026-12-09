@@ -229,7 +229,7 @@
   function question(gid, area, goal, lang) {
     if (area === 'math') {
       var gens = MATH[gid], i = goal == null ? R(0, gens.length - 1) : goal;
-      var q = gens[i](); q.g = i; q.area = 'math'; return q;
+      var q = gens[i](); q.g = i; q.area = 'math'; q.gid = gid; return q;
     }
     var bank = DATA.ela[gid][lang], pool = goal == null ? bank : bank.filter(function (x) { return x.g === goal; });
     if (!pool.length) pool = bank;
@@ -260,9 +260,63 @@
       speechSynthesis.speak(u);
     } catch (e) { /* no voice available */ }
   }
-  var PRAISE = [['¡Muy bien! 🎉', 'Great job! 🎉'], ['¡Excelente! ⭐', 'Excellent! ⭐'], ['¡Correcto! 👏', 'Correct! 👏'], ['¡Eso es! 🙌', 'That’s it! 🙌']];
-  // Draws q into el; calls onAnswer(ok) once the child picks an option.
-  function render(el, q, lang, onAnswer) {
+  // Praise mixes the result with the effort ("you thought it through"), not only "correct".
+  var PRAISE = [['¡Muy bien! 🎉', 'Great job! 🎉'], ['¡Pensaste muy bien! 🧠', 'Great thinking! 🧠'], ['¡Correcto! 👏', 'Correct! 👏'], ['¡Eso es! Sigue así 💪', 'That’s it! Keep going 💪']];
+  var PRAISE_RETRY = [['¡No te rendiste y lo lograste! 💪', 'You didn’t give up and got it! 💪'], ['¡Lo pensaste otra vez y lo lograste! 🌟', 'You thought again and got it! 🌟']];
+  var TRY_AGAIN = ['¡Buen intento! Piénsalo otra vez 💪', 'Good try! Think again 💪'];
+  var SOFT = '#f59e0b';   // mistakes in soft orange, not red: less discouraging for 4–6 year-olds
+
+  // A method hint per math goal (same order as MATH). It never gives the answer: it is shown
+  // after the first mistake, and again under the answer after the second.
+  var HINT = {
+    prek: [['Toca cada uno con el dedo y cuenta en voz alta.', 'Touch each one and count out loud.'],
+      ['Cuenta con los dedos hasta llegar a ese número.', 'Count on your fingers up to that number.'],
+      ['Cuenta cada grupo y compara: ¿cuál número es más grande?', 'Count each group and compare: which number is bigger?'],
+      ['Fíjate en los lados y en las puntas de la figura.', 'Look at the sides and corners of the shape.'],
+      ['Di los colores en voz alta: ¿qué se repite?', 'Say the colors out loud: what repeats?']],
+    k: [['Sigue contando desde el último número.', 'Keep counting from the last number.'],
+      ['Después es uno más; antes es uno menos.', 'After means one more; before means one less.'],
+      ['Juntar es sumar; quitar es restar. Cuenta los dibujos.', 'Putting together is adding; taking away is subtracting. Count the pictures.'],
+      ['En la recta numérica, el número mayor está más a la derecha.', 'On a number line, the greater number is further right.'],
+      ['Piensa en un objeto de verdad con esa forma.', 'Think of a real object with that shape.']],
+    g1: [['Empieza en el número más grande y cuenta hacia adelante para sumar, o hacia atrás para restar.', 'Start at the bigger number and count up to add, or count back to subtract.'],
+      ['Las decenas van a la izquierda y las unidades a la derecha.', 'Tens go on the left and ones on the right.'],
+      ['¿Le dan más (sumar) o se van (restar)?', 'Do they get more (add) or do some leave (subtract)?'],
+      ['La aguja corta marca la hora. Si la larga apunta al 6, son y media.', 'The short hand shows the hour. If the long hand points to 6, it is half past.'],
+      ['Mitad es partir en 2 partes iguales; un cuarto, en 4 partes iguales.', 'Half means 2 equal parts; a fourth means 4 equal parts.']],
+    g2: [['Suma o resta primero las decenas y luego las unidades.', 'Add or subtract the tens first, then the ones.'],
+      ['Centenas, decenas, unidades: cada lugar vale 10 veces más que el de su derecha.', 'Hundreds, tens, ones: each place is worth 10 times the one to its right.'],
+      ['Suma primero las monedas grandes: 25¢, luego 10¢, 5¢ y 1¢.', 'Add the big coins first: 25¢, then 10¢, 5¢ and 1¢.'],
+      ['Cuenta de 5 en 5 minutos; 60 minutos hacen una hora.', 'Count minutes by 5s; 60 minutes make an hour.'],
+      ['Grupos iguales: suma el mismo número varias veces.', 'Equal groups: add the same number several times.']],
+    g3: [['Multiplicar es sumar grupos iguales; dividir es repartir en grupos iguales.', 'Multiplying is adding equal groups; dividing is sharing into equal groups.'],
+      ['Abajo va el total de partes; arriba, las partes pintadas.', 'The bottom number is all the parts; the top is the colored parts.'],
+      ['Área = largo × ancho. Perímetro = la suma de todos los lados.', 'Area = length × width. Perimeter = all the sides added up.'],
+      ['Primero calcula cuántas trae en los sobres; luego súmalas a las que tenía.', 'First work out how many are in the packs, then add the ones they had.'],
+      ['Mira la cifra de la derecha: si es 5 o más, sube; si es menos de 5, se queda.', 'Look at the digit to the right: 5 or more rounds up, less than 5 stays.']],
+    g4: [['Multiplica por partes (decenas y unidades por separado) y luego suma.', 'Multiply in parts (tens and ones separately), then add.'],
+      ['Busca cuántas veces cabe; lo que sobra es el residuo.', 'Find how many times it fits; what is left over is the remainder.'],
+      ['Equivalentes: multiplica arriba y abajo por el mismo número. Mismo denominador: suma solo los de arriba.', 'Equivalent: multiply top and bottom by the same number. Same denominator: add only the tops.'],
+      ['Las décimas son la primera cifra después del punto. Compara cifra por cifra.', 'Tenths are the first digit after the point. Compare digit by digit.'],
+      ['Recto = 90°. Menos de 90° es agudo; más de 90° es obtuso.', 'Right = 90°. Less than 90° is acute; more than 90° is obtuse.']],
+    g5: [['Alinea los puntos decimales antes de sumar o restar.', 'Line up the decimal points before adding or subtracting.'],
+      ['Busca un mismo denominador, suma y después simplifica.', 'Find a common denominator, add, then simplify.'],
+      ['Multiplica arriba por arriba y abajo por abajo; luego simplifica.', 'Multiply top by top and bottom by bottom, then simplify.'],
+      ['Volumen = largo × ancho × alto.', 'Volume = length × width × height.'],
+      ['El primer número es hacia la derecha; el segundo, hacia arriba.', 'The first number goes right; the second goes up.']],
+  };
+  var HINT_READ = ['Lee la pregunta despacio; puedes tocar 🔊 para escucharla.', 'Read the question slowly; you can tap 🔊 to hear it.'];
+  var HINT_PASSAGE = ['Lee el texto otra vez y busca la respuesta ahí.', 'Read the text again and look for the answer there.'];
+  function hintFor(q) {
+    if (q.area === 'math') return (HINT[q.gid] || [])[q.g] || HINT_READ;
+    return q.passage ? HINT_PASSAGE : HINT_READ;
+  }
+
+  // Draws q into el; calls onAnswer(firstTry, {solved, tries}) once the question is over.
+  // opts.retry (practice): a mistake gives a hint and a second try before showing the
+  // answer. Without it (level test, which must measure) there is one try.
+  function render(el, q, lang, onAnswer, opts) {
+    var retry = !!(opts && opts.retry), tries = 0;
     var qt = txt(q.q, lang), html = '';
     if (q.passage) html += '<div class="pq-passage"><b>' + esc(q.passage.t) + '</b>' + esc(q.passage.x) + '</div>';
     html += '<div class="pq-q"><span>' + esc(qt) + '</span>' + (q.noSay ? '' : '<button type="button" class="pq-say" aria-label="' + (lang === 'en' ? 'Read aloud' : 'Leer en voz alta') + '">🔊</button>') + '</div>';
@@ -277,11 +331,20 @@
     el.querySelectorAll('.pq-opt').forEach(function (b) {
       b.addEventListener('click', function () {
         var i = +b.dataset.i, ok = i === q.a, msg = el.querySelector('.pq-msg');
+        tries++;
+        var hint = '<span class="pq-hint">💡 ' + esc(txt(hintFor(q), lang)) + '</span>';
+        if (!ok && retry && tries === 1) {
+          b.disabled = true; b.classList.add('no');
+          msg.innerHTML = esc(txt(TRY_AGAIN, lang)) + hint;
+          msg.style.color = SOFT;
+          return;
+        }
         el.querySelectorAll('.pq-opt').forEach(function (x) { x.disabled = true; if (+x.dataset.i === q.a) x.classList.add('ok'); });
         if (!ok) b.classList.add('no');
-        msg.textContent = ok ? txt(pick(PRAISE), lang) : (lang === 'en' ? 'Almost! The answer is: ' : '¡Casi! La respuesta es: ') + txt(q.o[q.a], lang);
-        msg.style.color = ok ? '#22c55e' : '#f87171';
-        onAnswer(ok);
+        if (ok) msg.textContent = txt(pick(tries === 1 ? PRAISE : PRAISE_RETRY), lang);
+        else msg.innerHTML = esc((lang === 'en' ? 'Good try! The answer is: ' : '¡Buen intento! La respuesta es: ') + txt(q.o[q.a], lang)) + hint;
+        msg.style.color = ok ? '#22c55e' : SOFT;
+        onAnswer(ok && tries === 1, { solved: ok, tries: tries });
       });
     });
   }
