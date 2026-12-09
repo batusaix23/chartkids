@@ -45,7 +45,7 @@ textarea{min-height:170px;resize:vertical}
 .go{display:block;width:100%;margin-top:18px;padding:15px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;font:900 1.1rem 'Nunito',sans-serif;cursor:pointer}
 .go:disabled{opacity:.6;cursor:wait}
 .msg{margin-top:12px;padding:11px 14px;border-radius:12px;font-weight:800;display:none}
-.msg.on{display:block}.msg.err{background:rgba(239,68,68,.15);color:#fca5a5}.msg.ok{background:rgba(34,197,94,.12);color:#86efac}
+.hint-name{display:block;margin-top:4px;font-size:.78rem;opacity:.75}.msg.on{display:block}.msg.care{background:rgba(124,58,237,.14);color:#e9d5ff;font-weight:700;line-height:1.5}.msg.care small{display:block;margin-top:8px;font-weight:600;opacity:.85}.msg.err{background:rgba(239,68,68,.15);color:#fca5a5}.msg.ok{background:rgba(34,197,94,.12);color:#86efac}
 .file{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .hint{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:6px}
 #reader{display:none;margin-top:22px}
@@ -93,7 +93,8 @@ textarea{min-height:170px;resize:vertical}
   <section class="panel on" id="p-crea">
     <div class="row">
       <div><label class="f" for="name" data-es="Nombre del protagonista" data-en="Main character's name">Nombre del protagonista</label>
-        <input type="text" id="name" maxlength="30" autocomplete="off" data-ph-es="Ej. Sofía" data-ph-en="E.g. Sophie" placeholder="Ej. Sofía"></div>
+        <input type="text" id="name" maxlength="30" autocomplete="off" data-ph-es="Ej. Sofía" data-ph-en="E.g. Sophie" placeholder="Ej. Sofía">
+        <small class="hint-name" data-es="Puedes usar un apodo. El nombre solo se usa para escribir la historia y no se guarda." data-en="You can use a nickname. The name is only used to write the story and is not saved.">Puedes usar un apodo. El nombre solo se usa para escribir la historia y no se guarda.</small></div>
       <div><label class="f" for="age" data-es="Edad" data-en="Age">Edad</label>
         <select id="age"></select></div>
     </div>
@@ -178,7 +179,9 @@ textarea{min-height:170px;resize:vertical}
               en: ['🤝 sharing', '🦁 being brave', '💬 telling the truth', '🪥 brushing teeth', '🌙 going to bed early', '🧹 helping at home', '🥦 eating vegetables', '💛 being a good friend'] },
   };
   const T = {
-    es: { needName: 'Escribe el nombre del protagonista.', blocked: 'Usa otras palabras, por favor: algo no es apropiado para un cuento infantil.',
+    es: { care: '💜 Parece que escribiste algo triste o que da miedo. Si algo así te pasa a ti, cuéntaselo a un adulto de confianza: tu mamá, tu papá, tu maestra o tu maestro. No estás solo. Puedes cambiar las palabras para crear tu historia.',
+          careAdult: 'Para papás y maestros: si su hijo escribe sobre daño, miedo o tristeza, hablen con calma y sin juzgar. En EE. UU., Childhelp: 1-800-422-4453 (24 h).',
+          needName: 'Escribe el nombre del protagonista.', blocked: 'Usa otras palabras, por favor: algo no es apropiado para un cuento infantil.',
           writing: '✍️ Escribiendo tu historia… (unos segundos)', limit: 'Ya crearon 10 historias hoy. ¡Mañana hay más! Mientras, prueba el Lector de cuentos.',
           busy: 'La IA está descansando en este momento. Intenta más tarde o usa el Lector de cuentos.', rate: 'Vas muy rápido 🙂 Espera un minuto e intenta de nuevo.',
           noText: 'Pega un cuento o sube un archivo primero.', tooBig: 'El archivo es muy grande (máximo 10 MB).', badFile: 'No pude leer ese archivo. Prueba con .txt o .pdf.',
@@ -186,7 +189,9 @@ textarea{min-height:170px;resize:vertical}
           noVoice: '🔇 Este dispositivo no tiene voz en español. Puedes leer el cuento en pantalla o instalar una voz en español en la configuración del dispositivo.',
           noVoiceEn: '🔇 Este dispositivo no tiene voz en inglés.', empty: 'Aún no hay historias guardadas. ¡Crea la primera!',
           open: 'Abrir', untitled: 'Mi cuento', ages: n => `${n} años`, pause: '⏸️ Pausa' },
-    en: { needName: "Write the main character's name.", blocked: 'Please use other words: something is not right for a kids story.',
+    en: { care: '💜 It looks like you wrote something sad or scary. If something like this is happening to you, tell an adult you trust: your mom, dad or teacher. You are not alone. You can change the words to make your story.',
+          careAdult: 'For parents and teachers: if your child writes about harm, fear or sadness, talk calmly and without judging. In the US, Childhelp: 1-800-422-4453 (24/7).',
+          needName: "Write the main character's name.", blocked: 'Please use other words: something is not right for a kids story.',
           writing: '✍️ Writing your story… (a few seconds)', limit: '10 stories made today already. More tomorrow! Meanwhile, try the Story reader.',
           busy: 'The AI is resting right now. Try later or use the Story reader.', rate: 'Too fast 🙂 Wait a minute and try again.',
           noText: 'Paste a story or upload a file first.', tooBig: 'The file is too big (10 MB max).', badFile: "Couldn't read that file. Try .txt or .pdf.",
@@ -238,6 +243,13 @@ textarea{min-height:170px;resize:vertical}
                 place: $('place').value.trim(), lesson: $('lesson').value.trim(),
                 length: document.querySelector('input[name=len]:checked').value };
     if (!f.name) { showMsg('createMsg', t().needName); $('name').focus(); return; }
+    const worry = window.KidSafe && KidSafe.findConcern && KidSafe.findConcern([f.name, f.companion, f.place, f.lesson].join(' '));
+    if (worry) {
+      const m = $('createMsg');
+      m.innerHTML = esc(t().care) + '<small>' + esc(t().careAdult) + '</small>';
+      m.className = 'msg on care';
+      return;
+    }
     if (unsafe(f.name, f.companion, f.place, f.lesson)) { showMsg('createMsg', t().blocked); return; }
     const btn = $('create'); btn.disabled = true; showMsg('createMsg', t().writing, 'ok');
     try {

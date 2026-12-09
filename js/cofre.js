@@ -111,14 +111,15 @@
     const have = new Set(get('ck_stickers', []).map(s => s.id));
     let isPremium = false;
     try { isPremium = localStorage.getItem('chartkids_premium') === 'true'; } catch (e) {}
-    const goldLeft = GOLD.filter(s => !have.has(s[0]));
-    const set0 = isPremium && goldLeft.length && Math.random() < 0.5 ? goldLeft : STICKERS;
-    const fresh = set0.filter(s => !have.has(s[0]));
-    const sticker = (fresh.length ? pick(fresh) : pick(set0))[0];
+    // Same luck for everyone. Premium gets MORE, not better odds: every chest also brings the
+    // next golden sticker of the collection, in order, until it is complete.
+    const fresh = STICKERS.filter(s => !have.has(s[0]));
+    const sticker = (fresh.length ? pick(fresh) : pick(STICKERS))[0];
+    const goldNext = isPremium ? GOLD.find(s => !have.has(s[0])) : null;
     const r = Math.random();
     const extra = r < 0.4 ? await listPrize(pick(SHEET_CATS), 'ficha')
       : r < 0.85 ? coupon() : await listPrize('certificados', 'certificado');
-    return { sticker, extra: extra || coupon() };
+    return { sticker, gold: goldNext ? goldNext[0] : null, extra: extra || coupon() };
   }
 
   // ── chest window ──
@@ -130,6 +131,13 @@
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ckcf-x')) m.remove(); });
     document.body.appendChild(m);
     return m;
+  }
+  // Premium bonus: the next golden sticker (older saved prizes have none).
+  function goldHTML(id, es) {
+    const g = id && GOLD.find(s => s[0] === id);
+    if (!g) return '';
+    return `<div class="ckcf-prize ckcf-sticker"><div class="ckcf-pe ckcf-big">${g[1]}</div><div><b>${es ? '¡Y un sticker DORADO de Premium! 👑' : 'And a Premium GOLDEN sticker! 👑'}</b>
+      <span>${esc(es ? g[2] : g[3])}</span></div></div>`;
   }
   function prizeHTML(p) {
     const es = curLang() === 'es';
@@ -150,7 +158,7 @@
     const album = window.ckAlbum ? `<button type="button" class="ckcf-btn" onclick="ckAlbum.open('${gold ? 'gold' : 'normal'}')">🏷️ ${es ? 'Ver mi álbum' : 'See my album'}</button>` : '';
     const t = window.ckAlbum ? ckAlbum.total() : { have: n, of: STICKERS.length };
     return `<div class="ckcf-prize ckcf-sticker"><div class="ckcf-pe ckcf-big">${st[1]}</div><div><b>${gold ? (es ? '¡Sticker DORADO! 👑' : 'GOLDEN sticker! 👑') : (es ? '¡Sticker nuevo!' : 'New sticker!')}</b>
-      <span>${esc(es ? st[2] : st[3])}</span><small>${es ? `Álbum: ${t.have} de ${t.of}` : `Album: ${t.have} of ${t.of}`}</small>${album}</div></div>${extra}`;
+      <span>${esc(es ? st[2] : st[3])}</span><small>${es ? `Álbum: ${t.have} de ${t.of}` : `Album: ${t.have} of ${t.of}`}</small>${album}</div></div>${goldHTML(p.gold, es)}${extra}`;
   }
 
   function open() {
@@ -187,7 +195,8 @@
       all[ctx.id] = all[ctx.id] || {};
       all[ctx.id][week()] = { date: today, ...prize };
       set('ck_cofres', all);
-      set('ck_stickers', [...get('ck_stickers', []), { id: prize.sticker, date: today }]);
+      const won = [{ id: prize.sticker, date: today }].concat(prize.gold ? [{ id: prize.gold, date: today }] : []);
+      set('ck_stickers', [...get('ck_stickers', []), ...won]);
       chest.classList.add('ckcf-open');
       chest.textContent = '✨';
       if (window.ckFx) ckFx.rain(90);

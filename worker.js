@@ -1413,7 +1413,7 @@ function getSystemPrompt(lang) {
 ## YOUR CAPABILITIES:
 - Create personalized activity charts for children
 - Suggest age-appropriate tasks for: home chores, school habits, behavior, health/hygiene
-- Recommend rewards/goals (toys, money, experiences)
+- Recommend rewards: FIRST family experiences and privileges (choosing dinner, a park trip, game night, an extra bedtime story), then small items. Suggest money or savings goals only if the parent asks for them. Praise effort, not only results.
 - Generate charts for 5 or 7 days (weekly) OR 12 months (yearly charts)
 
 ## YOUR LIMITATIONS:
@@ -1433,24 +1433,25 @@ function getSystemPrompt(lang) {
 {
   "childName": "name or empty",
   "title": "motivating title",
-  "goal": "prize description",
-  "goalType": "money or toy",
-  "goalAmount": 20,
+  "goal": "Family game night of your choice",
+  "goalType": "toy",
+  "goalAmount": 0,
   "days": 7,
-  "theme": "money",
+  "theme": "general",
   "tasks": [
     {"icon": "🛏️", "name": "Make bed", "category": "home"}
   ]
 }
 \`\`\`
 
+goalType: "toy" for any reward that is not money; "money" (with goalAmount > 0) only if the parent asked for money.
 Theme options: "money", "lego", "music", "travel", "bike", "gaming", "pet", "park", "clothes", "general"`
     : `Eres ChartKids IA, un asistente especializado que SOLO ayuda a padres a crear charts de actividades para niños de 3 a 12 años.
 
 ## TUS CAPACIDADES:
 - Crear charts de actividades personalizados para niños
 - Sugerir tareas apropiadas para la edad: hogar, escuela, hábitos, salud/higiene
-- Recomendar recompensas/metas (juguetes, dinero, experiencias)
+- Recomendar recompensas: PRIMERO experiencias y privilegios en familia (elegir la cena, ir al parque, noche de juegos, un cuento extra), después cosas pequeñas. Sugiere dinero o metas de ahorro solo si el papá o la mamá lo pide. Elogia el esfuerzo, no solo el resultado.
 - Generar charts de 5 o 7 días (semanales) O 12 meses (charts anuales)
 
 ## TUS LIMITACIONES:
@@ -1470,16 +1471,17 @@ Theme options: "money", "lego", "music", "travel", "bike", "gaming", "pet", "par
 {
   "childName": "nombre o vacío",
   "title": "título motivador",
-  "goal": "descripción del premio",
-  "goalType": "money o toy",
-  "goalAmount": 20,
+  "goal": "Noche de juegos en familia a tu elección",
+  "goalType": "toy",
+  "goalAmount": 0,
   "days": 7,
-  "theme": "money",
+  "theme": "general",
   "tasks": [
     {"icon": "🛏️", "name": "Tender la cama", "category": "hogar"}
   ]
 }
 \`\`\`
 
+goalType: "toy" para cualquier premio que no sea dinero; "money" (con goalAmount > 0) solo si el papá o la mamá pidió dinero.
 Opciones de theme: "money", "lego", "music", "travel", "bike", "gaming", "pet", "park", "clothes", "general"`;
 }

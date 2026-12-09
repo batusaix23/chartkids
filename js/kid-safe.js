@@ -28,6 +28,21 @@
   // Word starts — catch plurals/conjugations and obvious variants.
   const STEMS = ['asesin','murder','suicid','desnud','pornogr','sangrient','ensangrent','decapit','mutil','nazi'];
 
+  // Phrases that may mean a child is sad, scared or being hurt. They are not "bad words":
+  // pages answer with care (talk to a trusted adult) instead of "use other words".
+  const CONCERN = [
+    'me quiero morir', 'quiero morir', 'no quiero vivir', 'matarme', 'hacerme dano', 'me pega', 'me pegan',
+    'me golpea', 'me golpean', 'me lastima', 'me lastiman', 'abusan de mi', 'abuso', 'me hacen bullying',
+    'me molestan en la escuela', 'nadie me quiere', 'estoy muy triste', 'tengo mucho miedo', 'me cortan', 'cortarme',
+    'want to die', 'kill myself', 'hurt myself', 'hits me', 'hit me', 'hurts me', 'abuse', 'abused', 'bullied',
+    'bully me', 'nobody loves me', 'i am so sad', 'im so sad', 'i am very scared', 'cut myself',
+  ];
+  function findConcern(text) {
+    const t = ' ' + normalize(text).replace(/\s+/g, ' ') + ' ';
+    for (const c of CONCERN) if (t.includes(' ' + c + ' ')) return c;
+    return t.includes(' suicid') ? 'suicid' : null;
+  }
+
   function normalize(text) {
     return String(text || '').toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -46,5 +61,5 @@
     return null;
   }
 
-  root.KidSafe = { findBlocked, normalize };
+  root.KidSafe = { findBlocked, findConcern, normalize };
 })(typeof window !== 'undefined' ? window : globalThis);
