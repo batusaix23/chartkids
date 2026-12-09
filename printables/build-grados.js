@@ -50,6 +50,60 @@ function resourcesFor(gradeId) {
   return [...out.values()];
 }
 
+// ── 12-week path: what to do each week (2 goals to practice + 3 sheets to print) ──
+// Difficulty climbs by block (weeks 1–4 easy, 5–8 medium, 9–12 hard); sheets are picked
+// in a fixed order so a week never repeats another's. Progress: localStorage ck_camino.
+const PATH_WEEKS = 12;
+const PATH_DIFF = w => (w < 4 ? 'facil' : w < 8 ? 'medio' : 'dificil');
+function pathSheets(gradeId) {
+  const pools = { math: [], ela: [], other: [] };
+  for (const [cat, m] of Object.entries(manifests)) {
+    const sub = G.subjectOf(cat), key = sub === 'math' || sub === 'ela' ? sub : 'other';
+    for (const it of m.items) if (it.grades.includes(gradeId)) pools[key].push({ ...it, cat, href: it.href || L.itemUrl(cat, it.slug) });
+  }
+  // interleave categories so "other" alternates logic, emotions, art…
+  for (const k of Object.keys(pools)) pools[k].sort((a, b) => a.slug.localeCompare(b.slug)).sort((a, b) => (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
+  const used = new Set();
+  const pick = (list, w) => {
+    const byDiff = list.filter(it => it.diff === PATH_DIFF(w));
+    const src = byDiff.length >= 4 ? byDiff : list;
+    if (!src.length) return null;
+    const cats = [...new Set(src.map(it => it.cat))];
+    const cat = cats[w % cats.length], inCat = src.filter(it => it.cat === cat);
+    const start = Math.floor(w / cats.length) % inCat.length;
+    for (let k = 0; k < inCat.length; k++) {
+      const it = inCat[(start + k) % inCat.length];
+      if (!used.has(it.href)) { used.add(it.href); return it; }
+    }
+    return src.find(it => !used.has(it.href) && used.add(it.href)) || null;
+  };
+  return Array.from({ length: PATH_WEEKS }, (_, w) => ['math', 'ela', 'other'].map(k => pick(pools[k], w)).filter(Boolean));
+}
+function pathSection(g) {
+  const weeks = pathSheets(g.id), M = g.goals.math, E = g.goals.ela;
+  const DIFF_TXT = { facil: ['Fácil', 'Easy'], medio: ['Medio', 'Medium'], dificil: ['Difícil', 'Hard'] };
+  const cards = weeks.map((sheets, w) => {
+    const mi = w % M.length, ei = w % E.length, d = DIFF_TXT[PATH_DIFF(w)];
+    return `<div class="gr-week" data-week="${w + 1}">
+      <div class="gr-week-head">${T(`Semana ${w + 1}`, `Week ${w + 1}`, 'b')}${T(d[0], d[1], 'small')}</div>
+      <ul>
+        <li>${T('🔢 ' + M[mi][0], '🔢 ' + M[mi][1])} ${T('Practicar', 'Practice', 'a', ` href="/practica.html?grado=${g.id}&area=math&meta=${mi}"`)}</li>
+        <li>${T('📖 ' + E[ei][0], '📖 ' + E[ei][1])} ${T('Practicar', 'Practice', 'a', ` href="/practica.html?grado=${g.id}&area=ela&meta=${ei}"`)}</li>
+        ${sheets.map(it => `<li>🖨️ ${T(it.title_es, it.title_en, 'a', ` href="${it.href}"`)}</li>`).join('')}
+      </ul>
+      <label class="gr-week-done"><input type="checkbox"> ${T('Semana hecha', 'Week done')}</label>
+    </div>`;
+  }).join('');
+  return `<section class="ap-how gr-path" id="camino" data-grade="${g.id}">
+    ${T(`🗓️ Camino de ${PATH_WEEKS} semanas para ${g.es}`, `🗓️ ${PATH_WEEKS}-week path for ${g.en}`, 'h2')}
+    ${T('Unos 15 minutos al día: cada semana, dos metas para practicar en línea y tres fichas para imprimir. La dificultad sube poco a poco.', 'About 15 minutes a day: each week, two goals to practice online and three sheets to print. It gets harder little by little.', 'p')}
+    <div class="gr-weeks">${cards}</div>
+    <script>(function(){var s=document.currentScript.closest('.gr-path'),g=s.dataset.grade,K='ck_camino',all;try{all=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){all={}}var done=all[g]||[];
+s.querySelectorAll('.gr-week').forEach(function(c){var n=+c.dataset.week,b=c.querySelector('input');b.checked=done.indexOf(n)>-1;c.classList.toggle('on',b.checked);
+b.addEventListener('change',function(){done=done.filter(function(x){return x!==n});if(b.checked)done.push(n);all[g]=done;c.classList.toggle('on',b.checked);try{localStorage.setItem(K,JSON.stringify(all))}catch(e){}});});})();</script>
+  </section>`;
+}
+
 function resCard(r, gradeId) {
   const href = `/${r.page}?grado=${gradeId}` + (r.g ? `&tema=${r.g}&n=${encodeURIComponent(r.n_es)}&ne=${encodeURIComponent(r.n_en)}` : '');
   return `<a class="ap-res" href="${href}" style="--c:${r.color}"><span class="ap-res-emoji">${r.emoji}</span>${T(r.n_es, r.n_en, 'span', ' class="ap-res-name"')}<span class="ap-res-count"><b>${r.items.length}</b> ${T('fichas', 'worksheets')}</span></a>`;
@@ -206,6 +260,8 @@ G.GRADES.forEach((g, gi) => {
     ${T('Una prueba de nivel de 10 minutos, rondas de práctica de cada meta y su progreso guardado en este dispositivo. Gratis.', 'A 10-minute level test, practice rounds for every goal and progress saved on this device. Free.', 'p')}
     <div class="ap-extras" style="margin-top:10px">${T('🧭 Prueba de nivel', '🧭 Level test', 'a', ' class="ap-extra" href="/prueba-nivel.html"')}${T(`🔢 Practicar matemáticas de ${g.short_es}`, `🔢 Practice ${g.short_en} math`, 'a', ` class="ap-extra" href="/practica.html?grado=${g.id}&area=math"`)}${T(`📖 Practicar lectura de ${g.short_es}`, `📖 Practice ${g.short_en} reading`, 'a', ` class="ap-extra" href="/practica.html?grado=${g.id}&area=ela"`)}${T('📈 Progreso y 🤖 explicaciones con IA', '📈 Progress and 🤖 AI explanations', 'a', ` class="ap-extra" href="/progreso-escolar.html?grado=${g.id}"`)}</div>
   </section>
+
+  ${pathSection(g)}
 
   <section class="ap-how gr-goals-box">
     ${T(`👪 Cómo ayudarle en casa en ${g.es}`, `👪 How to help at home in ${g.en}`, 'h2')}

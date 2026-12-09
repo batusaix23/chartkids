@@ -107,3 +107,14 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-
 .gr-act-e{font-size:1.8rem}
 .gr-act b{font-weight:900;line-height:1.25}
 .gr-act small{color:var(--muted);font-weight:700;font-size:.78rem}
+
+/* 12-week path (build-grados.js) */
+.gr-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.gr-week{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.gr-week.on{border-color:#22c55e;background:rgba(34,197,94,.08)}
+.gr-week-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.gr-week-head small{color:var(--muted);font-weight:700}
+.gr-week ul{list-style:none;padding:0;margin:0 0 8px;font-size:.88rem;line-height:1.45}
+.gr-week li{margin:4px 0}.gr-week a{color:#a78bfa;font-weight:800;text-decoration:none}
+.gr-week-done{font-size:.85rem;font-weight:800;cursor:pointer}
+@media print{.gr-week-done{display:none}}

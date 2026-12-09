@@ -120,14 +120,16 @@
   // ── Level test ──────────────────────────────────────────────────────────────
   // Per area: start at the grade for the child's age, 4 questions per grade.
   // 3+ right → go up a grade; 2 or fewer → go down. Stops when the edge is found.
-  var PER = 4, ORDER = CKM.GRADES;
+  // 5 questions per round (one per goal), pass with 4: guessing alone passes ~2% of the
+  // time (it was ~5% with 3 of 4), so the result is not inflated by multiple choice.
+  var PER = 5, PASS = 4, ORDER = CKM.GRADES;
   function levelStart() {
     view = levelStart;
     var kid = CKP.kid();
     app.innerHTML = card('<h2 class="pq-h2">' + T('¿Cuántos años tiene?', 'How old is your child?') + '</h2><div class="pq-pick">' +
       [3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" data-age="' + n + '">' + n + '<small>' + T('años', 'years') + '</small></button>'; }).join('') + '</div>' +
       '<p class="pq-note"><label>' + T('Nombre (opcional, solo se guarda en este dispositivo):', 'Name (optional, saved only on this device):') + '<br><input class="pq-in" id="pqName" maxlength="30" value="' + esc(kid.name || '') + '"></label></p>' +
-      '<p class="pq-note">' + T('Son unas 8 a 12 preguntas de matemáticas y otras tantas de lectura. Si tu hijo todavía no lee, léele tú las preguntas o toca 🔊.', 'About 8–12 math questions and the same for reading. If your child can’t read yet, read the questions aloud or tap 🔊.') + '</p>');
+      '<p class="pq-note">' + T('Son unas 10 a 15 preguntas de matemáticas y otras tantas de lectura (unos 10 minutos). Si tu hijo todavía no lee, léele tú las preguntas o toca 🔊.', 'About 10–15 math questions and the same for reading (about 10 minutes). If your child can’t read yet, read the questions aloud or tap 🔊.') + '</p>');
     app.querySelectorAll('[data-age]').forEach(function (b) {
       b.onclick = function () {
         var name = document.getElementById('pqName').value.trim(), k = CKP.kid();
@@ -147,7 +149,7 @@
       var head = function () { return top(areaName(area) + ' · ' + T('Ronda ', 'Round ') + round, qs, PER); };
       (function step() {
         if (qs >= PER) {
-          tried[g] = ok >= 3;
+          tried[g] = ok >= PASS;
           var up = ORDER[pos + 1], down = ORDER[pos - 1];
           if (tried[g] && up && tried[up] === undefined && round < 5) { pos++; return nextRound(); }
           if (!tried[g] && down && tried[down] === undefined && round < 5) { pos--; return nextRound(); }
