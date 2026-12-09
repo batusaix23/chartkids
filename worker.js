@@ -157,6 +157,10 @@ export default {
       }
 
       // ─── PREMIUM KIT PDFs (verified subscribers only) ──────
+      // POST /premium/check {id} — "Restaurar Premium" and the weekly re-check (ck-nav.js)
+      if (path === '/premium/check' && request.method === 'POST') {
+        return await premiumCheck(request, env);
+      }
       if (path === '/kit' && request.method === 'POST') {
         return await kitDownload(request, env);
       }
@@ -166,9 +170,27 @@ export default {
         if (!env.ADMIN_KEY) {
           return jsonResponse({ error: 'Server misconfigured: ADMIN_KEY not set' }, 500);
         }
-        const authKey = url.searchParams.get('key');
+        // Header (admin.html since 2026-12-09); ?key= kept only until the old page is gone from caches.
+        const authKey = request.headers.get('X-Admin-Key') || url.searchParams.get('key');
         if (!authKey || !timingSafeEqual(authKey, env.ADMIN_KEY)) {
           return jsonResponse({ error: 'Unauthorized' }, 401);
+        }
+        const post = request.method === 'POST';
+
+        // GET /admin/find?q=correo|nombre|ID — subscriptions matching (for support)
+        if (path === '/admin/find') {
+          return await findSubscriptions(env, url.searchParams.get('q'));
+        }
+
+        // Gift codes: POST /admin/gift {days, note} · GET /admin/gifts · POST /admin/gift/:code/revoke
+        if (path === '/admin/gift' && post) {
+          return await createGift(request, env);
+        }
+        if (path === '/admin/gifts') {
+          return await listGifts(env);
+        }
+        if (path.match(/^\/admin\/gift\/[^/]+\/revoke$/) && post) {
+          return await revokeGift(env, path.split('/')[3]);
         }
 
         // GET /admin/uso?days=7 — which features are used (Analytics Engine)
@@ -193,7 +215,7 @@ export default {
         }
 
         // POST /admin/subscription/:id/cancel
-        if (path.match(/^\/admin\/subscription\/[^/]+\/cancel$/)) {
+        if (path.match(/^\/admin\/subscription\/[^/]+\/cancel$/) && post) {
           const id = path.split('/')[3];
           return await cancelSubscription(env, id);
         }
@@ -216,7 +238,7 @@ export default {
         if (!env.ADMIN_KEY) {
           return jsonResponse({ error: 'Server misconfigured: ADMIN_KEY not set' }, 500);
         }
-        const authKey = url.searchParams.get('key');
+        const authKey = request.headers.get('X-Admin-Key') || url.searchParams.get('key');
         if (!authKey || !timingSafeEqual(authKey, env.ADMIN_KEY)) {
           return jsonResponse({ error: 'Unauthorized' }, 401);
         }
@@ -591,7 +613,7 @@ function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
   };
 }
 
@@ -730,7 +752,7 @@ async function kitDownload(request, env) {
   await env.DATA.put(rlKey, String(n + 1), { expirationTtl: 2 * 86400 });
 
   let ok;
-  try { ok = await verifySubscription(env, String(body.subscriptionID || '')); }
+  try { ok = await verifyPremium(env, body.subscriptionID); }
   catch (e) { console.error('PayPal verify failed:', e.message); return jsonResponse({ error: 'verify_unavailable' }, 503); }
   if (!ok) return jsonResponse({ error: 'not_premium' }, 403);
 
@@ -766,7 +788,7 @@ async function premioDibujo(request, env) {
 
   const sub = String(body.subscriptionID || '');
   let ok;
-  try { ok = await verifySubscription(env, sub); }
+  try { ok = await verifyPremium(env, sub); }
   catch (e) { console.error('PayPal verify failed:', e.message); return jsonResponse({ error: 'verify_unavailable' }, 503); }
   if (!ok) return jsonResponse({ error: 'not_premium' }, 403);
 
@@ -1061,17 +1083,127 @@ async function getSubscription(env, id) {
   return jsonResponse(sub);
 }
 
+// Cancels in PayPal (stops billing), then marks it here and drops the cached
+// "active" answer so kits and the AI reward stop at once instead of within 6 h.
 async function cancelSubscription(env, id) {
-  // Note: This only updates local status.
-  // For actual PayPal cancellation, you need to call PayPal API
-  // with the subscription ID using your PayPal credentials.
-
-  if (!env.DATA) {
-    return jsonResponse({ error: 'Data store not configured' }, 500);
+  if (!env.DATA) return jsonResponse({ error: 'Data store not configured' }, 500);
+  if (!PAYPAL_SUB_RE.test(id)) return jsonResponse({ error: 'bad_id' }, 400);
+  if (!paypalConfigured(env)) return jsonResponse({ error: 'not_configured' }, 503);
+  const res = await fetch(`${paypalBase(env)}/v1/billing/subscriptions/${id}/cancel`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${await paypalToken(env)}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: 'Cancelled by ChartKids support' }),
+  });
+  // 204 = cancelled now; 422 = it was not active any more (already cancelled or expired).
+  if (res.status !== 204 && res.status !== 422) {
+    return jsonResponse({ error: `paypal_${res.status}` }, 502);
   }
-
   await updateSubscriptionStatus(env, id, 'CANCELLED');
-  return jsonResponse({ success: true, message: 'Subscription marked as cancelled locally. Cancel in PayPal dashboard to stop billing.' });
+  await env.DATA.delete(`paypal:sub:${id}`);
+  return jsonResponse({ success: true, alreadyInactive: res.status === 422 });
+}
+
+// ─── PREMIUM KEYS: PayPal subscriptions and gift codes ──────
+// A premium key is a PayPal subscription ID (I-…) or a gift code made in the admin
+// panel (CK-XXXX-XXXX, KV gift:<code> = {code, note, created, exp, revoked}).
+const PAYPAL_SUB_RE = /^I-[A-Z0-9]{8,20}$/;
+const GIFT_RE = /^CK-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const GIFT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O or 1/I to misread
+const DAY_MS = 86400000;
+const PREMIUM_CHECKS_PER_IP = 20;                            // per day, brake against guessing
+
+const normKey = id => String(id || '').trim().toUpperCase().slice(0, 40);
+
+async function readGift(env, code) {
+  const g = env.DATA && await env.DATA.get(`gift:${code}`, 'json');
+  return g && !g.revoked && g.exp > Date.now() ? g : null;
+}
+
+async function verifyPremium(env, id) {
+  const key = normKey(id);
+  if (GIFT_RE.test(key)) return !!(await readGift(env, key));
+  return verifySubscription(env, key);
+}
+
+// POST /premium/check {id} → {active, kind, exp?}. Used by "Restaurar Premium" and by the
+// weekly re-check in ck-nav.js, which removes the browser's premium flag on active:false.
+async function premiumCheck(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  if (!ALLOWED_ORIGINS.includes(origin) && !(env.DEV_ALLOW_LOCAL === '1' && (!origin || LOCAL_ORIGIN.test(origin)))) {
+    return jsonResponse({ error: 'forbidden_origin' }, 403);
+  }
+  let body = {};
+  try { body = await request.json(); } catch { /* empty */ }
+  const id = normKey(body.id);
+  const isGift = GIFT_RE.test(id);
+  if (!isGift && !PAYPAL_SUB_RE.test(id)) return jsonResponse({ error: 'bad_id' }, 400);
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rlKey = `premium:chk:${new Date().toISOString().slice(0, 10)}:${ip}`;
+  const n = Number(await env.DATA.get(rlKey) || 0);
+  if (n >= PREMIUM_CHECKS_PER_IP) return jsonResponse({ error: 'rate_limited' }, 429);
+  await env.DATA.put(rlKey, String(n + 1), { expirationTtl: 2 * 86400 });
+
+  if (isGift) {
+    const g = await readGift(env, id);
+    return jsonResponse({ active: !!g, kind: 'gift', exp: g ? new Date(g.exp).toISOString() : null });
+  }
+  try {
+    return jsonResponse({ active: await verifySubscription(env, id), kind: 'paypal' });
+  } catch (e) {
+    console.error('PayPal verify failed:', e.message);
+    return jsonResponse({ error: 'verify_unavailable' }, 503);
+  }
+}
+
+// GET /admin/find?q= — subscriptions whose email, name or ID contains q (case-insensitive).
+async function findSubscriptions(env, q) {
+  const needle = String(q || '').trim().toLowerCase();
+  if (needle.length < 3) return jsonResponse({ error: 'query_too_short' }, 400);
+  const list = await env.DATA.get('subscriptions', 'json') || [];
+  const found = [];
+  for (const item of list.slice(0, 500)) {
+    const sub = await env.DATA.get(`sub:${item.id}`, 'json');
+    if (!sub) continue;
+    const hay = [sub.id, sub.email, sub.name].map(v => String(v || '').toLowerCase());
+    if (hay.some(v => v.includes(needle))) found.push(sub);
+  }
+  return jsonResponse({ subscriptions: found });
+}
+
+// POST /admin/gift {days (1–366), note} → {code, exp}
+async function createGift(request, env) {
+  let body = {};
+  try { body = await request.json(); } catch { /* empty */ }
+  const days = Math.round(Number(body.days));
+  if (!(days >= 1 && days <= 366)) return jsonResponse({ error: 'bad_days' }, 400);
+  const note = String(body.note || '').slice(0, 120);
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const raw = Array.from(bytes, b => GIFT_ALPHABET[b % GIFT_ALPHABET.length]).join('');
+  const code = `CK-${raw.slice(0, 4)}-${raw.slice(4)}`;
+  const gift = { code, note, created: new Date().toISOString(), exp: Date.now() + days * DAY_MS, revoked: false };
+  await env.DATA.put(`gift:${code}`, JSON.stringify(gift));
+  const index = await env.DATA.get('gifts', 'json') || [];
+  await env.DATA.put('gifts', JSON.stringify([code, ...index].slice(0, 500)));
+  return jsonResponse({ code, exp: new Date(gift.exp).toISOString() });
+}
+
+async function listGifts(env) {
+  const index = await env.DATA.get('gifts', 'json') || [];
+  const gifts = [];
+  for (const code of index.slice(0, 100)) {
+    const g = await env.DATA.get(`gift:${code}`, 'json');
+    if (g) gifts.push({ ...g, exp: new Date(g.exp).toISOString(), active: !g.revoked && g.exp > Date.now() });
+  }
+  return jsonResponse({ gifts });
+}
+
+async function revokeGift(env, code) {
+  const key = normKey(decodeURIComponent(code));
+  const g = GIFT_RE.test(key) && await env.DATA.get(`gift:${key}`, 'json');
+  if (!g) return jsonResponse({ error: 'not_found' }, 404);
+  await env.DATA.put(`gift:${key}`, JSON.stringify({ ...g, revoked: true }));
+  return jsonResponse({ success: true });
 }
 
 async function getWebhookLogs(env) {

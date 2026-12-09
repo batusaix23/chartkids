@@ -133,6 +133,25 @@
     const s = document.createElement('script'); s.src = '/js/uso.js'; s.defer = true; document.head.appendChild(s);
   }
 
+  // Premium lives in this browser (chartkids_premium + the PayPal I- number or CK- gift
+  // code). Once a week ask the Worker if it is still active; only an explicit
+  // {active:false} removes it, so being offline or PayPal being down never does.
+  try {
+    const PREMIUM_RECHECK_MS = 7 * 86400000;
+    const subId = localStorage.getItem('chartkids_premium_sub') || localStorage.getItem('chartkids_subscription_id') || '';
+    const last = Number(localStorage.getItem('ck_premium_checked')) || 0;
+    if (localStorage.getItem('chartkids_premium') === 'true' && subId && Date.now() - last > PREMIUM_RECHECK_MS) {
+      fetch('https://chartkids.com/api/premium/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: subId }) })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          if (!d || typeof d.active !== 'boolean') return;
+          localStorage.setItem('ck_premium_checked', String(Date.now()));
+          if (!d.active) localStorage.removeItem('chartkids_premium');
+        })
+        .catch(() => {});
+    }
+  } catch (e) { /* storage blocked: nothing to check */ }
+
   // Offline support on every page, not only the home page (sw.js).
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

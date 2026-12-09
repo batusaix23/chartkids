@@ -209,6 +209,25 @@ footer a { color: var(--accent); text-decoration: none; }
 </div>
 
 <!-- FAQ -->
+<!-- Restore Premium on a new device / after clearing the browser (Worker /premium/check) -->
+<div class="restore" id="restore">
+  <h2 data-es="¿Ya eres Premium? Restaurar" data-en="Already Premium? Restore">¿Ya eres Premium? Restaurar</h2>
+  <p data-es="¿Cambiaste de celular o borraste el navegador? Escribe el número de suscripción que empieza con I- (está en tu recibo de PayPal y en PayPal › Configuración › Pagos automáticos) o tu código de regalo CK-." data-en="New phone or cleared your browser? Type your subscription number starting with I- (it is on your PayPal receipt and in PayPal › Settings › Automatic payments) or your CK- gift code.">¿Cambiaste de celular o borraste el navegador? Escribe el número de suscripción que empieza con I- (está en tu recibo de PayPal y en PayPal › Configuración › Pagos automáticos) o tu código de regalo CK-.</p>
+  <div class="restore-row">
+    <input type="text" id="restoreId" maxlength="40" autocomplete="off" placeholder="I-XXXXXXXXXX / CK-XXXX-XXXX">
+    <button type="button" id="restoreBtn" data-es="Restaurar" data-en="Restore">Restaurar</button>
+  </div>
+  <p id="restoreMsg" role="status"></p>
+</div>
+<style>
+.restore{max-width:560px;margin:30px auto;padding:22px;border-radius:18px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.35);text-align:center}
+.restore h2{margin:0 0 8px;font-size:1.2rem}.restore p{font-size:.9rem;line-height:1.5;margin:0 0 12px}
+.restore-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.restore-row input{flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid rgba(124,58,237,.5);background:transparent;color:inherit;font-family:monospace;text-transform:uppercase}
+.restore-row button{padding:10px 20px;border-radius:12px;border:0;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer}
+#restoreMsg{margin:12px 0 0;font-weight:700}
+</style>
+
 <div class="faq">
   <h2>Preguntas frecuentes</h2>
   <div class="faq-item">
@@ -274,6 +293,45 @@ function initPayPal() {
     }
   }).render('#paypal-btn-container');
 }
+
+// ── Restaurar Premium ──
+(function () {
+  const lang = () => (localStorage.getItem('ck_lang') || (navigator.language || 'es')).startsWith('en') ? 'en' : 'es';
+  const T = (es, en) => lang() === 'en' ? en : es;
+  const L = l => document.querySelectorAll('#restore [data-es]').forEach(el => { el.textContent = el.dataset[l]; });
+  L(lang());
+  const prevSetLang = window.setLang;
+  window.setLang = function (l) { L(l === 'en' ? 'en' : 'es'); if (typeof prevSetLang === 'function') prevSetLang(l); };
+
+  const msg = document.getElementById('restoreMsg');
+  const say = (text, ok) => { msg.textContent = text; msg.style.color = ok ? '#22c55e' : '#f59e0b'; };
+  document.getElementById('restoreBtn').addEventListener('click', async () => {
+    const id = document.getElementById('restoreId').value.trim().toUpperCase();
+    if (!/^(I-[A-Z0-9]{8,20}|CK-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(id)) {
+      say(T('Revisa el número: empieza con I- (PayPal) o CK- (regalo).', 'Check the number: it starts with I- (PayPal) or CK- (gift).'));
+      return;
+    }
+    say(T('Comprobando…', 'Checking…'), true);
+    try {
+      const res = await fetch('https://chartkids.com/api/premium/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const d = await res.json();
+      if (res.status === 429) { say(T('Demasiados intentos hoy. Inténtalo mañana o escríbenos.', 'Too many tries today. Try tomorrow or write to us.')); return; }
+      if (d.active) {
+        localStorage.setItem('chartkids_premium', 'true');
+        localStorage.setItem('chartkids_premium_sub', id);
+        localStorage.setItem('ck_premium_checked', String(Date.now()));
+        say(T('¡Listo! Premium está activo otra vez en este dispositivo.', 'Done! Premium is active again on this device.'), true);
+        setTimeout(() => location.reload(), 1500);
+      } else if (d.error === 'verify_unavailable') {
+        say(T('PayPal no responde ahora. Inténtalo en unos minutos.', 'PayPal is not answering right now. Try again in a few minutes.'));
+      } else {
+        say(T('Esa suscripción no está activa. Si pagaste, escríbenos a contact@chartkids.com desde el correo de PayPal.', 'That subscription is not active. If you paid, email contact@chartkids.com from your PayPal email.'));
+      }
+    } catch (e) {
+      say(T('No hay conexión. Inténtalo de nuevo.', 'No connection. Try again.'));
+    }
+  });
+})();
 
 function showPayMsg(text) {
   let el = document.getElementById('pay-msg');

@@ -109,7 +109,7 @@ tr:hover { background: var(--surface2); }
   <div class="login-box">
     <h1>ChartKids Admin</h1>
     <p>Ingresa la clave de administrador</p>
-    <input type="password" id="adminKey" placeholder="••••••••" maxlength="32" onkeypress="if(event.key==='Enter')login()">
+    <input type="password" id="adminKey" placeholder="••••••••" maxlength="128" onkeypress="if(event.key==='Enter')login()">
     <button onclick="login()">Entrar</button>
     <p class="login-error" id="loginError">Clave incorrecta</p>
   </div>
@@ -155,7 +155,7 @@ tr:hover { background: var(--surface2); }
       <h2>Suscripciones</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="Buscar por ID...">
+          <input type="text" id="searchInput" placeholder="Correo, nombre o ID I-...">
           <button onclick="searchSubscription()">Buscar</button>
         </div>
         <button class="refresh-btn" onclick="loadSubscriptions()">🔄 Actualizar</button>
@@ -179,6 +179,25 @@ tr:hover { background: var(--surface2); }
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- Gift codes: Premium without payment (compensation, prizes, testers) -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Códigos de regalo Premium</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <select id="giftDays" style="padding:6px 10px;border-radius:8px"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="365">1 año</option></select>
+        <div class="search-box"><input type="text" id="giftNote" maxlength="120" placeholder="Para quién / motivo"><button onclick="createGift()">Crear código</button></div>
+      </div>
+    </div>
+    <div class="section-body">
+      <p id="giftNew" style="display:none;margin:0 0 12px"></p>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:.85rem">El papá lo escribe en chartkids.com/premium.html › "¿Ya eres Premium? Restaurar". Revocar lo quita en la siguiente revisión semanal, y al instante en kits y dibujo de premio.</p>
+      <div class="table-container"><table>
+        <thead><tr><th>Código</th><th>Nota</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="giftsTable"><tr><td colspan="5" class="loading"><div class="spinner"></div></td></tr></tbody>
+      </table></div>
     </div>
   </div>
 
@@ -237,7 +256,12 @@ tr:hover { background: var(--surface2); }
 const API_URL = 'https://chartkids.com/api';
 
 function getKey() { return sessionStorage.getItem('admin_key') || ''; }
-function keyParam() { return 'key=' + encodeURIComponent(getKey()); }
+// The key goes in a header, not in the URL (URLs end up in logs and history).
+function adminFetch(path, opts = {}) {
+  return fetch(API_URL + path, { ...opts, headers: { ...(opts.headers || {}), 'X-Admin-Key': getKey() } });
+}
+// Everything shown here can come from PayPal (payer name, email): escape before innerHTML.
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 
 async function login() {
   const key = document.getElementById('adminKey').value.trim();
@@ -246,7 +270,7 @@ async function login() {
   if (!key) { errEl.style.display = 'block'; return; }
 
   try {
-    const res = await fetch(`${API_URL}/admin/stats?key=${encodeURIComponent(key)}`);
+    const res = await fetch(`${API_URL}/admin/stats`, { headers: { 'X-Admin-Key': key } });
     if (res.status === 200) {
       sessionStorage.setItem('admin_key', key);
       document.getElementById('loginScreen').style.display = 'none';
@@ -281,6 +305,50 @@ async function loadDashboard() {
   loadUso();
   loadSubscriptions();
   loadWebhooks();
+  loadGifts();
+}
+
+async function loadGifts() {
+  const tbody = document.getElementById('giftsTable');
+  try {
+    const res = await adminFetch('/admin/gifts');
+    if (res.status === 401) { logout(); return; }
+    const gifts = (await res.json()).gifts || [];
+    tbody.innerHTML = gifts.length ? gifts.map(g => `
+      <tr>
+        <td style="font-family:monospace">${esc(g.code)}</td>
+        <td>${esc(g.note)}</td>
+        <td>${formatDate(g.exp)}</td>
+        <td><span class="badge badge-${g.active ? 'active' : 'cancelled'}">${g.active ? 'ACTIVO' : (g.revoked ? 'REVOCADO' : 'VENCIDO')}</span></td>
+        <td>${g.active ? `<button class="action-btn cancel" data-code="${esc(g.code)}" onclick="revokeGift(this.dataset.code)">Revocar</button>` : ''}</td>
+      </tr>`).join('') : '<tr><td colspan="5" class="empty-state">Aún no hay códigos</td></tr>';
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Error al cargar códigos</td></tr>';
+  }
+}
+
+async function createGift() {
+  const days = Number(document.getElementById('giftDays').value);
+  const note = document.getElementById('giftNote').value.trim();
+  if (!note) { alert('Escribe para quién es o el motivo.'); return; }
+  const res = await adminFetch('/admin/gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ days, note }) });
+  if (res.status === 401) { logout(); return; }
+  const d = await res.json();
+  if (!d.code) { alert('No se pudo crear (' + (d.error || 'error') + ')'); return; }
+  const box = document.getElementById('giftNew');
+  box.style.display = 'block';
+  box.innerHTML = 'Código nuevo: <b style="font-family:monospace;font-size:1.1rem">' + esc(d.code) + '</b> · vence ' + esc(formatDate(d.exp));
+  document.getElementById('giftNote').value = '';
+  loadGifts();
+}
+
+async function revokeGift(code) {
+  if (!confirm('¿Revocar el código ' + code + '? Quien lo use dejará de tener Premium.')) return;
+  const res = await adminFetch('/admin/gift/' + encodeURIComponent(code) + '/revoke', { method: 'POST' });
+  if (res.status === 401) { logout(); return; }
+  const d = await res.json();
+  if (!d.success) alert('No se pudo revocar (' + (d.error || 'error') + ')');
+  loadGifts();
 }
 
 // Anonymous usage counts (js/uso.js → Worker /uso → Analytics Engine)
@@ -289,7 +357,7 @@ async function loadUso() {
   const box = document.getElementById('usoBody');
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   try {
-    const res = await fetch(`${API_URL}/admin/uso?days=${document.getElementById('usoDays').value}&${keyParam()}`);
+    const res = await adminFetch(`/admin/uso?days=${document.getElementById('usoDays').value}`);
     if (res.status === 401) { logout(); return; }
     const d = await res.json();
     if (d.error === 'not_configured') { box.innerHTML = '<p>Falta configurar los secretos <b>CF_ACCOUNT_ID</b> y <b>CF_ANALYTICS_TOKEN</b> en el Worker.</p>'; return; }
@@ -306,7 +374,7 @@ async function loadUso() {
 
 async function loadStats() {
   try {
-    const res = await fetch(`${API_URL}/admin/stats?${keyParam()}`);
+    const res = await adminFetch(`/admin/stats`);
     if (res.status === 401) { logout(); return; }
     const data = await res.json();
 
@@ -324,32 +392,36 @@ async function loadSubscriptions() {
   tbody.innerHTML = '<tr><td colspan="6" class="loading"><div class="spinner"></div></td></tr>';
 
   try {
-    const res = await fetch(`${API_URL}/admin/subscriptions?${keyParam()}`);
+    const res = await adminFetch(`/admin/subscriptions`);
     if (res.status === 401) { logout(); return; }
     const data = await res.json();
 
-    if (!data.subscriptions || data.subscriptions.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="icon">📭</div>No hay suscripciones aún</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = data.subscriptions.map(sub => `
-      <tr>
-        <td style="font-family:monospace;font-size:0.8rem">${sub.id}</td>
-        <td><span class="badge badge-${sub.status.toLowerCase()}">${sub.status}</span></td>
-        <td>${formatDate(sub.startDate)}</td>
-        <td>${formatDate(sub.nextBilling)}</td>
-        <td>$${sub.amount}</td>
-        <td>
-          <button class="action-btn view" onclick="viewSubscription('${sub.id}')">Ver</button>
-          ${sub.status === 'ACTIVE' ? `<button class="action-btn cancel" onclick="cancelSubscription('${sub.id}')">Cancelar</button>` : ''}
-        </td>
-      </tr>
-    `).join('');
+    renderSubscriptions(data.subscriptions || [], 'No hay suscripciones aún');
   } catch (e) {
     console.error('Error loading subscriptions:', e);
     tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Error al cargar suscripciones</td></tr>';
   }
+}
+
+function renderSubscriptions(list, emptyText) {
+  const tbody = document.getElementById('subscriptionsTable');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="icon">📭</div>' + emptyText + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(sub => `
+      <tr>
+        <td style="font-family:monospace;font-size:0.8rem">${esc(sub.id)}</td>
+        <td><span class="badge badge-${esc(String(sub.status).toLowerCase())}">${esc(sub.status)}</span></td>
+        <td>${formatDate(sub.startDate)}</td>
+        <td>${formatDate(sub.nextBilling)}</td>
+        <td>$${esc(sub.amount)}</td>
+        <td>
+          <button class="action-btn view" onclick="viewSubscription(this.dataset.id)" data-id="${esc(sub.id)}">Ver</button>
+          ${sub.status === 'ACTIVE' ? `<button class="action-btn cancel" onclick="cancelSubscription(this.dataset.id)" data-id="${esc(sub.id)}">Cancelar</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
 }
 
 async function loadWebhooks() {
@@ -357,7 +429,7 @@ async function loadWebhooks() {
   log.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
 
   try {
-    const res = await fetch(`${API_URL}/admin/webhooks?${keyParam()}`);
+    const res = await adminFetch(`/admin/webhooks`);
     if (res.status === 401) { logout(); return; }
     const data = await res.json();
 
@@ -369,8 +441,8 @@ async function loadWebhooks() {
     log.innerHTML = data.events.map(event => `
       <div class="webhook-item">
         <div class="time">${formatDateTime(event.timestamp)}</div>
-        <div class="event">${event.type}</div>
-        <div class="details">${event.details || ''}</div>
+        <div class="event">${esc(event.type)}</div>
+        <div class="details">${esc(event.details || '')}</div>
       </div>
     `).join('');
   } catch (e) {
@@ -379,10 +451,19 @@ async function loadWebhooks() {
   }
 }
 
-function searchSubscription() {
+// Support: find a parent's subscription by the email or name they paid with.
+async function searchSubscription() {
   const query = document.getElementById('searchInput').value.trim();
-  if (!query) return;
-  viewSubscription(query);
+  if (query.length < 3) { alert('Escribe al menos 3 letras.'); return; }
+  const tbody = document.getElementById('subscriptionsTable');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading"><div class="spinner"></div></td></tr>';
+  try {
+    const res = await adminFetch('/admin/find?q=' + encodeURIComponent(query));
+    if (res.status === 401) { logout(); return; }
+    renderSubscriptions((await res.json()).subscriptions || [], 'Ninguna suscripción coincide con "' + esc(query) + '"');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Error al buscar</td></tr>';
+  }
 }
 
 async function viewSubscription(id) {
@@ -392,7 +473,7 @@ async function viewSubscription(id) {
   body.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
 
   try {
-    const res = await fetch(`${API_URL}/admin/subscription/${encodeURIComponent(id)}?${keyParam()}`);
+    const res = await adminFetch(`/admin/subscription/${encodeURIComponent(id)}`);
     if (res.status === 401) { logout(); return; }
     const sub = await res.json();
 
@@ -404,19 +485,19 @@ async function viewSubscription(id) {
     body.innerHTML = `
       <div class="detail-row">
         <span class="detail-label">ID</span>
-        <span class="detail-value" style="font-family:monospace;font-size:0.85rem">${sub.id}</span>
+        <span class="detail-value" style="font-family:monospace;font-size:0.85rem">${esc(sub.id)}</span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Estado</span>
-        <span class="detail-value"><span class="badge badge-${sub.status.toLowerCase()}">${sub.status}</span></span>
+        <span class="detail-value"><span class="badge badge-${esc(String(sub.status).toLowerCase())}">${esc(sub.status)}</span></span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Email</span>
-        <span class="detail-value">${sub.email || 'N/A'}</span>
+        <span class="detail-value">${esc(sub.email || 'N/A')}</span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Nombre</span>
-        <span class="detail-value">${sub.name || 'N/A'}</span>
+        <span class="detail-value">${esc(sub.name || 'N/A')}</span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Fecha de Inicio</span>
@@ -428,15 +509,15 @@ async function viewSubscription(id) {
       </div>
       <div class="detail-row">
         <span class="detail-label">Monto</span>
-        <span class="detail-value">$${sub.amount} USD/mes</span>
+        <span class="detail-value">$${esc(sub.amount)} USD/mes</span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Total Pagado</span>
-        <span class="detail-value">$${sub.totalPaid || 0} USD</span>
+        <span class="detail-value">$${esc(sub.totalPaid || 0)} USD</span>
       </div>
       ${sub.status === 'ACTIVE' ? `
         <div style="margin-top:20px;text-align:center">
-          <button class="action-btn cancel" style="padding:12px 24px;font-size:0.9rem" onclick="cancelSubscription('${sub.id}')">Cancelar Suscripción</button>
+          <button class="action-btn cancel" style="padding:12px 24px;font-size:0.9rem" onclick="cancelSubscription(this.dataset.id)" data-id="${esc(sub.id)}">Cancelar Suscripción</button>
         </div>
       ` : ''}
     `;
@@ -447,22 +528,22 @@ async function viewSubscription(id) {
 }
 
 async function cancelSubscription(id) {
-  if (!confirm('¿Seguro que quieres cancelar esta suscripción? Esta acción no se puede deshacer.')) return;
+  if (!confirm('Esto cancela el cobro en PayPal y quita Premium de inmediato. No se puede deshacer. ¿Continuar?')) return;
 
   try {
-    const res = await fetch(`${API_URL}/admin/subscription/${encodeURIComponent(id)}/cancel?${keyParam()}`, {
+    const res = await adminFetch(`/admin/subscription/${encodeURIComponent(id)}/cancel`, {
       method: 'POST'
     });
     if (res.status === 401) { logout(); return; }
     const data = await res.json();
 
     if (data.success) {
-      alert('Suscripción cancelada exitosamente');
+      alert(data.alreadyInactive ? 'Ya estaba cancelada en PayPal; quedó marcada aquí también.' : 'Cancelada en PayPal. Ya no se cobrará y Premium se quitó.');
       closeModal();
       loadSubscriptions();
       loadStats();
     } else {
-      alert('Error al cancelar: ' + (data.error || 'Unknown error'));
+      alert('No se pudo cancelar (' + (data.error || 'error') + '). Cancélala en PayPal › Suscripciones.');
     }
   } catch (e) {
     console.error('Error cancelling subscription:', e);
