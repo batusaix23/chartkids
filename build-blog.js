@@ -13,7 +13,10 @@ const AD_CLIENT = 'ca-pub-3864436143903858', AD_SLOT = '8040423908';
 const src = fs.readFileSync(path.join(__dirname, 'blog-articles.js'), 'utf8');
 const ARTICLES = new Function(src + ';return BLOG_ARTICLES;')();
 const tpl = fs.readFileSync(path.join(__dirname, 'blog-post.html'), 'utf8');
-const css = (tpl.match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1];
+// The page's own styles are the <style> block with :root (the first one is now the
+// one-line Premium/AdSense rule, which left regenerated pages unstyled).
+const css = ([...tpl.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).find(s => s.includes(':root')) || '');
+if (!css) throw new Error('blog-post.html: no <style> block with :root found');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = a => `${SITE}/blog/${a.id}/`;
 const MONTHS = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };

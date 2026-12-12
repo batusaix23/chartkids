@@ -1216,6 +1216,368 @@ const BLOG_ARTICLES = [
 
       <p>👉 <a href="/index.html">Make a chart with their reward</a> or print a <a href="/certificados.html">free certificate</a>.</p>
     `
+  },
+
+  // ── LEARNING AT HOME (Dec 2026) ──
+
+  {
+    id: 'aprender-a-leer-en-casa',
+    category: 'Learning at Home', category_es: 'Aprender en Casa',
+    emoji: '📖',
+    title: 'How to Help Your Child Learn to Read at Home (Pre-K to 1st Grade)',
+    title_es: 'Cómo Ayudar a tu Hijo a Aprender a Leer en Casa (Preescolar a 1.º)',
+    summary: 'Letter sounds, 15 minutes a day and lots of stories: a step-by-step plan for parents, plus the signs that mean it is time to ask for help.',
+    summary_es: 'Sonidos de las letras, 15 minutos al día y muchos cuentos: un plan paso a paso para papás y las señales de que conviene pedir ayuda.',
+    date: 'Diciembre 2026',
+    readTime: '7 min',
+    featured: false,
+    content_es: `
+      <p>Aprender a leer no ocurre de un día para otro: es una cadena de pequeñas habilidades que se construyen una sobre otra. La buena noticia es que casi todas se pueden practicar en casa, en ratos cortos y jugando. Esta guía resume qué practicar en cada etapa y cómo hacerlo sin presión.</p>
+
+      <h2>1. Antes de leer: escuchar los sonidos (3–5 años)</h2>
+      <p>El primer paso no tiene letras. Se llama <strong>conciencia fonológica</strong>: darse cuenta de que las palabras están hechas de sonidos. Un niño que puede decir que "sol" y "col" riman, o que "mamá" empieza con /m/, está listo para las letras.</p>
+      <ul>
+        <li><strong>Rimas en el coche:</strong> "¿Qué rima con gato? ¡Pato, zapato!".</li>
+        <li><strong>Aplaudir sílabas:</strong> ma-ri-po-sa son 4 aplausos.</li>
+        <li><strong>Veo, veo con sonidos:</strong> "Veo algo que empieza con /p/…".</li>
+      </ul>
+
+      <h2>2. Letras y sus sonidos (4–6 años)</h2>
+      <p>Más que el nombre de la letra ("eme"), importa su sonido (/m/). Enseña pocas letras a la vez, empezando por las de su nombre y las más frecuentes: m, p, s, l, t y las vocales. En español, las vocales casi siempre suenan igual, lo que facilita mucho el camino.</p>
+      <ul>
+        <li>Traza la letra con el dedo en arena, harina o en la espalda del niño.</li>
+        <li>Busca la letra del día en etiquetas, cajas de cereal y letreros.</li>
+        <li>Usa <a href="/escritura.html">fichas de trazado</a>: ver, decir y escribir la letra a la vez ayuda a recordarla.</li>
+      </ul>
+
+      <h2>3. Juntar sonidos: las primeras palabras (5–6 años)</h2>
+      <p>Cuando conoce varias letras, el siguiente paso es <strong>unirlas</strong>: m + a = ma; ma + má = mamá. Empieza con sílabas abiertas (ma, pe, si) y palabras cortas que el niño ya conoce. Si se atora, no le des la palabra: pídele que diga cada sonido despacio y luego "más rápido".</p>
+
+      <h2>4. Leer con fluidez y entender (6–7 años)</h2>
+      <p>Leer bien no es solo decir las palabras: es entender lo que dicen. Después de cada página, haz una sola pregunta sencilla: "¿Qué pasó?", "¿Por qué crees que el perro estaba triste?". Releer el mismo cuento varias veces no es aburrido para ellos: les da seguridad y velocidad.</p>
+
+      <h2>La regla de los 15 minutos</h2>
+      <p>Quince minutos al día valen más que una hora el domingo. Un buen reparto:</p>
+      <ul>
+        <li><strong>5 minutos</strong> de sonidos o letras (un juego).</li>
+        <li><strong>5 minutos</strong> en que el niño lee o "lee" contigo.</li>
+        <li><strong>5 minutos</strong> en que tú le lees un cuento que le guste, aunque sea difícil para él.</li>
+      </ul>
+      <p>Leerle en voz alta sigue siendo importante incluso cuando ya lee solo: así escucha palabras nuevas y ve que leer es un placer, no una tarea.</p>
+
+      <h2>Errores comunes de los papás</h2>
+      <ul>
+        <li><strong>Corregir cada palabra.</strong> Si el error no cambia el sentido, déjalo pasar y celebra que siguió leyendo.</li>
+        <li><strong>Comparar con hermanos o primos.</strong> Entre los 4 y los 7 años hay mucha variación normal.</li>
+        <li><strong>Usar la lectura como castigo.</strong> Leer debe sentirse como un momento juntos.</li>
+      </ul>
+
+      <h2>Cuándo pedir ayuda</h2>
+      <p>Habla con su maestra o su pediatra si a los 5 años no reconoce ninguna rima, si a mitad de 1.º grado todavía no une sonidos para leer palabras sencillas, o si hay antecedentes de dislexia en la familia. Detectarlo temprano hace una gran diferencia.</p>
+
+      <p>👉 Mira <a href="/grado/kinder/">qué se aprende en Kínder</a> y en <a href="/grado/primero/">1.º grado</a>, haz la <a href="/prueba-nivel.html">prueba de nivel gratis</a> o practica con las <a href="/practica.html?area=ela">rondas de lectura</a>.</p>
+    `,
+    content: `
+      <p>Learning to read does not happen overnight: it is a chain of small skills, each built on the one before. The good news is that almost all of them can be practiced at home, in short sessions and through play. This guide sums up what to practice at each stage and how to do it without pressure.</p>
+
+      <h2>1. Before reading: hearing the sounds (ages 3–5)</h2>
+      <p>The first step has no letters at all. It is called <strong>phonological awareness</strong>: noticing that words are made of sounds. A child who can tell you that "cat" and "hat" rhyme, or that "mom" starts with /m/, is ready for letters.</p>
+      <ul>
+        <li><strong>Rhymes in the car:</strong> "What rhymes with dog? Log, frog!"</li>
+        <li><strong>Clap the syllables:</strong> but-ter-fly is 3 claps.</li>
+        <li><strong>I spy with sounds:</strong> "I spy something that starts with /b/…"</li>
+      </ul>
+
+      <h2>2. Letters and their sounds (ages 4–6)</h2>
+      <p>More than the letter's name ("em"), what matters is its sound (/m/). Teach a few letters at a time, starting with the ones in their name and the most common ones: m, s, a, t, p, i, n. In English some letters make more than one sound, so start with the most common sound of each.</p>
+      <ul>
+        <li>Trace the letter with a finger in sand, flour or on your child's back.</li>
+        <li>Hunt for the letter of the day on labels, cereal boxes and signs.</li>
+        <li>Use <a href="/escritura.html">tracing worksheets</a>: seeing, saying and writing the letter at the same time helps them remember it.</li>
+      </ul>
+
+      <h2>3. Blending sounds: the first words (ages 5–6)</h2>
+      <p>Once they know several letters, the next step is <strong>blending</strong> them: /c/ /a/ /t/ = cat. Start with short three-letter words they already know. If they get stuck, don't give them the word: ask them to say each sound slowly and then "faster".</p>
+
+      <h2>4. Reading fluently and understanding (ages 6–7)</h2>
+      <p>Reading well is not only saying the words: it is understanding them. After each page, ask just one simple question: "What happened?", "Why do you think the dog was sad?" Rereading the same book many times is not boring for them: it builds confidence and speed.</p>
+
+      <h2>The 15-minute rule</h2>
+      <p>Fifteen minutes a day is worth more than an hour on Sunday. A good split:</p>
+      <ul>
+        <li><strong>5 minutes</strong> of sounds or letters (a game).</li>
+        <li><strong>5 minutes</strong> of your child reading, or "reading", with you.</li>
+        <li><strong>5 minutes</strong> of you reading them a story they love, even if it is hard for them.</li>
+      </ul>
+      <p>Reading aloud to them still matters after they read alone: they hear new words and see that reading is a pleasure, not a chore.</p>
+
+      <h2>Common parent mistakes</h2>
+      <ul>
+        <li><strong>Correcting every word.</strong> If the mistake doesn't change the meaning, let it go and celebrate that they kept reading.</li>
+        <li><strong>Comparing with siblings or cousins.</strong> Between ages 4 and 7 there is a lot of normal variation.</li>
+        <li><strong>Using reading as a punishment.</strong> Reading should feel like time together.</li>
+      </ul>
+
+      <h2>When to ask for help</h2>
+      <p>Talk to their teacher or pediatrician if at age 5 they cannot recognize any rhyme, if by the middle of 1st grade they still cannot blend sounds to read simple words, or if dyslexia runs in the family. Catching it early makes a big difference.</p>
+
+      <p>👉 See <a href="/grado/kinder/">what kids learn in Kindergarten</a> and in <a href="/grado/primero/">1st grade</a>, take the <a href="/prueba-nivel.html">free level test</a> or practice with the <a href="/practica.html?area=ela">reading rounds</a>.</p>
+    `
+  },
+
+  {
+    id: 'matematicas-en-casa-por-grado',
+    category: 'Learning at Home', category_es: 'Aprender en Casa',
+    emoji: '🔢',
+    title: 'Math at Home by Grade: What to Practice from Pre-K to 5th Grade',
+    title_es: 'Matemáticas en Casa por Grado: Qué Practicar de Preescolar a 5.º',
+    summary: 'The key math goal of each school year and an everyday activity to practice it with things you already have at home.',
+    summary_es: 'La meta de matemáticas más importante de cada año escolar y una actividad cotidiana para practicarla con cosas que ya tienes en casa.',
+    date: 'Diciembre 2026',
+    readTime: '8 min',
+    featured: false,
+    content_es: `
+      <p>Las matemáticas de la escuela se entienden mejor cuando el niño las ve en su vida diaria. No necesitas ser maestro ni comprar materiales: la cocina, el supermercado y los juguetes bastan. Aquí tienes la meta central de cada grado según el programa escolar de Estados Unidos y una forma sencilla de practicarla.</p>
+
+      <h2>Preescolar (3–4 años): contar de verdad</h2>
+      <p><strong>Meta:</strong> contar objetos hasta 10, tocando uno por uno, y saber que el último número dice cuántos hay.</p>
+      <p><strong>En casa:</strong> al poner la mesa, pídele que cuente los platos. Pregunta "¿cuántos hay?" al final: si vuelve a contar desde el principio, todavía está aprendiendo esa idea, y es normal.</p>
+
+      <h2>Kínder (5–6 años): sumar y restar con objetos</h2>
+      <p><strong>Meta:</strong> contar hasta 100 y resolver sumas y restas hasta 10 con objetos o con los dedos.</p>
+      <p><strong>En casa:</strong> "Tienes 6 uvas y te comes 2, ¿cuántas quedan?". Deja que use las uvas de verdad. La comida es el mejor material de matemáticas.</p>
+
+      <h2>1.º grado (6–7 años): sumar y restar hasta 20</h2>
+      <p><strong>Meta:</strong> sumar y restar hasta 20 con soltura y entender decenas y unidades.</p>
+      <p><strong>En casa:</strong> juego de dados: tiren dos dados y sumen; quien diga el resultado primero gana. Para las decenas, agrupen palitos o lápices en grupos de 10 con una liga.</p>
+
+      <h2>2.º grado (7–8 años): números hasta 1,000 y dinero</h2>
+      <p><strong>Meta:</strong> sumar y restar hasta 100, entender centenas y contar dinero.</p>
+      <p><strong>En casa:</strong> denle monedas reales para "pagar" algo en una tiendita de juego. Contar 25¢ + 10¢ + 5¢ es práctica de suma con sentido.</p>
+
+      <h2>3.º grado (8–9 años): multiplicar y dividir</h2>
+      <p><strong>Meta:</strong> entender la multiplicación como grupos iguales, saber las tablas hasta el 10 y comenzar con fracciones.</p>
+      <p><strong>En casa:</strong> "Hay 4 bolsas con 3 galletas cada una, ¿cuántas galletas hay?". Para fracciones, corten una pizza o tortilla en partes iguales. Las tablas se aprenden mejor con 5 minutos diarios que con una hora antes del examen.</p>
+
+      <h2>4.º grado (9–10 años): números grandes y fracciones equivalentes</h2>
+      <p><strong>Meta:</strong> multiplicar números de varias cifras, dividir con residuo y reconocer fracciones equivalentes.</p>
+      <p><strong>En casa:</strong> al cocinar, dupliquen una receta: si lleva 3/4 de taza, ¿cuánto lleva el doble? Al repartir algo entre la familia, hablen del residuo: "sobran 2".</p>
+
+      <h2>5.º grado (10–11 años): decimales y volumen</h2>
+      <p><strong>Meta:</strong> operar con decimales y fracciones, y calcular volumen.</p>
+      <p><strong>En casa:</strong> en el supermercado, que compare precios: ¿qué es más barato por pieza? Midan una caja de zapatos y calculen cuántos cubos de 1 cm cabrían.</p>
+
+      <h2>Tres consejos que sirven en todos los grados</h2>
+      <ul>
+        <li><strong>Pregunta "¿cómo lo supiste?"</strong> Explicar su razonamiento ayuda más que la respuesta correcta.</li>
+        <li><strong>Celebra el esfuerzo y los errores.</strong> Un error bien revisado enseña más que un acierto por suerte.</li>
+        <li><strong>Evita decir "yo era malo en matemáticas".</strong> Los niños copian esa idea.</li>
+      </ul>
+
+      <p>👉 Cada <a href="/grado/primero/">página de grado</a> tiene un camino de 12 semanas con práctica en línea y fichas para imprimir. También puedes empezar con la <a href="/prueba-nivel.html">prueba de nivel gratis</a>.</p>
+    `,
+    content: `
+      <p>School math makes more sense when children see it in their daily life. You don't need to be a teacher or buy materials: the kitchen, the grocery store and toys are enough. Here is the core goal of each grade in the US school curriculum and a simple way to practice it.</p>
+
+      <h2>Pre-K (ages 3–4): counting for real</h2>
+      <p><strong>Goal:</strong> count objects up to 10, touching one at a time, and know that the last number tells how many there are.</p>
+      <p><strong>At home:</strong> when setting the table, ask them to count the plates. Ask "how many are there?" at the end: if they count again from the start, they are still learning that idea, and that's normal.</p>
+
+      <h2>Kindergarten (ages 5–6): adding and subtracting with objects</h2>
+      <p><strong>Goal:</strong> count to 100 and solve additions and subtractions within 10 with objects or fingers.</p>
+      <p><strong>At home:</strong> "You have 6 grapes and eat 2. How many are left?" Let them use real grapes. Food is the best math material.</p>
+
+      <h2>1st grade (ages 6–7): adding and subtracting within 20</h2>
+      <p><strong>Goal:</strong> add and subtract within 20 fluently and understand tens and ones.</p>
+      <p><strong>At home:</strong> a dice game: roll two dice and add; whoever says the total first wins. For tens, bundle sticks or pencils in groups of 10 with a rubber band.</p>
+
+      <h2>2nd grade (ages 7–8): numbers to 1,000 and money</h2>
+      <p><strong>Goal:</strong> add and subtract within 100, understand hundreds and count money.</p>
+      <p><strong>At home:</strong> give them real coins to "pay" in a pretend store. Counting 25¢ + 10¢ + 5¢ is addition practice with meaning.</p>
+
+      <h2>3rd grade (ages 8–9): multiplying and dividing</h2>
+      <p><strong>Goal:</strong> understand multiplication as equal groups, know the times tables to 10 and start fractions.</p>
+      <p><strong>At home:</strong> "There are 4 bags with 3 cookies each. How many cookies?" For fractions, cut a pizza or tortilla into equal parts. Times tables stick better with 5 minutes a day than with an hour before the test.</p>
+
+      <h2>4th grade (ages 9–10): big numbers and equivalent fractions</h2>
+      <p><strong>Goal:</strong> multiply multi-digit numbers, divide with remainders and recognize equivalent fractions.</p>
+      <p><strong>At home:</strong> when cooking, double a recipe: if it needs 3/4 of a cup, how much does double need? When sharing something with the family, talk about the remainder: "2 are left over."</p>
+
+      <h2>5th grade (ages 10–11): decimals and volume</h2>
+      <p><strong>Goal:</strong> compute with decimals and fractions, and find volume.</p>
+      <p><strong>At home:</strong> at the store, have them compare prices: which is cheaper per item? Measure a shoebox and work out how many 1 cm cubes would fit.</p>
+
+      <h2>Three tips for every grade</h2>
+      <ul>
+        <li><strong>Ask "how did you know?"</strong> Explaining their thinking helps more than the right answer.</li>
+        <li><strong>Celebrate effort and mistakes.</strong> A mistake that gets reviewed teaches more than a lucky right answer.</li>
+        <li><strong>Avoid saying "I was bad at math."</strong> Kids copy that idea.</li>
+      </ul>
+
+      <p>👉 Every <a href="/grado/primero/">grade page</a> has a 12-week path with online practice and printable sheets. You can also start with the <a href="/prueba-nivel.html">free level test</a>.</p>
+    `
+  },
+
+  {
+    id: 'cuando-tu-hijo-se-equivoca',
+    category: 'Learning at Home', category_es: 'Aprender en Casa',
+    emoji: '💪',
+    title: 'When Your Child Makes a Mistake: Turning Errors into Learning',
+    title_es: 'Cuando tu Hijo se Equivoca: Cómo Convertir los Errores en Aprendizaje',
+    summary: 'What to say (and what not to say) after a mistake, why praising effort works better than praising intelligence, and how to raise a child who doesn\'t give up.',
+    summary_es: 'Qué decir (y qué no) después de un error, por qué elogiar el esfuerzo funciona mejor que elogiar la inteligencia y cómo formar un niño que no se rinde.',
+    date: 'Diciembre 2026',
+    readTime: '6 min',
+    featured: false,
+    content_es: `
+      <p>Un niño que tiene miedo a equivocarse deja de intentar. Y un niño que deja de intentar deja de aprender. Por eso, la forma en que reaccionamos ante sus errores importa tanto como lo que les enseñamos.</p>
+
+      <h2>Elogiar el esfuerzo, no la inteligencia</h2>
+      <p>Decir "¡qué inteligente eres!" parece un regalo, pero tiene un costo: el niño aprende que equivocarse significa no ser inteligente, y empieza a evitar los retos. En cambio, frases como "lo pensaste con calma", "probaste otra forma" o "no te rendiste" le enseñan que la habilidad crece con la práctica. Esto es lo que los investigadores llaman <strong>mentalidad de crecimiento</strong>.</p>
+
+      <h2>Qué decir después de un error</h2>
+      <ul>
+        <li>"Buen intento. ¿Qué podrías probar ahora?"</li>
+        <li>"Los errores nos dicen qué practicar."</li>
+        <li>"Todavía no te sale… <strong>todavía</strong>."</li>
+        <li>"Explícame cómo lo hiciste." (A menudo encuentran el error solos.)</li>
+      </ul>
+
+      <h2>Qué evitar</h2>
+      <ul>
+        <li><strong>Dar la respuesta de inmediato.</strong> Quita la oportunidad de pensar. Mejor da una pista.</li>
+        <li><strong>Suspirar, poner caras o decir "es facilísimo".</strong> Si es fácil y no le sale, el niño concluye que él es el problema.</li>
+        <li><strong>Hacer la tarea por él.</strong> Aprende que, si espera, alguien lo resolverá.</li>
+      </ul>
+
+      <h2>La pista antes que la respuesta</h2>
+      <p>Una buena pista no dice la respuesta: dice <em>cómo buscarla</em>. Por ejemplo, ante 8 + 5, en lugar de "es 13", prueba "empieza en el 8 y cuenta 5 más con los dedos". Así el niño hace el último paso y siente que lo logró él.</p>
+      <p>En la <a href="/practica.html">práctica de ChartKids</a> funciona igual: si el niño se equivoca, recibe una pista y un segundo intento antes de ver la respuesta. Y cuando acierta en el segundo intento, se celebra que no se rindió.</p>
+
+      <h2>Cuando la frustración aparece</h2>
+      <p>Si llora o se enoja, para. Ningún aprendizaje ocurre en medio de un berrinche. Nombra la emoción ("te frustra que no salga"), respiren juntos y vuelvan más tarde. Terminar con un ejercicio que sí le salga ayuda a cerrar con buen sabor.</p>
+
+      <h2>Tú también te equivocas</h2>
+      <p>Deja que te vean equivocarte y corregirte: "Uy, me equivoqué en la receta; vamos a arreglarlo". Es la lección más poderosa: los adultos también se equivocan, y no pasa nada.</p>
+
+      <p>👉 Practica con <a href="/practica.html">rondas cortas con pistas</a> o imprime fichas de <a href="/emociones.html">emociones y valores</a> sobre intentar de nuevo.</p>
+    `,
+    content: `
+      <p>A child who is afraid of making mistakes stops trying. And a child who stops trying stops learning. That is why the way we react to their mistakes matters as much as what we teach them.</p>
+
+      <h2>Praise effort, not intelligence</h2>
+      <p>Saying "you're so smart!" feels like a gift, but it has a cost: the child learns that a mistake means not being smart, and starts avoiding challenges. Instead, phrases like "you thought it through", "you tried another way" or "you didn't give up" teach that ability grows with practice. Researchers call this a <strong>growth mindset</strong>.</p>
+
+      <h2>What to say after a mistake</h2>
+      <ul>
+        <li>"Good try. What could you try now?"</li>
+        <li>"Mistakes tell us what to practice."</li>
+        <li>"You can't do it… <strong>yet</strong>."</li>
+        <li>"Show me how you did it." (They often find the mistake themselves.)</li>
+      </ul>
+
+      <h2>What to avoid</h2>
+      <ul>
+        <li><strong>Giving the answer right away.</strong> It takes away the chance to think. Give a hint instead.</li>
+        <li><strong>Sighing, making faces or saying "it's so easy".</strong> If it's easy and they can't do it, they conclude they are the problem.</li>
+        <li><strong>Doing the homework for them.</strong> They learn that if they wait, someone will solve it.</li>
+      </ul>
+
+      <h2>The hint before the answer</h2>
+      <p>A good hint doesn't give the answer: it shows <em>how to find it</em>. For 8 + 5, instead of "it's 13", try "start at 8 and count 5 more on your fingers". That way your child takes the last step and feels they did it.</p>
+      <p>ChartKids <a href="/practica.html">practice</a> works the same way: after a mistake, the child gets a hint and a second try before seeing the answer. When they get it on the second try, we celebrate that they didn't give up.</p>
+
+      <h2>When frustration shows up</h2>
+      <p>If they cry or get angry, stop. No learning happens in the middle of a meltdown. Name the feeling ("it's frustrating when it doesn't work"), breathe together and come back later. Ending with a problem they can solve helps them finish on a good note.</p>
+
+      <h2>You make mistakes too</h2>
+      <p>Let them see you make a mistake and fix it: "Oops, I got the recipe wrong; let's fix it." It's the most powerful lesson of all: adults make mistakes too, and that's okay.</p>
+
+      <p>👉 Practice with <a href="/practica.html">short rounds with hints</a> or print <a href="/emociones.html">emotions and values worksheets</a> about trying again.</p>
+    `
+  },
+
+  {
+    id: 'pantallas-y-aprendizaje',
+    category: 'Learning at Home', category_es: 'Aprender en Casa',
+    emoji: '📱',
+    title: 'Screens and Learning: How Much Time and How to Use It Well',
+    title_es: 'Pantallas y Aprendizaje: Cuánto Tiempo y Cómo Usarlas Bien',
+    summary: 'What pediatric guidelines recommend by age, the difference between active and passive screen time, and a simple family plan.',
+    summary_es: 'Qué recomiendan las guías de pediatría por edad, la diferencia entre pantalla activa y pasiva, y un plan familiar sencillo.',
+    date: 'Diciembre 2026',
+    readTime: '6 min',
+    featured: false,
+    content_es: `
+      <p>Las pantallas no son buenas ni malas por sí mismas: depende de cuánto tiempo, qué contenido y si hay un adulto cerca. Esta guía resume lo que recomiendan las organizaciones de pediatría y cómo aplicarlo sin pelear todos los días.</p>
+
+      <h2>Lo que recomiendan por edad</h2>
+      <ul>
+        <li><strong>Menores de 2 años:</strong> evitar las pantallas, salvo videollamadas con la familia.</li>
+        <li><strong>2 a 5 años:</strong> como máximo alrededor de 1 hora al día, de contenido de calidad y, mejor, acompañados por un adulto que comente lo que ven.</li>
+        <li><strong>6 años o más:</strong> límites constantes que no quiten tiempo al sueño, al juego físico, a las comidas en familia ni a la tarea.</li>
+      </ul>
+      <p>Estas recomendaciones vienen de la Academia Americana de Pediatría y la Organización Mundial de la Salud. Son una guía, no una regla exacta: lo importante es el equilibrio.</p>
+
+      <h2>Pantalla activa y pantalla pasiva</h2>
+      <p>No es lo mismo ver videos uno tras otro que resolver un problema, crear un cuento o practicar lectura. La <strong>pantalla activa</strong> pide al niño pensar, elegir y crear. La <strong>pasiva</strong> solo pide mirar. Si van a usar pantalla, que la mayor parte sea activa.</p>
+
+      <h2>Señales de que es demasiado</h2>
+      <ul>
+        <li>Berrinches fuertes cada vez que se apaga.</li>
+        <li>Duerme menos o le cuesta dormirse.</li>
+        <li>Pierde interés en jugar fuera, dibujar o estar con amigos.</li>
+      </ul>
+
+      <h2>Un plan familiar sencillo</h2>
+      <ul>
+        <li><strong>Lugares sin pantallas:</strong> la mesa y los dormitorios.</li>
+        <li><strong>Horarios sin pantallas:</strong> la hora antes de dormir.</li>
+        <li><strong>Avisos antes de apagar:</strong> "en 5 minutos terminamos" evita muchos berrinches.</li>
+        <li><strong>Algo atractivo después:</strong> una ficha para colorear, un juego de mesa o salir al parque.</li>
+        <li><strong>El ejemplo:</strong> los niños copian cómo usamos nuestro teléfono.</li>
+      </ul>
+
+      <h2>Cómo usamos las pantallas en ChartKids</h2>
+      <p>Diseñamos el sitio para que el tiempo frente a la pantalla sea corto y activo: rondas de práctica de 10 preguntas, un aviso amable después de 25 minutos de uso en el día y, sobre todo, <a href="/imprime-y-juega.html">más de 2,700 fichas para imprimir</a> para seguir aprendiendo con lápiz y papel.</p>
+
+      <p>👉 Crea un <a href="/charts.html">chart de rutinas</a> que incluya tiempo de pantalla con límites claros, o imprime un <a href="/actividades.html">experimento o manualidad</a> para la tarde.</p>
+    `,
+    content: `
+      <p>Screens are not good or bad in themselves: it depends on how much time, what content and whether an adult is nearby. This guide sums up what pediatric organizations recommend and how to apply it without fighting every day.</p>
+
+      <h2>What is recommended by age</h2>
+      <ul>
+        <li><strong>Under 2:</strong> avoid screens, except video calls with family.</li>
+        <li><strong>Ages 2 to 5:</strong> about 1 hour a day at most, of quality content, ideally with an adult who talks about what they see.</li>
+        <li><strong>6 and up:</strong> consistent limits that don't take time away from sleep, active play, family meals or homework.</li>
+      </ul>
+      <p>These recommendations come from the American Academy of Pediatrics and the World Health Organization. They are a guide, not an exact rule: what matters is balance.</p>
+
+      <h2>Active and passive screen time</h2>
+      <p>Watching one video after another is not the same as solving a problem, creating a story or practicing reading. <strong>Active screen time</strong> asks the child to think, choose and create. <strong>Passive</strong> screen time only asks them to watch. If they use screens, make most of it active.</p>
+
+      <h2>Signs it is too much</h2>
+      <ul>
+        <li>Big meltdowns every time it is turned off.</li>
+        <li>Sleeping less or having trouble falling asleep.</li>
+        <li>Losing interest in playing outside, drawing or seeing friends.</li>
+      </ul>
+
+      <h2>A simple family plan</h2>
+      <ul>
+        <li><strong>Screen-free places:</strong> the table and bedrooms.</li>
+        <li><strong>Screen-free times:</strong> the hour before bed.</li>
+        <li><strong>A warning before turning off:</strong> "5 more minutes" prevents many meltdowns.</li>
+        <li><strong>Something fun afterwards:</strong> a coloring sheet, a board game or a trip to the park.</li>
+        <li><strong>Your example:</strong> kids copy how we use our phones.</li>
+      </ul>
+
+      <h2>How ChartKids uses screens</h2>
+      <p>We designed the site so screen time is short and active: practice rounds of 10 questions, a gentle reminder after 25 minutes of use in a day and, above all, <a href="/imprime-y-juega.html">more than 2,700 printable sheets</a> to keep learning with pencil and paper.</p>
+
+      <p>👉 Make a <a href="/charts.html">routine chart</a> that includes screen time with clear limits, or print an <a href="/actividades.html">experiment or craft</a> for the afternoon.</p>
+    `
   }
 
 ];

@@ -170,8 +170,8 @@ export default {
         if (!env.ADMIN_KEY) {
           return jsonResponse({ error: 'Server misconfigured: ADMIN_KEY not set' }, 500);
         }
-        // Header (admin.html since 2026-12-09); ?key= kept only until the old page is gone from caches.
-        const authKey = request.headers.get('X-Admin-Key') || url.searchParams.get('key');
+        // Key only in the X-Admin-Key header (a ?key= in the URL ends up in logs and history).
+        const authKey = request.headers.get('X-Admin-Key');
         if (!authKey || !timingSafeEqual(authKey, env.ADMIN_KEY)) {
           return jsonResponse({ error: 'Unauthorized' }, 401);
         }
@@ -238,7 +238,7 @@ export default {
         if (!env.ADMIN_KEY) {
           return jsonResponse({ error: 'Server misconfigured: ADMIN_KEY not set' }, 500);
         }
-        const authKey = request.headers.get('X-Admin-Key') || url.searchParams.get('key');
+        const authKey = request.headers.get('X-Admin-Key');
         if (!authKey || !timingSafeEqual(authKey, env.ADMIN_KEY)) {
           return jsonResponse({ error: 'Unauthorized' }, 401);
         }

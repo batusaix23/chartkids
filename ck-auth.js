@@ -2,7 +2,8 @@
 const _sb = supabase.createClient(
   'https://zxusjnlphxiugjkusybd.supabase.co',
   'sb_publishable_lakdqaF7FZ0bIEZDdkSipA_zAwvWbDw',
-  { auth: { flowType: 'implicit' } }
+  // PKCE: Google returns a one-time ?code= instead of putting the token in the URL.
+  { auth: { flowType: 'pkce', detectSessionInUrl: true } }
 );
 
 async function ckGetUser() {
@@ -73,6 +74,8 @@ function ckOnAuthChange(event, session) {}
 
 _sb.auth.onAuthStateChange(async (event, session) => {
   if (event === 'SIGNED_IN' && session?.user) {
+    // Drop the used ?code= from the address bar so it is not bookmarked or shared.
+    if (/[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     await ckMigrate(session.user);
   }
   ckOnAuthChange(event, session);
